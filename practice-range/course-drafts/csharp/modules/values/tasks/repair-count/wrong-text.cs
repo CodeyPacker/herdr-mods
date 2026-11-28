@@ -1,2 +1,2 @@
-var remaining = "0";
-remaining = $"{budget - spent}";
+var remainingDollars = "0";
+remainingDollars = $"{budgetDollars - spentDollars}";

@@ -13,15 +13,15 @@ Code often has to ask two questions at once: what kind of value is this, and wha
 
 ## Test a type and name the result
 
-A **pattern** is a test that a value either matches or does not. The simplest is a type pattern: `update is Finished f` asks whether `update` is a `Finished` record. When it is, `f` is that same object seen as a `Finished`, so `f.Title` is available.
+A **pattern** is a test that a value either matches or does not. The simplest is a type pattern: `update is Finished finishedUpdate` asks whether `update` is a `Finished` record. When it is, `finishedUpdate` is that same object seen as a `Finished`, so `finishedUpdate.Title` is available.
 
 A **switch expression** tries several patterns in order and produces a value:
 
 ```csharp
 string text = update switch
 {
-    Waiting w => $"Place {w.Place}",
-    Finished f => f.Title,
+    Waiting waitingNotice => $"Place {waitingNotice.Place}",
+    Finished finishedUpdate => finishedUpdate.Title,
     _ => "Unknown"
 };
 ```
@@ -38,8 +38,8 @@ Read the method and both calls before running. Choose the two output lines in or
 ```csharp example board
 string Describe(Notice notice) => notice switch
 {
-    Waiting w => $"Place {w.Place}",
-    Finished f => f.Title,
+    Waiting waitingNotice => $"Place {waitingNotice.Place}",
+    Finished finishedUpdate => finishedUpdate.Title,
     _ => "Unknown"
 };
 
@@ -71,7 +71,7 @@ A **property pattern** tests values inside an object.
 - `{ Minutes: 0 }` matches when the `Minutes` property equals 0.
 - A **relational pattern** compares: `{ Minutes: < 30 }` matches any value below 30.
 - One pattern can test several properties: `{ Urgent: true, Minutes: > 60 }`.
-- A property pattern can follow a type: `Finished { Minutes: 0 } f`.
+- A property pattern can follow a type: `Finished { Minutes: 0 } finishedUpdate`.
 
 Order matters, because the first match wins. Put the most specific arm first.
 

@@ -1,1 +1,1 @@
-public static int TotalWithTip(int bill, int tip) => tip + bill;
+public static int TotalWithTip(int billDollars, int tipDollars) => tipDollars + billDollars;

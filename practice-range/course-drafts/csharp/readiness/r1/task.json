@@ -9,7 +9,7 @@
     "branch",
     "number-types"
   ],
-  "prompt": "Write two methods. public static int FinalCount(int start, List<int> changes) starts from start, adds every change that is 0 or more, and ignores negative changes. An empty list returns start. public static double AverageChange(List<int> changes) returns the average of all the changes, negative ones included, keeping any fraction. An empty list returns 0.",
+  "prompt": "Write two methods. public static int FinalCount(int startingCount, List<int> changes) starts from startingCount, adds every change that is 0 or more, and ignores negative changes. An empty list returns startingCount. public static double AverageChange(List<int> changes) returns the average of all the changes, negative ones included, keeping any fraction. An empty list returns 0.",
   "hints": [
     "Keep a running total. Where does it begin in each method?",
     "FinalCount needs a test inside its loop. AverageChange needs a division that keeps its fraction.",

@@ -1,1 +1,1 @@
-double share = bill / people;
+double shareDollars = billDollars / personCount;

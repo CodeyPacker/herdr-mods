@@ -1,1 +1,1 @@
-string label = "{city}: {temp} degrees";
+string weatherLabel = "{city}: {temp} degrees";

@@ -5,16 +5,16 @@ public static Book Renamed(Book book, string title)
 
 public static Dictionary<string, int> CountByAuthor(List<Book> books)
 {
-    var counts = new Dictionary<string, int>();
+    var booksByAuthor = new Dictionary<string, int>();
     foreach (Book book in books)
     {
-        string key = "Unknown";
+        string authorName = "Unknown";
         if (book.Author != null)
         {
-            key = book.Author;
+            authorName = book.Author;
         }
-        counts.TryGetValue(key, out int current);
-        counts[key] = current + 1;
+        booksByAuthor.TryGetValue(authorName, out int current);
+        booksByAuthor[authorName] = current + 1;
     }
-    return counts;
+    return booksByAuthor;
 }

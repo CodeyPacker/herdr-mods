@@ -132,12 +132,12 @@ What are the last two lines of output?
 50 is added after both queries are written. Predict the two lines of output.
 
 ```csharp example deferred
-List<int> minutes = new List<int> { 10, 40 };
-var longOnes = minutes.Where(value => value > 30);
-var saved = minutes.Where(value => value > 30).ToList();
-minutes.Add(50);
-Console.WriteLine(longOnes.Count());
-Console.WriteLine(saved.Count);
+List<int> workoutMinutes = new List<int> { 10, 40 };
+var longWorkouts = workoutMinutes.Where(durationMinutes => durationMinutes > 30);
+var workoutSnapshot = workoutMinutes.Where(durationMinutes => durationMinutes > 30).ToList();
+workoutMinutes.Add(50);
+Console.WriteLine(longWorkouts.Count());
+Console.WriteLine(workoutSnapshot.Count);
 
 ```
 
@@ -148,9 +148,9 @@ Console.WriteLine(saved.Count);
 
 :::question predict-deferred example=deferred
 What are the two lines of output?
-- [x] 2, then 1 :: `longOnes` is only a description. It runs when `Count()` reads it, after 50 was added, so it finds 40 and 50. `saved` called `ToList()` straight away, when the list held 10 and 40, so it keeps one item. Use `ToList()` to capture which items the query returns now. It does not freeze the new list or copy objects inside it.
-- [ ] 1, then 1 :: `longOnes` has not run yet when 50 is added. It runs at `Count()` and sees the new item.
-- [ ] 2, then 2 :: `ToList()` already ran its query and stored the results. Later changes to `minutes` do not reach it.
+- [x] 2, then 1 :: `longWorkouts` is only a description. It runs when `Count()` reads it, after 50 was added, so it finds 40 and 50. `workoutSnapshot` called `ToList()` straight away, when the list held 10 and 40, so it keeps one item. Use `ToList()` to capture which items the query returns now. It does not freeze the new list or copy objects inside it.
+- [ ] 1, then 1 :: `longWorkouts` has not run yet when 50 is added. It runs at `Count()` and sees the new item.
+- [ ] 2, then 2 :: `ToList()` already ran its query and stored the results. Later changes to `workoutMinutes` do not reach it.
 :::
 
 ## List the unwatched titles {modification}

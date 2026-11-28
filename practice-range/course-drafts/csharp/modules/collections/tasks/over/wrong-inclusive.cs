@@ -1,12 +1,12 @@
-public static List<int> Over(int[] minutes, int limit)
+public static List<int> Over(int[] workoutMinutes, int limitMinutes)
 {
-    List<int> result = new List<int>();
-    foreach (int value in minutes)
+    List<int> longWorkouts = new List<int>();
+    foreach (int durationMinutes in workoutMinutes)
     {
-        if (value >= limit)
+        if (durationMinutes >= limitMinutes)
         {
-            result.Add(value);
+            longWorkouts.Add(durationMinutes);
         }
     }
-    return result;
+    return longWorkouts;
 }

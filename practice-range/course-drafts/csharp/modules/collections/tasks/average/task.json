@@ -8,11 +8,11 @@
     "number-types",
     "branch"
   ],
-  "prompt": "Write `public static double Average(List<int> minutes)`. Return the average workout length, keeping any fraction. For an empty list return 0.",
+  "prompt": "Write `public static double Average(List<int> workoutMinutes)`. Return the average workout length, keeping any fraction. For an empty list return 0.",
   "hints": [
     "What does the average of 1 and 2 need to be? What do two ints give when divided?",
     "An empty list has a Count of 0. Decide what to return before dividing.",
-    "Add the values into a double total, return 0 when Count is 0, and otherwise divide the total by Count."
+    "Add the values into a `double` named `totalMinutes`, return 0 when Count is 0, and otherwise divide `totalMinutes` by `workoutMinutes.Count`."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

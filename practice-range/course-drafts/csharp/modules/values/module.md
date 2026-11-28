@@ -16,15 +16,15 @@ A program keeps its data in named **variables**. In C# every variable has a **ty
 A variable is a name for a value. In C# the type comes first:
 
 ```csharp
-int temp = 4;          // a whole number
+int temperature = 4;          // a whole number
 double price = 2.5;    // a number with a fraction
-string city = "Oslo";  // text, in double quotes
+string cityName = "Oslo";  // text, in double quotes
 bool raining = true;   // true or false
 ```
 
-- Read `=` as "gets". `int temp = 4;` makes a variable named `temp` that holds whole numbers and gives it 4.
+- Read `=` as "gets". `int temperature = 4;` makes a variable named `temperature` that holds whole numbers and gives it 4.
 - A semicolon ends each statement, and statements run from top to bottom.
-- A variable can get a new value later. `temp = temp + 1;` works out the right side first, then stores the result in `temp`.
+- A variable can get a new value later. `temperature = temperature + 1;` works out the right side first, then stores the result in `temperature`.
 
 ## Choose a numeric type
 
@@ -37,8 +37,8 @@ An int has a finite range, from -2,147,483,648 to 2,147,483,647. Use `long` for 
 Predict the two lines. The `m` suffix marks decimal literals, and `L` marks a long literal.
 
 ```csharp example numeric-choice
-decimal total = 3 * 0.10m;
-Console.WriteLine(total == 0.30m);
+decimal totalPrice = 3 * 0.10m;
+Console.WriteLine(totalPrice == 0.30m);
 long population = 2_147_483_648L;
 Console.WriteLine(population > 2_147_483_647);
 ```
@@ -60,12 +60,12 @@ What does the example print?
 Read the example before running it. `Console.WriteLine(value)` prints the value on its own line. Predict all three lines.
 
 ```csharp example board
-int morning = 4;
-int now = morning;
-Console.WriteLine(now);
-now = now + 1;
-Console.WriteLine(now);
-Console.WriteLine(morning);
+int morningTemperature = 4;
+int currentTemperature = morningTemperature;
+Console.WriteLine(currentTemperature);
+currentTemperature = currentTemperature + 1;
+Console.WriteLine(currentTemperature);
+Console.WriteLine(morningTemperature);
 ```
 
 ```output
@@ -76,8 +76,8 @@ Console.WriteLine(morning);
 
 :::question predict-count example=board
 What are the three output lines, in order?
-- [x] 4, 5, 4 :: The first print runs before the assignment, so it sees 4. Then `now` becomes 5. `int now = morning;` copied the number, so `morning` still holds 4: the two names share nothing afterwards.
-- [ ] 4, 5, 5 :: `morning` and `now` are separate variables. Changing `now` leaves `morning` at 4.
+- [x] 4, 5, 4 :: The first print runs before the assignment, so it sees 4. Then `currentTemperature` becomes 5. `int currentTemperature = morningTemperature;` copied the number, so `morningTemperature` still holds 4: the two names share nothing afterwards.
+- [ ] 4, 5, 5 :: `morningTemperature` and `currentTemperature` are separate variables. Changing `currentTemperature` leaves `morningTemperature` at 4.
 - [ ] 5, 5, 4 :: A line that already printed cannot change. The first print ran before the assignment.
 :::
 
@@ -86,12 +86,12 @@ What are the three output lines, in order?
 `+`, `-` and `*` work as in arithmetic. Division depends on the types. When both sides are `int`, `/` gives a whole number and drops the fraction, and `%` gives the remainder. Predict the three lines before running.
 
 ```csharp example divide
-int slices = 7;
-int people = 2;
-Console.WriteLine(slices / people);
-Console.WriteLine(slices % people);
-double exact = slices;
-Console.WriteLine(exact / people > 3);
+int sliceCount = 7;
+int personCount = 2;
+Console.WriteLine(sliceCount / personCount);
+Console.WriteLine(sliceCount % personCount);
+double fractionalSliceCount = sliceCount;
+Console.WriteLine(fractionalSliceCount / personCount > 3);
 ```
 
 ```output
@@ -102,33 +102,33 @@ True
 
 :::question predict-divide example=divide
 What are the three output lines, in order?
-- [ ] 3.5, 1, True :: `slices` and `people` are both `int`, so `/` drops the fraction and gives 3.
-- [x] 3, 1, True :: `7 / 2` drops the fraction and gives 3, and `7 % 2` is the 1 left over. Storing `slices` in a `double` keeps the fraction, so `exact / people` is 3.5, which is greater than 3. A `bool` prints as `True` or `False`.
-- [ ] 3, 1, False :: `exact` is a `double`, so `exact / people` is 3.5, which is greater than 3.
+- [ ] 3.5, 1, True :: `sliceCount` and `personCount` are both `int`, so `/` drops the fraction and gives 3.
+- [x] 3, 1, True :: `7 / 2` drops the fraction and gives 3, and `7 % 2` is the 1 left over. Storing `sliceCount` in a `double` keeps the fraction, so `fractionalSliceCount / personCount` is 3.5, which is greater than 3. A `bool` prints as `True` or `False`.
+- [ ] 3, 1, False :: `fractionalSliceCount` is a `double`, so `fractionalSliceCount / personCount` is 3.5, which is greater than 3.
 :::
 
 ## Convert before you divide
 
-An `int` fits in a `double` with no extra code, as `double exact = slices;` showed. You can also convert in place with a **cast**: put the type in brackets before the value.
+An `int` fits in a `double` with no extra code, as `double fractionalSliceCount = sliceCount;` showed. You can also convert in place with a **cast**: put the type in brackets before the value.
 
 ```csharp
-double share = (double)slices / people;    // 3.5
-double late = (double)(slices / people);   // 3
+double slicesPerPerson = (double)sliceCount / personCount;    // 3.5
+double truncatedSlicesPerPerson = (double)(sliceCount / personCount);   // 3
 ```
 
-The order matters. The first line converts `slices`, then divides, so the fraction is kept. The second divides two ints first, which drops the fraction, and only then converts 3 to a `double`.
+The order matters. The first line converts `sliceCount`, then divides, so the fraction is kept. The second divides two ints first, which drops the fraction, and only then converts 3 to a `double`.
 
 ## Let the compiler pick the type, and build text
 
-`var` asks the compiler to work out the type from the first value (**inference**). `var city = "Oslo";` means exactly the same as `string city = "Oslo";`. The type is still fixed.
+`var` asks the compiler to work out the type from the first value (**inference**). `var cityName = "Oslo";` means exactly the same as `string cityName = "Oslo";`. The type is still fixed.
 
 A `$` before the opening quote makes an **interpolated string**: each `{name}` inside it is replaced by that value. Without the `$`, the braces are ordinary text. You can also join text with `+`.
 
 ```csharp example label
-string city = "Oslo";
-int temp = 3;
-var label = $"{city}: {temp} degrees";
-Console.WriteLine(label);
+string cityName = "Oslo";
+int temperature = 3;
+var weatherLabel = $"{cityName}: {temperature} degrees";
+Console.WriteLine(weatherLabel);
 ```
 
 ```output

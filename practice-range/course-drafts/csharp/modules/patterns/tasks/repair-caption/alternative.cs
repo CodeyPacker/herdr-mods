@@ -1,10 +1,10 @@
 public static string Caption(Entry entry)
 {
-    if (entry is Ready r)
+    if (entry is Ready readyEntry)
     {
-        if (r.Minutes == 0) return $"{r.Title} (no estimate)";
-        return $"{r.Title} ({r.Minutes} min)";
+        if (readyEntry.Minutes == 0) return $"{readyEntry.Title} (no estimate)";
+        return $"{readyEntry.Title} ({readyEntry.Minutes} min)";
     }
-    if (entry is Blocked b) return $"{b.Title} blocked: {b.Reason}";
+    if (entry is Blocked blockedEntry) return $"{blockedEntry.Title} blocked: {blockedEntry.Reason}";
     return entry.Title;
 }

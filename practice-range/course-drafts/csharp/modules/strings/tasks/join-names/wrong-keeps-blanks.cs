@@ -1,6 +1,6 @@
 public static string JoinNames(List<string> names)
 {
-    List<string> cleaned = new List<string>();
-    foreach (string name in names) cleaned.Add(name == null ? "" : name.Trim());
-    return String.Join(", ", cleaned);
+    List<string> cleanedNames = new List<string>();
+    foreach (string name in names) cleanedNames.Add(name == null ? "" : name.Trim());
+    return String.Join(", ", cleanedNames);
 }

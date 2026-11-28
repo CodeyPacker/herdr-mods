@@ -1,9 +1,9 @@
-string status = "room";
-if (cars == 0)
+string parkingStatus = "room";
+if (parkedCarCount == 0)
 {
-    status = "empty";
+    parkingStatus = "empty";
 }
-else if (cars >= spaces)
+else if (parkedCarCount >= parkingCapacity)
 {
-    status = "full";
+    parkingStatus = "full";
 }

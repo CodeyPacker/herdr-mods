@@ -1,1 +1,1 @@
-string label = "Oslo: 3 degrees";
+string weatherLabel = "Oslo: 3 degrees";

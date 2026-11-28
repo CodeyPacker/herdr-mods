@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "0.5.0-preview.1",
+  "contentVersion": "0.5.1-preview.1",
   "id": "course:cs-foundations",
   "languageId": "csharp",
   "runner": {
@@ -396,7 +396,8 @@
       "0.2.0-preview.1",
       "0.2.0-preview.2",
       "0.3.0-preview.1",
-      "0.4.0-preview.1"
+      "0.4.0-preview.1",
+      "0.5.0-preview.1"
     ],
     "replacements": [
       {
@@ -462,14 +463,14 @@
           "branch",
           "number-types"
         ],
-        "prompt": "Write two methods. public static int FinalCount(int start, List<int> changes) starts from start, adds every change that is 0 or more, and ignores negative changes. An empty list returns start. public static double AverageChange(List<int> changes) returns the average of all the changes, negative ones included, keeping any fraction. An empty list returns 0.",
+        "prompt": "Write two methods. public static int FinalCount(int startingCount, List<int> changes) starts from startingCount, adds every change that is 0 or more, and ignores negative changes. An empty list returns startingCount. public static double AverageChange(List<int> changes) returns the average of all the changes, negative ones included, keeping any fraction. An empty list returns 0.",
         "hints": [
           "Keep a running total. Where does it begin in each method?",
           "FinalCount needs a test inside its loop. AverageChange needs a division that keeps its fraction.",
           "In AverageChange, return 0 for an empty list, add the changes into a double, and divide by Count."
         ],
-        "starter": "public static int FinalCount(int start, List<int> changes)\n{\n    return 0;\n}\n\npublic static double AverageChange(List<int> changes)\n{\n    return 0;\n}\n",
-        "solution": "public static int FinalCount(int start, List<int> changes)\n{\n    int total = start;\n    foreach (int change in changes)\n    {\n        if (change >= 0)\n        {\n            total = total + change;\n        }\n    }\n    return total;\n}\n\npublic static double AverageChange(List<int> changes)\n{\n    if (changes.Count == 0)\n    {\n        return 0;\n    }\n    double total = 0;\n    foreach (int change in changes)\n    {\n        total = total + change;\n    }\n    return total / changes.Count;\n}\n",
+        "starter": "public static int FinalCount(int startingCount, List<int> changes)\n{\n    return 0;\n}\n\npublic static double AverageChange(List<int> changes)\n{\n    return 0;\n}\n",
+        "solution": "public static int FinalCount(int startingCount, List<int> changes)\n{\n    int total = startingCount;\n    foreach (int change in changes)\n    {\n        if (change >= 0)\n        {\n            total = total + change;\n        }\n    }\n    return total;\n}\n\npublic static double AverageChange(List<int> changes)\n{\n    if (changes.Count == 0)\n    {\n        return 0;\n    }\n    double total = 0;\n    foreach (int change in changes)\n    {\n        total = total + change;\n    }\n    return total / changes.Count;\n}\n",
         "mode": "members",
         "rules": [],
         "checks": [
@@ -527,7 +528,7 @@
           "Use book with { Title = title } for the copy. For the counts, use book.Author ?? \"Unknown\" as the key and add 1, starting a new key at 1."
         ],
         "starter": "public static Book Renamed(Book book, string title)\n{\n    return book;\n}\n\npublic static Dictionary<string, int> CountByAuthor(List<Book> books)\n{\n    return new Dictionary<string, int>();\n}\n",
-        "solution": "public static Book Renamed(Book book, string title)\n{\n    return book with { Title = title };\n}\n\npublic static Dictionary<string, int> CountByAuthor(List<Book> books)\n{\n    Dictionary<string, int> counts = new Dictionary<string, int>();\n    foreach (Book book in books)\n    {\n        string key = book.Author ?? \"Unknown\";\n        if (counts.ContainsKey(key))\n        {\n            counts[key] = counts[key] + 1;\n        }\n        else\n        {\n            counts[key] = 1;\n        }\n    }\n    return counts;\n}\n",
+        "solution": "public static Book Renamed(Book book, string title)\n{\n    return book with { Title = title };\n}\n\npublic static Dictionary<string, int> CountByAuthor(List<Book> books)\n{\n    Dictionary<string, int> booksByAuthor = new Dictionary<string, int>();\n    foreach (Book book in books)\n    {\n        string authorName = book.Author ?? \"Unknown\";\n        if (booksByAuthor.ContainsKey(authorName))\n        {\n            booksByAuthor[authorName] = booksByAuthor[authorName] + 1;\n        }\n        else\n        {\n            booksByAuthor[authorName] = 1;\n        }\n    }\n    return booksByAuthor;\n}\n",
         "mode": "members",
         "rules": [],
         "support": "static List<Book> Board() => new List<Book>\n{\n    new Book(1, \"Dune\", \"Ana\"),\n    new Book(2, \"Emma\", null),\n    new Book(3, \"Label\", \"Ana\"),\n    new Book(4, \"Sort\", \"\"),\n    new Book(5, \"Move\", null),\n};\n",
@@ -583,7 +584,7 @@
           "Loop over the updates. Use is or a switch on the type, throw for Finished with Minutes below 0, and add nothing for other types."
         ],
         "starter": "public static List<string> Summaries(List<Update> updates)\n{\n    return new List<string>();\n}\n",
-        "solution": "public static List<string> Summaries(List<Update> updates)\n{\n    List<string> lines = new List<string>();\n    foreach (Update update in updates)\n    {\n        if (update is Finished { Minutes: < 0 })\n        {\n            throw new ArgumentException(\"Minutes cannot be negative.\");\n        }\n        string line = update switch\n        {\n            Arrived a => $\"{a.Count} arrived\",\n            Finished f => $\"{f.Title}: {f.Minutes} min\",\n            _ => \"\"\n        };\n        if (line != \"\")\n        {\n            lines.Add(line);\n        }\n    }\n    return lines;\n}\n",
+        "solution": "public static List<string> Summaries(List<Update> updates)\n{\n    List<string> lines = new List<string>();\n    foreach (Update update in updates)\n    {\n        if (update is Finished { Minutes: < 0 })\n        {\n            throw new ArgumentException(\"Minutes cannot be negative.\");\n        }\n        string line = update switch\n        {\n            Arrived arrivedUpdate => $\"{arrivedUpdate.Count} arrived\",\n            Finished finishedUpdate => $\"{finishedUpdate.Title}: {finishedUpdate.Minutes} min\",\n            _ => \"\"\n        };\n        if (line != \"\")\n        {\n            lines.Add(line);\n        }\n    }\n    return lines;\n}\n",
         "mode": "members",
         "rules": [],
         "support": "static bool ThrowsArgument(Action action)\n{\n    try { action(); return false; }\n    catch (ArgumentException) { return true; }\n    catch (Exception) { return false; }\n}\n",
@@ -964,7 +965,7 @@
         {
           "kind": "explanation",
           "title": "Give a value a name and a type",
-          "text": "A variable is a name for a value. In C# the type comes first:\n\n```csharp\nint temp = 4;          // a whole number\ndouble price = 2.5;    // a number with a fraction\nstring city = \"Oslo\";  // text, in double quotes\nbool raining = true;   // true or false\n```\n\n- Read `=` as \"gets\". `int temp = 4;` makes a variable named `temp` that holds whole numbers and gives it 4.\n- A semicolon ends each statement, and statements run from top to bottom.\n- A variable can get a new value later. `temp = temp + 1;` works out the right side first, then stores the result in `temp`."
+          "text": "A variable is a name for a value. In C# the type comes first:\n\n```csharp\nint temperature = 4;          // a whole number\ndouble price = 2.5;    // a number with a fraction\nstring cityName = \"Oslo\";  // text, in double quotes\nbool raining = true;   // true or false\n```\n\n- Read `=` as \"gets\". `int temperature = 4;` makes a variable named `temperature` that holds whole numbers and gives it 4.\n- A semicolon ends each statement, and statements run from top to bottom.\n- A variable can get a new value later. `temperature = temperature + 1;` works out the right side first, then stores the result in `temperature`."
         },
         {
           "kind": "explanation",
@@ -1001,12 +1002,12 @@
         {
           "kind": "explanation",
           "title": "Convert before you divide",
-          "text": "An `int` fits in a `double` with no extra code, as `double exact = slices;` showed. You can also convert in place with a **cast**: put the type in brackets before the value.\n\n```csharp\ndouble share = (double)slices / people;    // 3.5\ndouble late = (double)(slices / people);   // 3\n```\n\nThe order matters. The first line converts `slices`, then divides, so the fraction is kept. The second divides two ints first, which drops the fraction, and only then converts 3 to a `double`."
+          "text": "An `int` fits in a `double` with no extra code, as `double fractionalSliceCount = sliceCount;` showed. You can also convert in place with a **cast**: put the type in brackets before the value.\n\n```csharp\ndouble slicesPerPerson = (double)sliceCount / personCount;    // 3.5\ndouble truncatedSlicesPerPerson = (double)(sliceCount / personCount);   // 3\n```\n\nThe order matters. The first line converts `sliceCount`, then divides, so the fraction is kept. The second divides two ints first, which drops the fraction, and only then converts 3 to a `double`."
         },
         {
           "kind": "explanation",
           "title": "Let the compiler pick the type, and build text",
-          "text": "`var` asks the compiler to work out the type from the first value (**inference**). `var city = \"Oslo\";` means exactly the same as `string city = \"Oslo\";`. The type is still fixed.\n\nA `$` before the opening quote makes an **interpolated string**: each `{name}` inside it is replaced by that value. Without the `$`, the braces are ordinary text. You can also join text with `+`.",
+          "text": "`var` asks the compiler to work out the type from the first value (**inference**). `var cityName = \"Oslo\";` means exactly the same as `string cityName = \"Oslo\";`. The type is still fixed.\n\nA `$` before the opening quote makes an **interpolated string**: each `{name}` inside it is replaced by that value. Without the `$`, the braces are ordinary text. You can also join text with `+`.",
           "example": "label"
         },
         {
@@ -1069,11 +1070,11 @@
           "choices": [
             {
               "text": "4, 5, 4",
-              "feedback": "The first print runs before the assignment, so it sees 4. Then `now` becomes 5. `int now = morning;` copied the number, so `morning` still holds 4: the two names share nothing afterwards."
+              "feedback": "The first print runs before the assignment, so it sees 4. Then `currentTemperature` becomes 5. `int currentTemperature = morningTemperature;` copied the number, so `morningTemperature` still holds 4: the two names share nothing afterwards."
             },
             {
               "text": "4, 5, 5",
-              "feedback": "`morning` and `now` are separate variables. Changing `now` leaves `morning` at 4."
+              "feedback": "`morningTemperature` and `currentTemperature` are separate variables. Changing `currentTemperature` leaves `morningTemperature` at 4."
             },
             {
               "text": "5, 5, 4",
@@ -1089,15 +1090,15 @@
           "choices": [
             {
               "text": "3.5, 1, True",
-              "feedback": "`slices` and `people` are both `int`, so `/` drops the fraction and gives 3."
+              "feedback": "`sliceCount` and `personCount` are both `int`, so `/` drops the fraction and gives 3."
             },
             {
               "text": "3, 1, True",
-              "feedback": "`7 / 2` drops the fraction and gives 3, and `7 % 2` is the 1 left over. Storing `slices` in a `double` keeps the fraction, so `exact / people` is 3.5, which is greater than 3. A `bool` prints as `True` or `False`."
+              "feedback": "`7 / 2` drops the fraction and gives 3, and `7 % 2` is the 1 left over. Storing `sliceCount` in a `double` keeps the fraction, so `fractionalSliceCount / personCount` is 3.5, which is greater than 3. A `bool` prints as `True` or `False`."
             },
             {
               "text": "3, 1, False",
-              "feedback": "`exact` is a `double`, so `exact / people` is 3.5, which is greater than 3."
+              "feedback": "`fractionalSliceCount` is a `double`, so `fractionalSliceCount / personCount` is 3.5, which is greater than 3."
             }
           ]
         },
@@ -1124,14 +1125,14 @@
       ],
       "examples": {
         "numeric-choice": {
-          "code": "decimal total = 3 * 0.10m;\nConsole.WriteLine(total == 0.30m);\nlong population = 2_147_483_648L;\nConsole.WriteLine(population > 2_147_483_647);",
+          "code": "decimal totalPrice = 3 * 0.10m;\nConsole.WriteLine(totalPrice == 0.30m);\nlong population = 2_147_483_648L;\nConsole.WriteLine(population > 2_147_483_647);",
           "stdout": [
             "True",
             "True"
           ]
         },
         "board": {
-          "code": "int morning = 4;\nint now = morning;\nConsole.WriteLine(now);\nnow = now + 1;\nConsole.WriteLine(now);\nConsole.WriteLine(morning);",
+          "code": "int morningTemperature = 4;\nint currentTemperature = morningTemperature;\nConsole.WriteLine(currentTemperature);\ncurrentTemperature = currentTemperature + 1;\nConsole.WriteLine(currentTemperature);\nConsole.WriteLine(morningTemperature);",
           "stdout": [
             "4",
             "5",
@@ -1139,7 +1140,7 @@
           ]
         },
         "divide": {
-          "code": "int slices = 7;\nint people = 2;\nConsole.WriteLine(slices / people);\nConsole.WriteLine(slices % people);\ndouble exact = slices;\nConsole.WriteLine(exact / people > 3);",
+          "code": "int sliceCount = 7;\nint personCount = 2;\nConsole.WriteLine(sliceCount / personCount);\nConsole.WriteLine(sliceCount % personCount);\ndouble fractionalSliceCount = sliceCount;\nConsole.WriteLine(fractionalSliceCount / personCount > 3);",
           "stdout": [
             "3",
             "1",
@@ -1147,7 +1148,7 @@
           ]
         },
         "label": {
-          "code": "string city = \"Oslo\";\nint temp = 3;\nvar label = $\"{city}: {temp} degrees\";\nConsole.WriteLine(label);",
+          "code": "string cityName = \"Oslo\";\nint temperature = 3;\nvar weatherLabel = $\"{cityName}: {temperature} degrees\";\nConsole.WriteLine(weatherLabel);",
           "stdout": [
             "Oslo: 3 degrees"
           ]
@@ -1171,37 +1172,37 @@
             "variable",
             "number-types"
           ],
-          "prompt": "`morning` is how many steps you took this morning and `walk` is how many steps an afternoon walk added. Both are supplied whole numbers. The starter prints the morning count, then an out-of-date total. Give `total` its new value between the two print lines. With 6000 morning steps and a 2500-step walk, the output is 6000 then 8500, one number per line.",
+          "prompt": "`morningSteps` is how many steps you took this morning and `afternoonSteps` is how many steps an afternoon walk added. Both are supplied whole numbers. The starter prints the morning count, then an out-of-date total. Give `totalSteps` its new value between the two print lines. With 6000 morning steps and a 2500-step walk, the output is 6000 then 8500, one number per line.",
           "hints": [
             "Read the print lines from top to bottom. Which one should see the new value?",
             "An assignment works out its right side first, then stores the result in the name on the left.",
-            "Between the prints, add walk to the current total and store the result back in total."
+            "Between the prints, add `afternoonSteps` to `totalSteps` and store the result back in `totalSteps`."
           ],
-          "starter": "int total = morning;\nConsole.WriteLine(total);\n// Give total its new value here.\nConsole.WriteLine(total);\n",
-          "solution": "int total = morning;\nConsole.WriteLine(total);\ntotal = total + walk;\nConsole.WriteLine(total);\n",
+          "starter": "int totalSteps = morningSteps;\nConsole.WriteLine(totalSteps);\n// Give totalSteps its new value here.\nConsole.WriteLine(totalSteps);\n",
+          "solution": "int totalSteps = morningSteps;\nConsole.WriteLine(totalSteps);\ntotalSteps = totalSteps + afternoonSteps;\nConsole.WriteLine(totalSteps);\n",
           "mode": "statements",
           "captureOutput": true,
           "rules": [],
           "checks": [
-            "__Output() == $\"{morning}\\n{morning + walk}\"",
-            "total == morning + walk"
+            "__Output() == $\"{morningSteps}\\n{morningSteps + afternoonSteps}\"",
+            "totalSteps == morningSteps + afternoonSteps"
           ],
           "checkLabels": [
             "The output must be the morning steps, then the steps after the walk, on two lines.",
-            "total must end as morning plus walk."
+            "`totalSteps` must end as `morningSteps` plus `afternoonSteps`."
           ],
           "fixtures": [
             {
               "id": "morning",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int morning = 6000;\n    public static int walk = 2500;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int morningSteps = 6000;\n    public static int afternoonSteps = 2500;\n}\n"
             },
             {
               "id": "empty",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int morning = 0;\n    public static int walk = 0;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int morningSteps = 0;\n    public static int afternoonSteps = 0;\n}\n"
             },
             {
               "id": "busy",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int morning = 9100;\n    public static int walk = 4800;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int morningSteps = 9100;\n    public static int afternoonSteps = 4800;\n}\n"
             }
           ],
           "feedback": "Check which print runs before your update and which runs after it. The first line must still show the morning steps."
@@ -1214,36 +1215,36 @@
             "number-types",
             "variable"
           ],
-          "prompt": "`bill` is a supplied whole number of dollars. `people` is a supplied whole number of people, at least 1. Declare a `double` named `share` that holds the bill split evenly between the people, keeping any fraction. With a bill of 7 and 2 people, share is 3.5.",
+          "prompt": "`billDollars` is a supplied whole number of dollars. `personCount` is a supplied whole number of people, at least 1. Declare a `double` named `shareDollars` that holds the bill split evenly between the people, keeping any fraction. With a bill of 7 and 2 people, `shareDollars` is 3.5.",
           "hints": [
             "What does / give when both sides are int?",
             "One side of the division must be a double before the division happens.",
             "Store bill in a double variable first, or write (double)bill, then divide by people."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "double exact = bill;\ndouble share = exact / people;\n",
+          "solution": "double billAsDouble = billDollars;\ndouble shareDollars = billAsDouble / personCount;\n",
           "mode": "statements",
           "rules": [],
           "checks": [
-            "share == (double)bill / people",
-            "((object)share) is double"
+            "shareDollars == (double)billDollars / personCount",
+            "((object)shareDollars) is double"
           ],
           "checkLabels": [
-            "share must be bill divided by people, with the fraction kept.",
-            "share must be a double."
+            "`shareDollars` must be bill divided by people, with the fraction kept.",
+            "`shareDollars` must be a double."
           ],
           "fixtures": [
             {
               "id": "odd",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int bill = 7;\n    public static int people = 2;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int billDollars = 7;\n    public static int personCount = 2;\n}\n"
             },
             {
               "id": "even",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int bill = 6;\n    public static int people = 3;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int billDollars = 6;\n    public static int personCount = 3;\n}\n"
             },
             {
               "id": "small",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int bill = 1;\n    public static int people = 4;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int billDollars = 1;\n    public static int personCount = 4;\n}\n"
             }
           ],
           "feedback": "Work the case with a bill of 7 and 2 people by hand. If your answer gives 3, the division happened between two ints."
@@ -1256,18 +1257,18 @@
             "text",
             "interpolation"
           ],
-          "prompt": "`city` is a supplied string and `temp` is a supplied whole number. Declare a string named `label` in the form `\"Oslo: 3 degrees\"`: the city, a colon and a space, the number, a space, then the word degrees. Build it from the supplied values so it works for every case.",
+          "prompt": "`cityName` is a supplied string and `temperature` is a supplied whole number. Declare a string named `weatherLabel` in the form `\"Oslo: 3 degrees\"`: the city, a colon and a space, the number, a space, then the word degrees. Build it from the supplied values so it works for every case.",
           "hints": [
             "Which parts of the label change from case to case, and which stay the same?",
             "An interpolated string starts with $ before the opening quote.",
             "Inside the $ string, put city and temp in braces, and type the colon, the spaces and the word degrees as plain text."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "string label = $\"{city}: {temp} degrees\";\n",
+          "solution": "string weatherLabel = $\"{cityName}: {temperature} degrees\";\n",
           "mode": "statements",
           "rules": [],
           "checks": [
-            "label == city + \": \" + temp + \" degrees\""
+            "weatherLabel == cityName + \": \" + temperature + \" degrees\""
           ],
           "checkLabels": [
             "label must be the city, a colon and a space, the temperature, then the word degrees."
@@ -1275,15 +1276,15 @@
           "fixtures": [
             {
               "id": "desk",
-              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string city = \"Oslo\";\n    public static int temp = 3;\n}\n"
+              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string cityName = \"Oslo\";\n    public static int temperature = 3;\n}\n"
             },
             {
               "id": "empty",
-              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string city = \"\";\n    public static int temp = 0;\n}\n"
+              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string cityName = \"\";\n    public static int temperature = 0;\n}\n"
             },
             {
               "id": "lab",
-              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string city = \"Cairo\";\n    public static int temp = 31;\n}\n"
+              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string cityName = \"Cairo\";\n    public static int temperature = 31;\n}\n"
             }
           ],
           "feedback": "Compare your label with the expected text one character at a time. Check the $ before the quote and the spaces around the number."
@@ -1297,37 +1298,37 @@
             "variable",
             "number-types"
           ],
-          "prompt": "The starter should work out how much money is left, but it does not compile. `budget` and `spent` are supplied whole numbers of dollars. Read the compiler error, then repair the code so `remaining` is a whole number equal to budget minus spent.",
+          "prompt": "The starter should work out how much money is left, but it does not compile. `budgetDollars` and `spentDollars` are supplied whole numbers of dollars. Read the compiler error, then repair the code so `remainingDollars` is a whole number equal to `budgetDollars` minus `spentDollars`.",
           "hints": [
-            "The error names a line and two types. Which type does remaining have, and which line gave it that type?",
+            "The error names a line and two types. Which type does `remainingDollars` have, and which line gave it that type?",
             "var takes its type from the first value. \"0\" in quotes is a string.",
-            "Give remaining a number as its first value, so the result of the subtraction fits."
+            "Give `remainingDollars` a number as its first value, so the result of the subtraction fits."
           ],
-          "starter": "var remaining = \"0\";\nremaining = budget - spent;\n",
-          "solution": "var remaining = 0;\nremaining = budget - spent;\n",
+          "starter": "var remainingDollars = \"0\";\nremainingDollars = budgetDollars - spentDollars;\n",
+          "solution": "var remainingDollars = 0;\nremainingDollars = budgetDollars - spentDollars;\n",
           "mode": "statements",
           "rules": [],
           "checks": [
-            "((object)remaining).Equals(budget - spent)"
+            "((object)remainingDollars).Equals(budgetDollars - spentDollars)"
           ],
           "checkLabels": [
-            "remaining must be a whole number equal to budget minus spent."
+            "`remainingDollars` must be a whole number equal to `budgetDollars` minus `spentDollars`."
           ],
           "fixtures": [
             {
               "id": "morning",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int budget = 60;\n    public static int spent = 25;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int budgetDollars = 60;\n    public static int spentDollars = 25;\n}\n"
             },
             {
               "id": "empty",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int budget = 0;\n    public static int spent = 0;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int budgetDollars = 0;\n    public static int spentDollars = 0;\n}\n"
             },
             {
               "id": "busy",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int budget = 200;\n    public static int spent = 137;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int budgetDollars = 200;\n    public static int spentDollars = 137;\n}\n"
             }
           ],
-          "feedback": "remaining must hold a number, not text that looks like a number. Check the first value you give it, and the order of the subtraction."
+          "feedback": "`remainingDollars` must hold a number, not text that looks like a number. Check the first value you give it, and the order of the subtraction."
         },
         {
           "id": "course:cs-foundations/task/values-seat-snapshot",
@@ -1339,44 +1340,44 @@
             "number-types",
             "interpolation"
           ],
-          "prompt": "seats is the number of seats in a room and booked is how many are taken. Both are supplied whole numbers, and at least one seat is free. Declare free with var as the number of free seats, and print it in the form \"7 free\". Then one more seat is booked: update free and print it again in the same form. With 12 seats and 5 booked, the output is 7 free then 6 free.",
+          "prompt": "`seatCount` is the number of seats in a room and `bookedSeatCount` is how many are taken. Both are supplied whole numbers, and at least one seat is free. Declare `freeSeatCount` with `var` as the number of free seats, and print it in the form \"7 free\". Then one more seat is booked: update `freeSeatCount` and print it again in the same form. With 12 seats and 5 booked, the output is 7 free then 6 free.",
           "hints": [
             "How many lines must print, and what has changed between them?",
             "Work out the free seats once, print, then store a new value in the same variable before printing again.",
-            "Start with var free = seats - booked; and print $\"{free} free\". Subtract 1 from free, then print the same text again."
+            "Start with `var freeSeatCount = seatCount - bookedSeatCount;` and print `$\"{freeSeatCount} free\"`. Subtract 1 from `freeSeatCount`, then print the same text again."
           ],
-          "starter": "var free = 0;\nConsole.WriteLine($\"{free} free\");\n",
-          "solution": "var free = seats - booked;\nConsole.WriteLine($\"{free} free\");\nfree = free - 1;\nConsole.WriteLine($\"{free} free\");\n",
+          "starter": "var freeSeatCount = 0;\nConsole.WriteLine($\"{freeSeatCount} free\");\n",
+          "solution": "var freeSeatCount = seatCount - bookedSeatCount;\nConsole.WriteLine($\"{freeSeatCount} free\");\nfreeSeatCount = freeSeatCount - 1;\nConsole.WriteLine($\"{freeSeatCount} free\");\n",
           "mode": "statements",
           "captureOutput": true,
           "rules": [
             {
               "kind": "VariableDeclarator",
-              "name": "free",
+              "name": "freeSeatCount",
               "type": "var",
-              "message": "Declare free with var so the compiler infers its type."
+              "message": "Declare `freeSeatCount` with `var` so the compiler infers its type."
             }
           ],
           "checks": [
-            "__Output() == $\"{seats - booked} free\\n{seats - booked - 1} free\"",
-            "free == seats - booked - 1"
+            "__Output() == $\"{seatCount - bookedSeatCount} free\\n{seatCount - bookedSeatCount - 1} free\"",
+            "freeSeatCount == seatCount - bookedSeatCount - 1"
           ],
           "checkLabels": [
             "The output must be the free seats before the new booking, then after it, each followed by the word free.",
-            "free must end as the seats left after one more booking."
+            "`freeSeatCount` must end as the seats left after one more booking."
           ],
           "fixtures": [
             {
               "id": "workshop",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int seats = 12;\n    public static int booked = 5;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int seatCount = 12;\n    public static int bookedSeatCount = 5;\n}\n"
             },
             {
               "id": "sold",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int seats = 8;\n    public static int booked = 7;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int seatCount = 8;\n    public static int bookedSeatCount = 7;\n}\n"
             },
             {
               "id": "quiet",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int seats = 20;\n    public static int booked = 0;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int seatCount = 20;\n    public static int bookedSeatCount = 0;\n}\n"
             }
           ],
           "feedback": "Compare your two printed lines with the example in the prompt. The first line shows the count before the new booking and the second shows it after."
@@ -1442,7 +1443,7 @@
         {
           "kind": "explanation",
           "title": "Compare, then choose",
-          "text": "A comparison produces a `bool`. `cars > spaces` is true when `cars` is larger.\n\n| Operator | Means |\n| --- | --- |\n| `==` | equal |\n| `!=` | not equal |\n| `<`, `<=` | less than, less than or equal |\n| `>`, `>=` | greater than, greater than or equal |\n\nAn `if` statement runs its block only when the condition in the brackets is true. `else if` tries another condition when the ones above were false. `else` runs when none matched. Only one block in the chain runs.\n\nTwo strings are equal with `==` when they hold the same characters, and `\"\"` is a real string with no characters in it."
+          "text": "A comparison produces a `bool`. `parkedCarCount > parkingCapacity` is true when `parkedCarCount` is larger.\n\n| Operator | Means |\n| --- | --- |\n| `==` | equal |\n| `!=` | not equal |\n| `<`, `<=` | less than, less than or equal |\n| `>`, `>=` | greater than, greater than or equal |\n\nAn `if` statement runs its block only when the condition in the brackets is true. `else if` tries another condition when the ones above were false. `else` runs when none matched. Only one block in the chain runs.\n\nTwo strings are equal with `==` when they hold the same characters, and `\"\"` is a real string with no characters in it."
         },
         {
           "kind": "prediction",
@@ -1474,7 +1475,7 @@
         {
           "kind": "modification",
           "title": "Report the parking status",
-          "text": "Each case supplies different values for `cars` and `spaces`. The starter handles one rule and has the edge wrong. Change it so every case gets the right status.",
+          "text": "Each case supplies different values for `parkedCarCount` and `parkingCapacity`. The starter handles one rule and has the edge wrong. Change it so every case gets the right status.",
           "task": "course:cs-foundations/task/decisions-status"
         },
         {
@@ -1497,7 +1498,7 @@
             },
             {
               "text": "full",
-              "feedback": "`cars > spaces` is false, so that block is skipped. `cars == spaces` is true, so `full` prints and the `else` is skipped. The chain stops at the first true condition, so the order of the tests matters."
+              "feedback": "`parkedCarCount > parkingCapacity` is false, so that block is skipped. `parkedCarCount == parkingCapacity` is true, so `full` prints and the `else` is skipped. The chain stops at the first true condition, so the order of the tests matters."
             },
             {
               "text": "room",
@@ -1513,15 +1514,15 @@
           "choices": [
             {
               "text": "True, True",
-              "feedback": "`!windy` flips false to true, so `sunny && !windy` has two true sides. `cars >= 5` is false, but `sunny` is true, and one true side is enough for `||`. Work out each side first, then combine them."
+              "feedback": "`!isWindy` flips false to true, so `isSunny && !isWindy` has two true sides. `parkedCarCount >= 5` is false, but `isSunny` is true, and one true side is enough for `||`. Work out each side first, then combine them."
             },
             {
               "text": "True, False",
-              "feedback": "`cars >= 5` is false, but `||` needs only one true side, and `sunny` is true."
+              "feedback": "`parkedCarCount >= 5` is false, but `||` needs only one true side, and `isSunny` is true."
             },
             {
               "text": "False, True",
-              "feedback": "`!windy` flips false to true, so both sides of the `&&` are true."
+              "feedback": "`!isWindy` flips false to true, so both sides of the `&&` are true."
             }
           ]
         },
@@ -1532,12 +1533,12 @@
           "answer": 1,
           "choices": [
             {
-              "text": "Line 1: `cars` was never given a type.",
-              "feedback": "`int cars = 3;` declares an `int` and gives it 3. Line 1 is fine."
+              "text": "Line 1: `parkedCarCount` was never given a type.",
+              "feedback": "`int parkedCarCount = 3;` declares an `int` and gives it 3. Line 1 is fine."
             },
             {
               "text": "Line 2, CS0029: the condition is an `int`, and an `if` needs a `bool`.",
-              "feedback": "A single `=` assigns: `cars = 3` stores 3 and produces that `int`. To compare, write `==`, which produces a `bool`."
+              "feedback": "A single `=` assigns: `parkedCarCount = 3` stores 3 and produces that `int`. To compare, write `==`, which produces a `bool`."
             },
             {
               "text": "Line 4: text cannot be printed inside an `if`.",
@@ -1548,7 +1549,7 @@
       ],
       "examples": {
         "gate": {
-          "code": "int cars = 3;\nint spaces = 3;\nif (cars > spaces)\n{\n    Console.WriteLine(\"over\");\n}\nelse if (cars == spaces)\n{\n    Console.WriteLine(\"full\");\n}\nelse\n{\n    Console.WriteLine(\"room\");\n}\n\nbool sunny = true;\nbool windy = false;\nConsole.WriteLine(sunny && !windy);\nConsole.WriteLine(cars >= 5 || sunny);",
+          "code": "int parkedCarCount = 3;\nint parkingCapacity = 3;\nif (parkedCarCount > parkingCapacity)\n{\n    Console.WriteLine(\"over\");\n}\nelse if (parkedCarCount == parkingCapacity)\n{\n    Console.WriteLine(\"full\");\n}\nelse\n{\n    Console.WriteLine(\"room\");\n}\n\nbool isSunny = true;\nbool isWindy = false;\nConsole.WriteLine(isSunny && !isWindy);\nConsole.WriteLine(parkedCarCount >= 5 || isSunny);",
           "stdout": [
             "full",
             "True",
@@ -1556,7 +1557,7 @@
           ]
         },
         "bad-assign": {
-          "code": "int cars = 3;\nif (cars = 3)\n{\n    Console.WriteLine(\"three\");\n}",
+          "code": "int parkedCarCount = 3;\nif (parkedCarCount = 3)\n{\n    Console.WriteLine(\"three\");\n}",
           "diagnostics": [
             {
               "code": 29,
@@ -1575,45 +1576,45 @@
             "comparison",
             "variable"
           ],
-          "prompt": "`cars` is the number of parked cars and `spaces` is how many the garage holds. Both are supplied whole numbers. Set the string `status` to `\"empty\"` when cars is 0, to `\"full\"` when cars has reached spaces or passed it, and to `\"room\"` otherwise. The empty rule wins when both apply.",
+          "prompt": "`parkedCarCount` is the number of parked cars and `parkingCapacity` is how many the garage holds. Both are supplied whole numbers. Set the string `parkingStatus` to `\"empty\"` when `parkedCarCount` is 0, to `\"full\"` when `parkedCarCount` has reached `parkingCapacity` or passed it, and to `\"room\"` otherwise. The empty rule wins when both apply.",
           "hints": [
-            "Try the case where cars equals spaces by hand. Which status does the starter give?",
+            "Try the case where `parkedCarCount` equals `parkingCapacity` by hand. Which status does the starter give?",
             "Reaching the spaces counts as full, so the comparison must include the equal case.",
-            "Test cars == 0 first, then cars >= spaces, and leave \"room\" for everything else."
+            "Test `parkedCarCount == 0` first, then `parkedCarCount >= parkingCapacity`, and leave \"room\" for everything else."
           ],
-          "starter": "string status = \"room\";\nif (cars > spaces)\n{\n    status = \"full\";\n}\n",
-          "solution": "string status = \"room\";\nif (cars == 0)\n{\n    status = \"empty\";\n}\nelse if (cars >= spaces)\n{\n    status = \"full\";\n}\n",
+          "starter": "string parkingStatus = \"room\";\nif (parkedCarCount > parkingCapacity)\n{\n    parkingStatus = \"full\";\n}\n",
+          "solution": "string parkingStatus = \"room\";\nif (parkedCarCount == 0)\n{\n    parkingStatus = \"empty\";\n}\nelse if (parkedCarCount >= parkingCapacity)\n{\n    parkingStatus = \"full\";\n}\n",
           "mode": "statements",
           "rules": [],
           "checks": [
-            "status == (cars == 0 ? \"empty\" : cars >= spaces ? \"full\" : \"room\")"
+            "parkingStatus == (parkedCarCount == 0 ? \"empty\" : parkedCarCount >= parkingCapacity ? \"full\" : \"room\")"
           ],
           "checkLabels": [
-            "status must be \"empty\" for 0 cars, \"full\" at or past the spaces, and \"room\" otherwise."
+            "`parkingStatus` must be \"empty\" for 0 cars, \"full\" at or past the spaces, and \"room\" otherwise."
           ],
           "fixtures": [
             {
               "id": "room",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int cars = 2;\n    public static int spaces = 5;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int parkedCarCount = 2;\n    public static int parkingCapacity = 5;\n}\n"
             },
             {
               "id": "exact",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int cars = 5;\n    public static int spaces = 5;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int parkedCarCount = 5;\n    public static int parkingCapacity = 5;\n}\n"
             },
             {
               "id": "over",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int cars = 7;\n    public static int spaces = 5;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int parkedCarCount = 7;\n    public static int parkingCapacity = 5;\n}\n"
             },
             {
               "id": "empty",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int cars = 0;\n    public static int spaces = 5;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int parkedCarCount = 0;\n    public static int parkingCapacity = 5;\n}\n"
             },
             {
               "id": "closed",
-              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int cars = 0;\n    public static int spaces = 0;\n}\n"
+              "declarations": "// This case supplies two whole numbers.\nusing static Given;\n\npublic static class Given\n{\n    public static int parkedCarCount = 0;\n    public static int parkingCapacity = 0;\n}\n"
             }
           ],
-          "feedback": "Work the failing case by hand, reading your conditions from the top. Check the case where cars equals spaces and the case where both are 0."
+          "feedback": "Work the failing case by hand, reading your conditions from the top. Check the case where `parkedCarCount` equals `parkingCapacity` and the case where both are 0."
         },
         {
           "id": "course:cs-foundations/task/decisions-can-start",
@@ -1624,41 +1625,41 @@
             "comparison",
             "variable"
           ],
-          "prompt": "`paid` and `closed` are supplied bools, and `riders` is a supplied whole number. Declare a bool named `ready`. It is true only when the tickets are paid, the ride is not closed, and there are more than 0 riders.",
+          "prompt": "`ticketsPaid` and `rideClosed` are supplied bools, and `riderCount` is a supplied whole number. Declare a bool named `canStartRide`. It is true only when the tickets are paid, the ride is not closed, and there are more than 0 riders.",
           "hints": [
             "How many separate facts must all be true?",
-            "Join facts that must all hold with &&. Flip closed with !.",
-            "Combine paid, !closed and riders > 0 with && in one expression."
+            "Join facts that must all hold with &&. Flip `rideClosed` with `!`.",
+            "Combine `ticketsPaid`, `!rideClosed` and `riderCount > 0` with `&&` in one expression."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "bool ready = paid && !closed && riders > 0;\n",
+          "solution": "bool canStartRide = ticketsPaid && !rideClosed && riderCount > 0;\n",
           "mode": "statements",
           "rules": [],
           "checks": [
-            "ready == (paid && !closed && riders > 0)"
+            "canStartRide == (ticketsPaid && !rideClosed && riderCount > 0)"
           ],
           "checkLabels": [
-            "ready must be true only when the tickets are paid, the ride is not closed and there are more than 0 riders."
+            "`canStartRide` must be true only when the tickets are paid, the ride is not closed and there are more than 0 riders."
           ],
           "fixtures": [
             {
               "id": "go",
-              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool paid = true;\n    public static bool closed = false;\n    public static int riders = 15;\n}\n"
+              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool ticketsPaid = true;\n    public static bool rideClosed = false;\n    public static int riderCount = 15;\n}\n"
             },
             {
               "id": "blocked",
-              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool paid = true;\n    public static bool closed = true;\n    public static int riders = 15;\n}\n"
+              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool ticketsPaid = true;\n    public static bool rideClosed = true;\n    public static int riderCount = 15;\n}\n"
             },
             {
               "id": "unassigned",
-              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool paid = false;\n    public static bool closed = false;\n    public static int riders = 15;\n}\n"
+              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool ticketsPaid = false;\n    public static bool rideClosed = false;\n    public static int riderCount = 15;\n}\n"
             },
             {
               "id": "zero",
-              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool paid = true;\n    public static bool closed = false;\n    public static int riders = 0;\n}\n"
+              "declarations": "// This case supplies two bools and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static bool ticketsPaid = true;\n    public static bool rideClosed = false;\n    public static int riderCount = 0;\n}\n"
             }
           ],
-          "feedback": "Take the failing case and work out each of the three facts on its own. ready is true only when all three are true."
+          "feedback": "Take the failing case and work out each of the three facts on its own. `canStartRide` is true only when all three are true."
         },
         {
           "id": "course:cs-foundations/task/decisions-owner-line",
@@ -1670,19 +1671,19 @@
             "text",
             "interpolation"
           ],
-          "prompt": "`player` is a supplied string and `score` is a supplied whole number. Print one line with the player, a colon and a space, then the score, as in `Ana: 2`. When player is the empty string, print `Guest` in its place. When score is 0, print the word `none` in its place. Both rules can apply to the same line.",
+          "prompt": "`playerName` is a supplied string and `playerScore` is a supplied whole number. Print one line with the player, a colon and a space, then the score, as in `Ana: 2`. When `playerName` is the empty string, print `Guest` in its place. When `playerScore` is 0, print the word `none` in its place. Both rules can apply to the same line.",
           "hints": [
             "The two rules are independent. Does your code handle each one whatever the other does?",
             "Work out the name part and the score part separately, each with its own if, then print them together.",
             "Use one string variable for the name and one for the score text. Change each only when its own rule applies."
           ],
-          "starter": "Console.WriteLine($\"{player}: {score}\");\n",
-          "solution": "string name = player;\nif (player == \"\")\n{\n    name = \"Guest\";\n}\nstring amount = $\"{score}\";\nif (score == 0)\n{\n    amount = \"none\";\n}\nConsole.WriteLine($\"{name}: {amount}\");\n",
+          "starter": "Console.WriteLine($\"{playerName}: {playerScore}\");\n",
+          "solution": "string displayName = playerName;\nif (playerName == \"\")\n{\n    displayName = \"Guest\";\n}\nstring displayScore = $\"{playerScore}\";\nif (playerScore == 0)\n{\n    displayScore = \"none\";\n}\nConsole.WriteLine($\"{displayName}: {displayScore}\");\n",
           "mode": "statements",
           "captureOutput": true,
           "rules": [],
           "checks": [
-            "__Output() == (player == \"\" ? \"Guest\" : player) + \": \" + (score == 0 ? \"none\" : score.ToString())"
+            "__Output() == (playerName == \"\" ? \"Guest\" : playerName) + \": \" + (playerScore == 0 ? \"none\" : playerScore.ToString())"
           ],
           "checkLabels": [
             "The line must show the player or Guest, a colon and a space, then the score or none."
@@ -1690,19 +1691,19 @@
           "fixtures": [
             {
               "id": "ana",
-              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string player = \"Ana\";\n    public static int score = 2;\n}\n"
+              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string playerName = \"Ana\";\n    public static int playerScore = 2;\n}\n"
             },
             {
               "id": "nobody",
-              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string player = \"\";\n    public static int score = 3;\n}\n"
+              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string playerName = \"\";\n    public static int playerScore = 3;\n}\n"
             },
             {
               "id": "idle",
-              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string player = \"Ben\";\n    public static int score = 0;\n}\n"
+              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string playerName = \"Ben\";\n    public static int playerScore = 0;\n}\n"
             },
             {
               "id": "blank",
-              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string player = \"\";\n    public static int score = 0;\n}\n"
+              "declarations": "// This case supplies a string and a whole number.\nusing static Given;\n\npublic static class Given\n{\n    public static string playerName = \"\";\n    public static int playerScore = 0;\n}\n"
             }
           ],
           "feedback": "Find the failing case and check each half of the line on its own. The player rule and the score rule do not depend on each other."
@@ -1770,7 +1771,7 @@
         {
           "kind": "explanation",
           "title": "Parts of a method",
-          "text": "```csharp\nint AddHours(int hours, int extra)\n{\n    int total = hours + extra;\n    return total;\n}\n```\n\n- `int` before the name is the **return type**: the kind of value the method gives back.\n- `hours` and `extra` are **parameters**: names for the values a caller passes in.\n- `return` sends a value back to the caller and ends the call.\n- A method that gives nothing back has the return type `void`.\n- A conditional expression chooses one of two values: `condition ? whenTrue : whenFalse`. For example, `hours > included ? hours - included : 0` can be returned directly.\n- When the body is a single expression you can write it with `=>`: `int Twice(int n) => n * 2;`\n- A name declared inside a method's braces, such as `total`, exists only there. That region is the name's **scope**. Each call gets its own fresh parameters and local variables.\n\nIn exercises your methods go inside a class the checker supplies, so each one starts with `public static`. `public` lets other code call it. `static` means it is called by name, without an object. The Classes module explains both."
+          "text": "```csharp\nint AddHours(int bookedHours, int extraHours)\n{\n    int totalHours = bookedHours + extraHours;\n    return totalHours;\n}\n```\n\n- `int` before the name is the **return type**: the kind of value the method gives back.\n- `bookedHours` and `extraHours` are **parameters**: names for the values a caller passes in.\n- `return` sends a value back to the caller and ends the call.\n- A method that gives nothing back has the return type `void`.\n- A conditional expression chooses one of two values: `condition ? whenTrue : whenFalse`. For example, `bookedHours > includedHours ? bookedHours - includedHours : 0` can be returned directly.\n- When the body is a single expression you can write it with `=>`: `int Twice(int number) => number * 2;`\n- A name declared inside a method's braces, such as `totalHours`, exists only there. That region is the name's **scope**. Each call gets its own fresh parameters and local variables.\n\nIn exercises your methods go inside a class the checker supplies, so each one starts with `public static`. `public` lets other code call it. `static` means it is called by name, without an object. The Classes module explains both."
         },
         {
           "kind": "prediction",
@@ -1815,11 +1816,11 @@
           "choices": [
             {
               "text": "5 then 1",
-              "feedback": "The first call gets `hours` 2 and `extra` 3, so `total` is 5. The second call starts fresh with 1 and 0. The method returns its result without printing it: the caller decides what to do with it, and here it prints."
+              "feedback": "The first call gets `bookedHours` 2 and `extraHours` 3, so `totalHours` is 5. The second call starts fresh with 1 and 0. The method returns its result without printing it: the caller decides what to do with it, and here it prints."
             },
             {
               "text": "5 then 6",
-              "feedback": "`total` is local to one call. It does not carry over to the next."
+              "feedback": "`totalHours` is local to one call. It does not carry over to the next."
             },
             {
               "text": "2 then 1",
@@ -1834,30 +1835,30 @@
           "answer": 2,
           "choices": [
             {
-              "text": "Line 3: `total` is used before it has a value.",
-              "feedback": "Line 3 declares `total` and gives it `hours + extra` in one statement. That is fine."
+              "text": "Line 3: `totalHours` is used before it has a value.",
+              "feedback": "Line 3 declares `totalHours` and gives it `bookedHours + extraHours` in one statement. That is fine."
             },
             {
               "text": "Line 7: a method's result must be stored before it is printed.",
               "feedback": "A call can go straight into `Console.WriteLine`. Line 7 compiles."
             },
             {
-              "text": "Line 8, CS0103: the name `total` does not exist there.",
-              "feedback": "`total` is declared inside `AddHours`, so its scope ends at the method's closing brace, even after a call. Use the value the method returns instead: `int sum = AddHours(2, 3);`"
+              "text": "Line 8, CS0103: the name `totalHours` does not exist there.",
+              "feedback": "`totalHours` is declared inside `AddHours`, so its scope ends at the method's closing brace, even after a call. Use the value the method returns instead: `int combinedHours = AddHours(2, 3);`"
             }
           ]
         }
       ],
       "examples": {
         "calls": {
-          "code": "int AddHours(int hours, int extra)\n{\n    int total = hours + extra;\n    return total;\n}\n\nConsole.WriteLine(AddHours(2, 3));\nConsole.WriteLine(AddHours(1, 0));",
+          "code": "int AddHours(int bookedHours, int extraHours)\n{\n    int totalHours = bookedHours + extraHours;\n    return totalHours;\n}\n\nConsole.WriteLine(AddHours(2, 3));\nConsole.WriteLine(AddHours(1, 0));",
           "stdout": [
             "5",
             "1"
           ]
         },
         "bad-scope": {
-          "code": "int AddHours(int hours, int extra)\n{\n    int total = hours + extra;\n    return total;\n}\n\nConsole.WriteLine(AddHours(2, 3));\nConsole.WriteLine(total);",
+          "code": "int AddHours(int bookedHours, int extraHours)\n{\n    int totalHours = bookedHours + extraHours;\n    return totalHours;\n}\n\nConsole.WriteLine(AddHours(2, 3));\nConsole.WriteLine(totalHours);",
           "diagnostics": [
             {
               "code": 103,
@@ -1876,14 +1877,14 @@
             "parameter-return",
             "scope"
           ],
-          "prompt": "`TotalWithTip(int bill, int tip)` should return the bill with the tip added. The starter works out the total but returns something else. Repair it.",
+          "prompt": "`TotalWithTip(int billDollars, int tipDollars)` should return the bill with the tip added. The starter works out the total but returns something else. Repair it.",
           "hints": [
             "Which variable holds the answer by the time the method reaches return?",
             "return sends back the value of the expression after it.",
-            "Return total, or return bill + tip directly."
+            "Return `totalDollars`, or return `billDollars + tipDollars` directly."
           ],
-          "starter": "public static int TotalWithTip(int bill, int tip)\n{\n    int total = bill + tip;\n    return bill;\n}\n",
-          "solution": "public static int TotalWithTip(int bill, int tip)\n{\n    int total = bill + tip;\n    return total;\n}\n",
+          "starter": "public static int TotalWithTip(int billDollars, int tipDollars)\n{\n    int totalDollars = billDollars + tipDollars;\n    return billDollars;\n}\n",
+          "solution": "public static int TotalWithTip(int billDollars, int tipDollars)\n{\n    int totalDollars = billDollars + tipDollars;\n    return totalDollars;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -1916,14 +1917,14 @@
             "branch",
             "number-types"
           ],
-          "prompt": "Write `public static double ExtraHours(double hours, double included)`. Both inputs are zero or more. Return the hours beyond the included amount, or 0 when the booking covers everything.",
+          "prompt": "Write `public static double ExtraHours(double bookedHours, double includedHours)`. Both inputs are zero or more. Return the hours beyond the included amount, or 0 when the booking covers everything.",
           "hints": [
             "Think about a booking that is larger than the time used.",
             "Decide what to return when all the time is covered.",
             "On the other path, return only the part beyond the included hours."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "public static double ExtraHours(double hours, double included)\n{\n    if (hours <= included)\n    {\n        return 0;\n    }\n    return hours - included;\n}\n",
+          "solution": "public static double ExtraHours(double bookedHours, double includedHours)\n{\n    if (bookedHours <= includedHours)\n    {\n        return 0;\n    }\n    return bookedHours - includedHours;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -1955,14 +1956,14 @@
             "parameter-return",
             "interpolation"
           ],
-          "prompt": "Write two methods. `public static int Total(int apples, int pears)` returns the two counts added together. `public static string Summary(int apples, int pears)` returns text in the form `\"apples: 3, pears: 1, total: 4\"`, and gets its total by calling `Total`. Both methods return their result. Neither prints.",
+          "prompt": "Write two methods. `public static int Total(int appleCount, int pearCount)` returns the two counts added together. `public static string Summary(int appleCount, int pearCount)` returns text in the form `\"apples: 3, pears: 1, total: 4\"`, and gets its total by calling `Total`. Both methods return their result. Neither prints.",
           "hints": [
             "What type does each method give back?",
-            "Summary can call Total(apples, pears) and use the result inside its text.",
-            "Return an interpolated string with apples, pears and Total(apples, pears) in braces."
+            "Summary can call Total(appleCount, pearCount) and use the result inside its text.",
+            "Return an interpolated string with `appleCount`, `pearCount` and Total(appleCount, pearCount) in braces."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "public static int Total(int apples, int pears)\n{\n    return apples + pears;\n}\n\npublic static string Summary(int apples, int pears)\n{\n    return $\"apples: {apples}, pears: {pears}, total: {Total(apples, pears)}\";\n}\n",
+          "solution": "public static int Total(int appleCount, int pearCount)\n{\n    return appleCount + pearCount;\n}\n\npublic static string Summary(int appleCount, int pearCount)\n{\n    return $\"apples: {appleCount}, pears: {pearCount}, total: {Total(appleCount, pearCount)}\";\n}\n",
           "mode": "members",
           "rules": [
             {
@@ -2002,14 +2003,14 @@
             "parameter-return",
             "number-types"
           ],
-          "prompt": "Write `public static int Movement(int before, int after)`. Return how much the temperature changed from before to after. A rise is positive, a fall is negative, and no change is 0.",
+          "prompt": "Write `public static int Movement(int previousTemperature, int currentTemperature)`. Return how much the temperature changed from before to after. A rise is positive, a fall is negative, and no change is 0.",
           "hints": [
             "From 3 to 5 is a rise of 2. From 5 to 3 is a fall. What should the sign be?",
             "One subtraction gives both the size and the sign.",
-            "Subtract before from after."
+            "Subtract `previousTemperature` from `currentTemperature`."
           ],
-          "starter": "public static int Movement(int before, int after)\n{\n    return 0;\n}\n",
-          "solution": "public static int Movement(int before, int after)\n{\n    return after - before;\n}\n",
+          "starter": "public static int Movement(int previousTemperature, int currentTemperature)\n{\n    return 0;\n}\n",
+          "solution": "public static int Movement(int previousTemperature, int currentTemperature)\n{\n    return currentTemperature - previousTemperature;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -2095,12 +2096,12 @@
         {
           "kind": "explanation",
           "title": "Arrays and loops",
-          "text": "An array holds a fixed number of values of one type.\n\n```csharp\nint[] minutes = { 30, 15, 45 };\n```\n\n- Positions (**indexes**) start at 0, so `minutes[0]` is 30 and `minutes[2]` is 45.\n- `minutes.Length` is the number of items.\n- Reading a position that does not exist, such as `minutes[3]`, stops the program with an `IndexOutOfRangeException`.\n\nA `foreach` loop runs its block once for each item, in order. A variable declared before the loop can collect a result across the runs."
+          "text": "An array holds a fixed number of values of one type.\n\n```csharp\nint[] workoutMinutes = { 30, 15, 45 };\n```\n\n- Positions (**indexes**) start at 0, so `workoutMinutes[0]` is 30 and `workoutMinutes[2]` is 45.\n- `workoutMinutes.Length` is the number of items.\n- Reading a position that does not exist, such as `workoutMinutes[3]`, stops the program with an `IndexOutOfRangeException`.\n\nA `foreach` loop runs its block once for each item, in order. A variable declared before the loop can collect a result across the runs."
         },
         {
           "kind": "prediction",
           "title": "Trace a running total",
-          "text": "Follow `total` through each run of the loop, then predict the three lines.",
+          "text": "Follow `totalMinutes` through each run of the loop, then predict the three lines.",
           "example": "totals",
           "questions": [
             "predict-total"
@@ -2155,11 +2156,11 @@
             },
             {
               "text": "90, 3, 30",
-              "feedback": "`total` starts at 0 before the loop, then becomes 30, 45 and 90. Declared inside the loop, it would start again on every run. `Length` is 3, and position 0 holds the first item, 30."
+              "feedback": "`totalMinutes` starts at 0 before the loop, then becomes 30, 45 and 90. Declared inside the loop, it would start again on every run. `Length` is 3, and position 0 holds the first item, 30."
             },
             {
               "text": "90, 3, 15",
-              "feedback": "Positions start at 0, so `minutes[0]` is the first item, 30."
+              "feedback": "Positions start at 0, so `workoutMinutes[0]` is the first item, 30."
             }
           ]
         },
@@ -2206,7 +2207,7 @@
       ],
       "examples": {
         "totals": {
-          "code": "int[] minutes = { 30, 15, 45 };\nint total = 0;\nforeach (int value in minutes)\n{\n    total = total + value;\n}\nConsole.WriteLine(total);\nConsole.WriteLine(minutes.Length);\nConsole.WriteLine(minutes[0]);",
+          "code": "int[] workoutMinutes = { 30, 15, 45 };\nint totalMinutes = 0;\nforeach (int durationMinutes in workoutMinutes)\n{\n    totalMinutes = totalMinutes + durationMinutes;\n}\nConsole.WriteLine(totalMinutes);\nConsole.WriteLine(workoutMinutes.Length);\nConsole.WriteLine(workoutMinutes[0]);",
           "stdout": [
             "90",
             "3",
@@ -2222,7 +2223,7 @@
           ]
         },
         "stop": {
-          "code": "int[] readings = { 2, -1, 5, 0, 9 };\nint i = 0;\nint total = 0;\nwhile (i < readings.Length)\n{\n    int value = readings[i];\n    i++;\n    if (value == 0) break;\n    if (value < 0) continue;\n    total += value;\n}\nConsole.WriteLine(total);",
+          "code": "int[] readings = { 2, -1, 5, 0, 9 };\nint i = 0;\nint readingTotal = 0;\nwhile (i < readings.Length)\n{\n    int reading = readings[i];\n    i++;\n    if (reading == 0) break;\n    if (reading < 0) continue;\n    readingTotal += reading;\n}\nConsole.WriteLine(readingTotal);",
           "stdout": [
             "7"
           ]
@@ -2238,14 +2239,14 @@
             "loop",
             "method"
           ],
-          "prompt": "`TotalMinutes(int[] minutes)` should return all the workout minutes added together, and 0 for an empty array. The starter returns only the last value. Repair the loop.",
+          "prompt": "`TotalMinutes(int[] workoutMinutes)` should return all the workout minutes added together, and 0 for an empty array. The starter returns only the last value. Repair the loop.",
           "hints": [
-            "Follow total through an array of two items. What does it hold after each run?",
-            "Each run must keep what total already has.",
-            "Inside the loop, add value to total and store the result back in total."
+            "Follow `totalMinutes` through an array of two items. What does it hold after each run?",
+            "Each run must keep what `totalMinutes` already has.",
+            "Inside the loop, add `durationMinutes` to `totalMinutes` and store the result back in `totalMinutes`."
           ],
-          "starter": "public static int TotalMinutes(int[] minutes)\n{\n    int total = 0;\n    foreach (int value in minutes)\n    {\n        total = value;\n    }\n    return total;\n}\n",
-          "solution": "public static int TotalMinutes(int[] minutes)\n{\n    int total = 0;\n    foreach (int value in minutes)\n    {\n        total = total + value;\n    }\n    return total;\n}\n",
+          "starter": "public static int TotalMinutes(int[] workoutMinutes)\n{\n    int totalMinutes = 0;\n    foreach (int durationMinutes in workoutMinutes)\n    {\n        totalMinutes = durationMinutes;\n    }\n    return totalMinutes;\n}\n",
+          "solution": "public static int TotalMinutes(int[] workoutMinutes)\n{\n    int totalMinutes = 0;\n    foreach (int durationMinutes in workoutMinutes)\n    {\n        totalMinutes = totalMinutes + durationMinutes;\n    }\n    return totalMinutes;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -2268,7 +2269,7 @@
               "declarations": "\n"
             }
           ],
-          "feedback": "Trace total by hand for the failing array. Check where the loop starts, where it stops, and whether each run keeps the earlier total."
+          "feedback": "Trace `totalMinutes` by hand for the failing array. Check where the loop starts, where it stops, and whether each run keeps the earlier total."
         },
         {
           "id": "course:cs-foundations/task/collections-over",
@@ -2280,14 +2281,14 @@
             "comparison",
             "array"
           ],
-          "prompt": "Write `public static List<int> Over(int[] minutes, int limit)`. Return a new list with the workout lengths that are greater than `limit`, in their original order. A value equal to `limit` is not included. With no such values, return an empty list.",
+          "prompt": "Write `public static List<int> Over(int[] workoutMinutes, int limitMinutes)`. Return a new list with the workout lengths that are greater than `limitMinutes`, in their original order. A value equal to `limitMinutes` is not included. With no such values, return an empty list.",
           "hints": [
             "Start with an empty list and decide, item by item, whether it belongs.",
             "Add the value itself to the list, not its position.",
-            "Create a new List<int>, loop over minutes, and Add each value that is greater than limit."
+            "Create a new List<int>, loop over `workoutMinutes`, and add each `durationMinutes` that is greater than `limitMinutes`."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "public static List<int> Over(int[] minutes, int limit)\n{\n    List<int> result = new List<int>();\n    foreach (int value in minutes)\n    {\n        if (value > limit)\n        {\n            result.Add(value);\n        }\n    }\n    return result;\n}\n",
+          "solution": "public static List<int> Over(int[] workoutMinutes, int limitMinutes)\n{\n    List<int> longWorkouts = new List<int>();\n    foreach (int durationMinutes in workoutMinutes)\n    {\n        if (durationMinutes > limitMinutes)\n        {\n            longWorkouts.Add(durationMinutes);\n        }\n    }\n    return longWorkouts;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -2322,14 +2323,14 @@
             "number-types",
             "branch"
           ],
-          "prompt": "Write `public static double Average(List<int> minutes)`. Return the average workout length, keeping any fraction. For an empty list return 0.",
+          "prompt": "Write `public static double Average(List<int> workoutMinutes)`. Return the average workout length, keeping any fraction. For an empty list return 0.",
           "hints": [
             "What does the average of 1 and 2 need to be? What do two ints give when divided?",
             "An empty list has a Count of 0. Decide what to return before dividing.",
-            "Add the values into a double total, return 0 when Count is 0, and otherwise divide the total by Count."
+            "Add the values into a `double` named `totalMinutes`, return 0 when Count is 0, and otherwise divide `totalMinutes` by `workoutMinutes.Count`."
           ],
-          "starter": "public static double Average(List<int> minutes)\n{\n    return 0;\n}\n",
-          "solution": "public static double Average(List<int> minutes)\n{\n    if (minutes.Count == 0)\n    {\n        return 0;\n    }\n    double total = 0;\n    foreach (int value in minutes)\n    {\n        total = total + value;\n    }\n    return total / minutes.Count;\n}\n",
+          "starter": "public static double Average(List<int> workoutMinutes)\n{\n    return 0;\n}\n",
+          "solution": "public static double Average(List<int> workoutMinutes)\n{\n    if (workoutMinutes.Count == 0)\n    {\n        return 0;\n    }\n    double totalMinutes = 0;\n    foreach (int durationMinutes in workoutMinutes)\n    {\n        totalMinutes = totalMinutes + durationMinutes;\n    }\n    return totalMinutes / workoutMinutes.Count;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -2565,14 +2566,14 @@
             "loop",
             "branch"
           ],
-          "prompt": "Implement `public static bool HasCode(string[] codes, string wanted)`. Return true only when one whole array item equals wanted using ordinal, case-insensitive comparison. Do not trim, use a substring match, or modify the array. Inputs are nonnull.",
+          "prompt": "Implement `public static bool HasCode(string[] codes, string requestedCode)`. Return true only when one whole array item equals `requestedCode` using ordinal, case-insensitive comparison. Do not trim, use a substring match, or modify the array. Inputs are nonnull.",
           "hints": [
             "Should a code with extra spaces count as the exact identifier?",
             "Use `String.Equals` with `StringComparison.OrdinalIgnoreCase` on each whole array item.",
-            "Loop through the array and return true when `String.Equals(code, wanted, StringComparison.OrdinalIgnoreCase)` is true. Return false after the loop."
+            "Loop through the array and return true when `String.Equals(code, requestedCode, StringComparison.OrdinalIgnoreCase)` is true. Return false after the loop."
           ],
-          "starter": "public static bool HasCode(string[] codes, string wanted)\n{\n    return false;\n}\n",
-          "solution": "public static bool HasCode(string[] codes, string wanted)\n{\n    foreach (string code in codes)\n    {\n        if (String.Equals(code, wanted, StringComparison.OrdinalIgnoreCase)) return true;\n    }\n    return false;\n}\n",
+          "starter": "public static bool HasCode(string[] codes, string requestedCode)\n{\n    return false;\n}\n",
+          "solution": "public static bool HasCode(string[] codes, string requestedCode)\n{\n    foreach (string code in codes)\n    {\n        if (String.Equals(code, requestedCode, StringComparison.OrdinalIgnoreCase)) return true;\n    }\n    return false;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -2616,10 +2617,10 @@
           "hints": [
             "What should happen to a name containing only spaces after Trim?",
             "Build a separate list of cleaned names, adding only names whose trimmed text is nonempty.",
-            "Use a loop to collect trimmed nonempty names, then return `String.Join(\", \", cleaned)` without changing the input."
+            "Use a loop to collect trimmed nonempty names, then return `String.Join(\", \", cleanedNames)` without changing the input."
           ],
           "starter": "public static string JoinNames(List<string> names)\n{\n    return \"\";\n}\n",
-          "solution": "public static string JoinNames(List<string> names)\n{\n    List<string> cleaned = new List<string>();\n    foreach (string name in names)\n    {\n        string value = name.Trim();\n        if (value.Length > 0) cleaned.Add(value);\n    }\n    return String.Join(\", \", cleaned);\n}\n",
+          "solution": "public static string JoinNames(List<string> names)\n{\n    List<string> cleanedNames = new List<string>();\n    foreach (string name in names)\n    {\n        string trimmedName = name.Trim();\n        if (trimmedName.Length > 0) cleanedNames.Add(trimmedName);\n    }\n    return String.Join(\", \", cleanedNames);\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -2718,7 +2719,7 @@
         {
           "kind": "prediction",
           "title": "Two names, one object",
-          "text": "`same` is assigned from `book`, then the book is renamed through `same`. Predict the first line of output.",
+          "text": "`sameBook` is assigned from `book`, then the book is renamed through `sameBook`. Predict the first line of output.",
           "example": "card",
           "questions": [
             "predict-shared"
@@ -2755,11 +2756,11 @@
           "choices": [
             {
               "text": "Dune",
-              "feedback": "`same` and `book` refer to the same object, so the rename is visible through `book`."
+              "feedback": "`sameBook` and `book` refer to the same object, so the rename is visible through `book`."
             },
             {
               "text": "Dune Messiah",
-              "feedback": "A class variable holds a **reference** to an object. `Book same = book;` copies that reference, not the object, so both names refer to one book and see the rename. An `int` is different: assigning it copies the number itself."
+              "feedback": "A class variable holds a **reference** to an object. `Book sameBook = book;` copies that reference, not the object, so both names refer to one book and see the rename. An `int` is different: assigning it copies the number itself."
             },
             {
               "text": "Dune Messiah (400 pages)",
@@ -2790,7 +2791,7 @@
       ],
       "examples": {
         "card": {
-          "code": "Book book = new Book(\"Dune\", 400);\nBook same = book;\nsame.Rename(\"Dune Messiah\");\nConsole.WriteLine(book.Title);\nConsole.WriteLine(book.Describe());\n\nclass Book\n{\n    public string Title { get; private set; }\n    public int Pages { get; }\n\n    public Book(string title, int pages)\n    {\n        Title = title;\n        Pages = pages;\n    }\n\n    public void Rename(string title)\n    {\n        Title = title;\n    }\n\n    public string Describe()\n    {\n        return $\"{Title} ({Pages} pages)\";\n    }\n}",
+          "code": "Book book = new Book(\"Dune\", 400);\nBook sameBook = book;\nsameBook.Rename(\"Dune Messiah\");\nConsole.WriteLine(book.Title);\nConsole.WriteLine(book.Describe());\n\nclass Book\n{\n    public string Title { get; private set; }\n    public int Pages { get; }\n\n    public Book(string title, int pages)\n    {\n        Title = title;\n        Pages = pages;\n    }\n\n    public void Rename(string title)\n    {\n        Title = title;\n    }\n\n    public string Describe()\n    {\n        return $\"{Title} ({Pages} pages)\";\n    }\n}",
           "stdout": [
             "Dune Messiah",
             "Dune Messiah (400 pages)"
@@ -3018,12 +3019,12 @@
         {
           "kind": "explanation",
           "title": "A record carries data",
-          "text": "`record Movie(string Title, int Minutes);` declares a record in one line. It gets a constructor with those two parameters and a property for each.\n\n- This positional record class gets **init-only** properties: their values can be assigned during initialization, but not afterwards. A record can also declare properties with `set`, so records are not always immutable.\n- To change something, make a copy with `with`: `first with { Minutes = 45 }` is a new `Movie` with the same `Title` and a different `Minutes`.\n- Two records compare equal with `==` when their runtime types and stored members compare equal. A list member compares by reference, not by its contents.\n- Printing a record shows its type name and its values."
+          "text": "`record Movie(string Title, int Minutes);` declares a record in one line. It gets a constructor with those two parameters and a property for each.\n\n- This positional record class gets **init-only** properties: their values can be assigned during initialization, but not afterwards. A record can also declare properties with `set`, so records are not always immutable.\n- To change something, make a copy with `with`: `originalMovie with { Minutes = 45 }` is a new `Movie` with the same `Title` and a different `Minutes`.\n- Two records compare equal with `==` when their runtime types and stored members compare equal. A list member compares by reference, not by its contents.\n- Printing a record shows its type name and its values."
         },
         {
           "kind": "prediction",
           "title": "Copy with a change",
-          "text": "`second` is made from `first` with one value changed. Predict the first line of output.",
+          "text": "`longerMovie` is made from `originalMovie` with one value changed. Predict the first line of output.",
           "example": "copies",
           "questions": [
             "predict-with"
@@ -3032,7 +3033,7 @@
         {
           "kind": "explanation",
           "title": "Value or reference",
-          "text": "C# has value types and reference types. The table shows their default behavior. Classes can overload `==`, as `string` does, so the declared type matters.\n\n| Kind | Assignment copies | `==` compares |\n| --- | --- | --- |\n| user-defined `struct` (a **value type**) | the whole value | usually has no built-in `==`; built-in numeric value types such as `int` supply equality |\n| `class` (a **reference type**) | the reference: both names refer to one object | the references: two separate objects are not equal, even with the same data |\n| `record` (a record class) | the reference | the stored members |\n\nSo `Size b = a;` gives `b` its own copy when `Size` is a `struct`, and two `new Box()` objects are not equal when `Box` is a class."
+          "text": "C# has value types and reference types. The table shows their default behavior. Classes can overload `==`, as `string` does, so the declared type matters.\n\n| Kind | Assignment copies | `==` compares |\n| --- | --- | --- |\n| user-defined `struct` (a **value type**) | the whole value | usually has no built-in `==`; built-in numeric value types such as `int` supply equality |\n| `class` (a **reference type**) | the reference: both names refer to one object | the references: two separate objects are not equal, even with the same data |\n| `record` (a record class) | the reference | the stored members |\n\nSo `Size copiedSize = originalSize;` gives `copiedSize` its own copy when `Size` is a `struct`, and two `new Box()` objects are not equal when `Box` is a class."
         },
         {
           "kind": "prediction",
@@ -3103,7 +3104,7 @@
           "choices": [
             {
               "text": "True, 9, False",
-              "feedback": "`Size` is a `struct`, so `b` is a separate copy. Changing `b` leaves `a.Width` at 2."
+              "feedback": "`Size` is a `struct`, so `copiedSize` is a separate copy. Changing `copiedSize` leaves `originalSize.Width` at 2."
             },
             {
               "text": "False, 2, False",
@@ -3111,23 +3112,23 @@
             },
             {
               "text": "True, 2, False",
-              "feedback": "The two `Movie` records hold the same values, so `==` is True. `b` was a copy of the `struct`, so setting `b.Width` left `a.Width` at 2. `boxA` and `boxB` are two different objects, and a class compares references, so False."
+              "feedback": "The two `Movie` records hold the same values, so `==` is True. `copiedSize` was a copy of the `struct`, so setting `copiedSize.Width` left `originalSize.Width` at 2. `firstBox` and `secondBox` are two different objects, and a class compares references, so False."
             }
           ]
         },
         {
           "id": "predict-shallow",
           "example": "shallow",
-          "prompt": "Why does first have two songs, but compare unequal to the last playlist?",
+          "prompt": "Why does `originalPlaylist` have two songs, but compare unequal to the last playlist?",
           "answer": 0,
           "choices": [
             {
-              "text": "The copy shares first's list, while the last playlist has a different list.",
+              "text": "The copy shares the original playlist's list, while the last playlist has a different list.",
               "feedback": "with copies the list reference. Changing the shared list is visible through either record. Record equality compares the list members by reference, not by their elements."
             },
             {
               "text": "with changes the original name and copies every song.",
-              "feedback": "first keeps its own Name, but both records refer to one Songs list."
+              "feedback": "`originalPlaylist` keeps its own Name, but both records refer to one Songs list."
             },
             {
               "text": "Records compare lists by their contents.",
@@ -3147,7 +3148,7 @@
             },
             {
               "text": "Line 2, CS8852: `Minutes` can be set only while the record is being created.",
-              "feedback": "This positional record class's generated properties are init-only. To change one, make a copy: `Movie longer = first with { Minutes = 45 };`"
+              "feedback": "This positional record class's generated properties are init-only. To change one, make a copy: `Movie longer = originalMovie with { Minutes = 45 };`"
             },
             {
               "text": "Line 5: a record needs a body in braces.",
@@ -3158,7 +3159,7 @@
       ],
       "examples": {
         "copies": {
-          "code": "Movie first = new Movie(\"Dune\", 30);\nMovie second = first with { Minutes = 45 };\nConsole.WriteLine(first.Minutes);\nConsole.WriteLine(second);\nConsole.WriteLine(first == new Movie(\"Dune\", 30));\n\nSize a = new Size();\na.Width = 2;\nSize b = a;\nb.Width = 9;\nConsole.WriteLine(a.Width);\n\nBox boxA = new Box();\nBox boxB = new Box();\nConsole.WriteLine(boxA == boxB);\n\nrecord Movie(string Title, int Minutes);\n\nstruct Size\n{\n    public int Width { get; set; }\n}\n\nclass Box\n{\n    public int Width { get; set; }\n}\n",
+          "code": "Movie originalMovie = new Movie(\"Dune\", 30);\nMovie longerMovie = originalMovie with { Minutes = 45 };\nConsole.WriteLine(originalMovie.Minutes);\nConsole.WriteLine(longerMovie);\nConsole.WriteLine(originalMovie == new Movie(\"Dune\", 30));\n\nSize originalSize = new Size();\noriginalSize.Width = 2;\nSize copiedSize = originalSize;\ncopiedSize.Width = 9;\nConsole.WriteLine(originalSize.Width);\n\nBox firstBox = new Box();\nBox secondBox = new Box();\nConsole.WriteLine(firstBox == secondBox);\n\nrecord Movie(string Title, int Minutes);\n\nstruct Size\n{\n    public int Width { get; set; }\n}\n\nclass Box\n{\n    public int Width { get; set; }\n}\n",
           "stdout": [
             "30",
             "Movie { Title = Dune, Minutes = 45 }",
@@ -3168,7 +3169,7 @@
           ]
         },
         "shallow": {
-          "code": "var first = new Playlist(\"Morning\", new List<string> { \"Intro\" });\nvar second = first with { Name = \"Evening\" };\nsecond.Songs.Add(\"Finale\");\nConsole.WriteLine(first.Name);\nConsole.WriteLine(first.Songs.Count);\nConsole.WriteLine(first == new Playlist(\"Morning\", new List<string> { \"Intro\", \"Finale\" }));\n\nrecord Playlist(string Name, List<string> Songs);",
+          "code": "var originalPlaylist = new Playlist(\"Morning\", new List<string> { \"Intro\" });\nvar renamedPlaylist = originalPlaylist with { Name = \"Evening\" };\nrenamedPlaylist.Songs.Add(\"Finale\");\nConsole.WriteLine(originalPlaylist.Name);\nConsole.WriteLine(originalPlaylist.Songs.Count);\nConsole.WriteLine(originalPlaylist == new Playlist(\"Morning\", new List<string> { \"Intro\", \"Finale\" }));\n\nrecord Playlist(string Name, List<string> Songs);",
           "stdout": [
             "Morning",
             "2",
@@ -3176,7 +3177,7 @@
           ]
         },
         "bad-init": {
-          "code": "Movie first = new Movie(\"Dune\", 30);\nfirst.Minutes = 45;\nConsole.WriteLine(first.Minutes);\n\nrecord Movie(string Title, int Minutes);\n",
+          "code": "Movie originalMovie = new Movie(\"Dune\", 30);\noriginalMovie.Minutes = 45;\nConsole.WriteLine(originalMovie.Minutes);\n\nrecord Movie(string Title, int Minutes);\n",
           "diagnostics": [
             {
               "code": 8852,
@@ -3233,14 +3234,14 @@
             "value-reference",
             "method"
           ],
-          "prompt": "Declare `Slot` so that it holds a `string Day` and an `int Hour`, and so that two slots with the same day and hour are equal with `==`. Give Slot a public constructor accepting day then hour. Write `public static class Slots` with public static methods `bool Clash(Slot a, Slot b)` and `Slot NextHour(Slot slot)`. `Clash(Slot a, Slot b)` returns true when the two slots are the same day and hour. `NextHour(Slot slot)` returns a slot on the same day, one hour later, and leaves the slot it was given unchanged.",
+          "prompt": "Declare `Slot` so that it holds a `string Day` and an `int Hour`, and so that two slots with the same day and hour are equal with `==`. Give Slot a public constructor accepting day then hour. Write `public static class Slots` with public static methods `bool Clash(Slot firstSlot, Slot secondSlot)` and `Slot NextHour(Slot slot)`. `Clash(Slot firstSlot, Slot secondSlot)` returns true when the two slots are the same day and hour. `NextHour(Slot slot)` returns a slot on the same day, one hour later, and leaves the slot it was given unchanged.",
           "hints": [
             "Which kind of type compares its values with ==, and which compares references?",
             "A record gives you the constructor, the properties and value equality in one line.",
             "Declare public record Slot(string Day, int Hour);. Clash can compare with ==, and NextHour can use with."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "public record Slot(string Day, int Hour);\n\npublic static class Slots\n{\n    public static bool Clash(Slot a, Slot b)\n    {\n        return a == b;\n    }\n\n    public static Slot NextHour(Slot slot)\n    {\n        return slot with { Hour = slot.Hour + 1 };\n    }\n}\n",
+          "solution": "public record Slot(string Day, int Hour);\n\npublic static class Slots\n{\n    public static bool Clash(Slot firstSlot, Slot secondSlot)\n    {\n        return firstSlot == secondSlot;\n    }\n\n    public static Slot NextHour(Slot slot)\n    {\n        return slot with { Hour = slot.Hour + 1 };\n    }\n}\n",
           "mode": "types",
           "rules": [],
           "support": "static int HourAfterNext()\n{\n    var slot = new Slot(\"Mon\", 9);\n    Slots.NextHour(slot);\n    return slot.Hour;\n}\n",
@@ -3395,7 +3396,7 @@
         {
           "kind": "explanation",
           "title": "Numbers that can be missing",
-          "text": "An `int` always holds a number and can never be `null`. When a number may be missing, use `int?`, which is `Nullable<int>`, a distinct value type that holds either an `int` or `null`.\n\n```csharp\nint? due = null;\nConsole.WriteLine(due.HasValue);   // False\ndue = 0;\nConsole.WriteLine(due ?? -1);      // 0\n```\n\n- `HasValue` is false while the value is `null`.\n- After `due = 0;` it holds a real 0, so `??` keeps it. Like empty text, zero is a value."
+          "text": "An `int` always holds a number and can never be `null`. When a number may be missing, use `int?`, which is `Nullable<int>`, a distinct value type that holds either an `int` or `null`.\n\n```csharp\nint? daysUntilDue = null;\nConsole.WriteLine(daysUntilDue.HasValue);   // False\ndaysUntilDue = 0;\nConsole.WriteLine(daysUntilDue ?? -1);      // 0\n```\n\n- `HasValue` is false while the value is `null`.\n- After `due = 0;` it holds a real 0, so `??` keeps it. Like empty text, zero is a value."
         },
         {
           "kind": "prediction",
@@ -3483,7 +3484,7 @@
       ],
       "examples": {
         "nickname": {
-          "code": "string? nickname = null;\nConsole.WriteLine(nickname ?? \"Guest\");\nConsole.WriteLine(nickname?.Length ?? 0);\n\nstring? blank = \"\";\nConsole.WriteLine((blank ?? \"Guest\") == \"\");\n\nint? due = null;\nConsole.WriteLine(due.HasValue);\ndue = 0;\nConsole.WriteLine(due ?? -1);\n",
+          "code": "string? nickname = null;\nConsole.WriteLine(nickname ?? \"Guest\");\nConsole.WriteLine(nickname?.Length ?? 0);\n\nstring? blank = \"\";\nConsole.WriteLine((blank ?? \"Guest\") == \"\");\n\nint? daysUntilDue = null;\nConsole.WriteLine(daysUntilDue.HasValue);\ndaysUntilDue = 0;\nConsole.WriteLine(daysUntilDue ?? -1);\n",
           "stdout": [
             "Guest",
             "0",
@@ -3551,14 +3552,14 @@
             "branch",
             "interpolation"
           ],
-          "prompt": "Write `public static string DueText(int? days)`. `days` is the number of days until a library book is due. It is either `null` or 0 and above. Return `\"no due date\"` for `null`, `\"due today\"` for 0, `\"due tomorrow\"` for 1, and `\"due in 5 days\"` (with the number) for anything larger.",
+          "prompt": "Write `public static string DueText(int? daysUntilDue)`. `daysUntilDue` is the number of days until a library book is due. It is either `null` or 0 and above. Return `\"no due date\"` for `null`, `\"due today\"` for 0, `\"due tomorrow\"` for 1, and `\"due in 5 days\"` (with the number) for anything larger.",
           "hints": [
             "Which input means there is no date at all, and which means the date is today?",
             "Test for null before you compare the number.",
             "Return early for null, then for 0, then for 1, and build the last text with the number."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "public static string DueText(int? days)\n{\n    if (days == null)\n    {\n        return \"no due date\";\n    }\n    if (days == 0)\n    {\n        return \"due today\";\n    }\n    if (days == 1)\n    {\n        return \"due tomorrow\";\n    }\n    return $\"due in {days} days\";\n}\n",
+          "solution": "public static string DueText(int? daysUntilDue)\n{\n    if (daysUntilDue == null)\n    {\n        return \"no due date\";\n    }\n    if (daysUntilDue == 0)\n    {\n        return \"due today\";\n    }\n    if (daysUntilDue == 1)\n    {\n        return \"due tomorrow\";\n    }\n    return $\"due in {daysUntilDue} days\";\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -3681,7 +3682,7 @@
         {
           "kind": "explanation",
           "title": "Find a value by its key",
-          "text": "A `Dictionary<string, int>` stores pairs: a `string` **key** and an `int` value for it.\n\n- `votes[\"Ana\"] = 2;` stores 2 under the key `\"Ana\"`. It adds the key if it is new and replaces the value if the key exists.\n- `votes[\"Ana\"]` reads the value. Reading a key that is not there stops the program with a `KeyNotFoundException`.\n- To be safe, ask first with `ContainsKey`, or use `TryGetValue`: `votes.TryGetValue(\"Cy\", out int found)` returns true and puts the value in `found` when the key exists, and returns false when it does not. `out` marks a variable that the method fills in.\n- `Count` is the number of keys."
+          "text": "A `Dictionary<string, int>` stores pairs: a `string` **key** and an `int` value for it.\n\n- `votes[\"Ana\"] = 2;` stores 2 under the key `\"Ana\"`. It adds the key if it is new and replaces the value if the key exists.\n- `votes[\"Ana\"]` reads the value. Reading a key that is not there stops the program with a `KeyNotFoundException`.\n- To be safe, ask first with `ContainsKey`, or use `TryGetValue`: `votes.TryGetValue(\"Cy\", out int voteCount)` returns true and puts the value in `voteCount` when the key exists, and returns false when it does not. `out` marks a variable that the method fills in.\n- `Count` is the number of keys."
         },
         {
           "kind": "prediction",
@@ -3765,7 +3766,7 @@
             },
             {
               "text": "False, then 0",
-              "feedback": "`found` is printed only when `TryGetValue` returns true. Here the `else` block runs."
+              "feedback": "`voteCount` is printed only when `TryGetValue` returns true. Here the `else` block runs."
             }
           ]
         },
@@ -3792,7 +3793,7 @@
       ],
       "examples": {
         "counts": {
-          "code": "Dictionary<string, int> votes = new Dictionary<string, int>();\nvotes[\"Ana\"] = 2;\nvotes[\"Ben\"] = 1;\nvotes[\"Ana\"] = votes[\"Ana\"] + 1;\nConsole.WriteLine(votes[\"Ana\"]);\nConsole.WriteLine(votes.Count);\nConsole.WriteLine(votes.ContainsKey(\"Cy\"));\nif (votes.TryGetValue(\"Cy\", out int found))\n{\n    Console.WriteLine(found);\n}\nelse\n{\n    Console.WriteLine(\"no entry\");\n}\n\nHashSet<string> visitors = new HashSet<string>();\nvisitors.Add(\"Ana\");\nvisitors.Add(\"Ben\");\nConsole.WriteLine(visitors.Add(\"Ana\"));\nConsole.WriteLine(visitors.Count);\n",
+          "code": "Dictionary<string, int> votes = new Dictionary<string, int>();\nvotes[\"Ana\"] = 2;\nvotes[\"Ben\"] = 1;\nvotes[\"Ana\"] = votes[\"Ana\"] + 1;\nConsole.WriteLine(votes[\"Ana\"]);\nConsole.WriteLine(votes.Count);\nConsole.WriteLine(votes.ContainsKey(\"Cy\"));\nif (votes.TryGetValue(\"Cy\", out int voteCount))\n{\n    Console.WriteLine(voteCount);\n}\nelse\n{\n    Console.WriteLine(\"no entry\");\n}\n\nHashSet<string> visitors = new HashSet<string>();\nvisitors.Add(\"Ana\");\nvisitors.Add(\"Ben\");\nConsole.WriteLine(visitors.Add(\"Ana\"));\nConsole.WriteLine(visitors.Count);\n",
           "stdout": [
             "3",
             "2",
@@ -3818,10 +3819,10 @@
           "hints": [
             "What should happen the second time the loop meets the same name?",
             "A name that is already a key needs its old value plus 1. A new name starts at 1.",
-            "Use ContainsKey to choose between counts[vote] = counts[vote] + 1 and counts[vote] = 1."
+            "Use ContainsKey to choose between votesByCandidate[candidateName] = votesByCandidate[candidateName] + 1 and votesByCandidate[candidateName] = 1."
           ],
-          "starter": "public static Dictionary<string, int> CountVotes(List<string> votes)\n{\n    Dictionary<string, int> counts = new Dictionary<string, int>();\n    foreach (string vote in votes)\n    {\n        counts[vote] = 1;\n    }\n    return counts;\n}\n",
-          "solution": "public static Dictionary<string, int> CountVotes(List<string> votes)\n{\n    Dictionary<string, int> counts = new Dictionary<string, int>();\n    foreach (string vote in votes)\n    {\n        if (counts.ContainsKey(vote))\n        {\n            counts[vote] = counts[vote] + 1;\n        }\n        else\n        {\n            counts[vote] = 1;\n        }\n    }\n    return counts;\n}\n",
+          "starter": "public static Dictionary<string, int> CountVotes(List<string> votes)\n{\n    Dictionary<string, int> votesByCandidate = new Dictionary<string, int>();\n    foreach (string candidateName in votes)\n    {\n        votesByCandidate[candidateName] = 1;\n    }\n    return votesByCandidate;\n}\n",
+          "solution": "public static Dictionary<string, int> CountVotes(List<string> votes)\n{\n    Dictionary<string, int> votesByCandidate = new Dictionary<string, int>();\n    foreach (string candidateName in votes)\n    {\n        if (votesByCandidate.ContainsKey(candidateName))\n        {\n            votesByCandidate[candidateName] = votesByCandidate[candidateName] + 1;\n        }\n        else\n        {\n            votesByCandidate[candidateName] = 1;\n        }\n    }\n    return votesByCandidate;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -3855,14 +3856,14 @@
             "branch",
             "method"
           ],
-          "prompt": "Write `public static int StockFor(Dictionary<string, int> stock, string item)`. Return the count stored under `item`. When the dictionary has no such key, return -1. A stored count of 0 is a real value and must be returned as 0.",
+          "prompt": "Write `public static int StockFor(Dictionary<string, int> stock, string itemName)`. Return the count stored under `itemName`. When the dictionary has no such key, return -1. A stored count of 0 is a real value and must be returned as 0.",
           "hints": [
             "What happens when you read a key that is not in the dictionary?",
             "Find out whether the key exists before deciding what to return.",
             "Use TryGetValue. Return the value it found when it returns true, and -1 when it returns false."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "public static int StockFor(Dictionary<string, int> stock, string item)\n{\n    if (stock.TryGetValue(item, out int found))\n    {\n        return found;\n    }\n    return -1;\n}\n",
+          "solution": "public static int StockFor(Dictionary<string, int> stock, string itemName)\n{\n    if (stock.TryGetValue(itemName, out int stockCount))\n    {\n        return stockCount;\n    }\n    return -1;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -3904,7 +3905,7 @@
             "Add every name that is not \"\" to a HashSet<string>, then return its Count."
           ],
           "starter": "public static int UniqueVisitors(List<string> visitors)\n{\n    return 0;\n}\n",
-          "solution": "public static int UniqueVisitors(List<string> visitors)\n{\n    HashSet<string> seen = new HashSet<string>();\n    foreach (string visitor in visitors)\n    {\n        if (visitor != \"\")\n        {\n            seen.Add(visitor);\n        }\n    }\n    return seen.Count;\n}\n",
+          "solution": "public static int UniqueVisitors(List<string> visitors)\n{\n    HashSet<string> uniqueNames = new HashSet<string>();\n    foreach (string visitor in visitors)\n    {\n        if (visitor != \"\")\n        {\n            uniqueNames.Add(visitor);\n        }\n    }\n    return uniqueNames.Count;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -4376,15 +4377,15 @@
           "choices": [
             {
               "text": "2, then 1",
-              "feedback": "`longOnes` is only a description. It runs when `Count()` reads it, after 50 was added, so it finds 40 and 50. `saved` called `ToList()` straight away, when the list held 10 and 40, so it keeps one item. Use `ToList()` to capture which items the query returns now. It does not freeze the new list or copy objects inside it."
+              "feedback": "`longWorkouts` is only a description. It runs when `Count()` reads it, after 50 was added, so it finds 40 and 50. `workoutSnapshot` called `ToList()` straight away, when the list held 10 and 40, so it keeps one item. Use `ToList()` to capture which items the query returns now. It does not freeze the new list or copy objects inside it."
             },
             {
               "text": "1, then 1",
-              "feedback": "`longOnes` has not run yet when 50 is added. It runs at `Count()` and sees the new item."
+              "feedback": "`longWorkouts` has not run yet when 50 is added. It runs at `Count()` and sees the new item."
             },
             {
               "text": "2, then 2",
-              "feedback": "`ToList()` already ran its query and stored the results. Later changes to `minutes` do not reach it."
+              "feedback": "`ToList()` already ran its query and stored the results. Later changes to `workoutMinutes` do not reach it."
             }
           ]
         }
@@ -4409,7 +4410,7 @@
           ]
         },
         "deferred": {
-          "code": "List<int> minutes = new List<int> { 10, 40 };\nvar longOnes = minutes.Where(value => value > 30);\nvar saved = minutes.Where(value => value > 30).ToList();\nminutes.Add(50);\nConsole.WriteLine(longOnes.Count());\nConsole.WriteLine(saved.Count);\n",
+          "code": "List<int> workoutMinutes = new List<int> { 10, 40 };\nvar longWorkouts = workoutMinutes.Where(durationMinutes => durationMinutes > 30);\nvar workoutSnapshot = workoutMinutes.Where(durationMinutes => durationMinutes > 30).ToList();\nworkoutMinutes.Add(50);\nConsole.WriteLine(longWorkouts.Count());\nConsole.WriteLine(workoutSnapshot.Count);\n",
           "stdout": [
             "2",
             "1"
@@ -4513,14 +4514,14 @@
             "lambda",
             "comparison"
           ],
-          "prompt": "`Movie` and `Sample` are supplied. Write `public static IEnumerable<string> LongTitles(List<Movie> movies, int limit)`. Return the titles of the movies whose `Minutes` are greater than `limit`, in their original order. The result is a snapshot: it must not change when movies are added to the list afterwards.",
+          "prompt": "`Movie` and `Sample` are supplied. Write `public static IEnumerable<string> LongTitles(List<Movie> movies, int limitMinutes)`. Return the titles of the movies whose `Minutes` are greater than `limitMinutes`, in their original order. The result is a snapshot: it must not change when movies are added to the list afterwards.",
           "hints": [
             "When does a Where and Select chain actually run?",
             "A query that has not run yet will see items that are added later.",
             "End the chain with ToList() so the results are stored when the method returns."
           ],
-          "starter": "public static IEnumerable<string> LongTitles(List<Movie> movies, int limit)\n{\n    return new List<string>();\n}\n",
-          "solution": "public static IEnumerable<string> LongTitles(List<Movie> movies, int limit)\n{\n    return movies.Where(movie => movie.Minutes > limit).Select(movie => movie.Title).ToList();\n}\n",
+          "starter": "public static IEnumerable<string> LongTitles(List<Movie> movies, int limitMinutes)\n{\n    return new List<string>();\n}\n",
+          "solution": "public static IEnumerable<string> LongTitles(List<Movie> movies, int limitMinutes)\n{\n    return movies.Where(movie => movie.Minutes > limitMinutes).Select(movie => movie.Title).ToList();\n}\n",
           "mode": "members",
           "rules": [],
           "support": "static int CountAfterAdding()\n{\n    var movies = Sample.Movies();\n    var result = Practice.LongTitles(movies, 40);\n    movies.Add(new Movie(\"Move\", \"Comedy\", 90, false));\n    return result.Count();\n}\n",
@@ -4906,7 +4907,7 @@
         {
           "kind": "explanation",
           "title": "Test a type and name the result",
-          "text": "A **pattern** is a test that a value either matches or does not. The simplest is a type pattern: `update is Finished f` asks whether `update` is a `Finished` record. When it is, `f` is that same object seen as a `Finished`, so `f.Title` is available.\n\nA **switch expression** tries several patterns in order and produces a value:\n\n```csharp\nstring text = update switch\n{\n    Waiting w => $\"Place {w.Place}\",\n    Finished f => f.Title,\n    _ => \"Unknown\"\n};\n```\n\n- Each arm is `pattern => result`, with a comma between arms. The first arm that matches wins.\n- The discard `_` matches anything, so it goes last.\n- Without a last arm that catches the rest, the compiler warns that the switch does not handle every input (CS8509). A value that then matches no arm throws `SwitchExpressionException` when the program runs."
+          "text": "A **pattern** is a test that a value either matches or does not. The simplest is a type pattern: `update is Finished finishedUpdate` asks whether `update` is a `Finished` record. When it is, `finishedUpdate` is that same object seen as a `Finished`, so `finishedUpdate.Title` is available.\n\nA **switch expression** tries several patterns in order and produces a value:\n\n```csharp\nstring text = update switch\n{\n    Waiting waitingNotice => $\"Place {waitingNotice.Place}\",\n    Finished finishedUpdate => finishedUpdate.Title,\n    _ => \"Unknown\"\n};\n```\n\n- Each arm is `pattern => result`, with a comma between arms. The first arm that matches wins.\n- The discard `_` matches anything, so it goes last.\n- Without a last arm that catches the rest, the compiler warns that the switch does not handle every input (CS8509). A value that then matches no arm throws `SwitchExpressionException` when the program runs."
         },
         {
           "kind": "prediction",
@@ -4920,7 +4921,7 @@
         {
           "kind": "explanation",
           "title": "Test what is inside",
-          "text": "A **property pattern** tests values inside an object.\n\n- `{ Minutes: 0 }` matches when the `Minutes` property equals 0.\n- A **relational pattern** compares: `{ Minutes: < 30 }` matches any value below 30.\n- One pattern can test several properties: `{ Urgent: true, Minutes: > 60 }`.\n- A property pattern can follow a type: `Finished { Minutes: 0 } f`.\n\nOrder matters, because the first match wins. Put the most specific arm first."
+          "text": "A **property pattern** tests values inside an object.\n\n- `{ Minutes: 0 }` matches when the `Minutes` property equals 0.\n- A **relational pattern** compares: `{ Minutes: < 30 }` matches any value below 30.\n- One pattern can test several properties: `{ Urgent: true, Minutes: > 60 }`.\n- A property pattern can follow a type: `Finished { Minutes: 0 } finishedUpdate`.\n\nOrder matters, because the first match wins. Put the most specific arm first."
         },
         {
           "kind": "prediction",
@@ -5026,7 +5027,7 @@
       ],
       "examples": {
         "board": {
-          "code": "string Describe(Notice notice) => notice switch\n{\n    Waiting w => $\"Place {w.Place}\",\n    Finished f => f.Title,\n    _ => \"Unknown\"\n};\n\nConsole.WriteLine(Describe(new Waiting(0)));\nConsole.WriteLine(Describe(new Finished(\"Soup\")));\n\nabstract record Notice;\nrecord Waiting(int Place) : Notice;\nrecord Finished(string Title) : Notice;\n",
+          "code": "string Describe(Notice notice) => notice switch\n{\n    Waiting waitingNotice => $\"Place {waitingNotice.Place}\",\n    Finished finishedUpdate => finishedUpdate.Title,\n    _ => \"Unknown\"\n};\n\nConsole.WriteLine(Describe(new Waiting(0)));\nConsole.WriteLine(Describe(new Finished(\"Soup\")));\n\nabstract record Notice;\nrecord Waiting(int Place) : Notice;\nrecord Finished(string Title) : Notice;\n",
           "stdout": [
             "Place 0",
             "Soup"
@@ -5064,12 +5065,12 @@
           ],
           "prompt": "Update and its record types are supplied. Describe returns one line for the kitchen screen. The Arrived arm is finished. Change the Finished arm to return the title and time in the form \"Soup took 15 min\". Add an arm so a Paused update returns \"Paused: \" followed by its reason. Any other update still returns \"Other\".",
           "hints": [
-            "Inside the Finished arm, f is the Finished record. Which of its properties does the line need?",
-            "Build the text with an interpolated string that uses f.Title and f.Minutes.",
-            "Add an arm that starts Paused p => above the _ arm. An arm below _ can never run."
+            "Inside the Finished arm, `finishedUpdate` is the Finished record. Which of its properties does the line need?",
+            "Build the text with an interpolated string that uses `finishedUpdate.Title` and `finishedUpdate.Minutes`.",
+            "Add an arm that starts `Paused pausedUpdate =>` above the _ arm. An arm below _ can never run."
           ],
-          "starter": "public static string Describe(Update update) => update switch\n{\n    Arrived a => $\"{a.Count} arrived\",\n    Finished f => \"Finished\",\n    _ => \"Other\"\n};\n",
-          "solution": "public static string Describe(Update update) => update switch\n{\n    Arrived a => $\"{a.Count} arrived\",\n    Finished f => $\"{f.Title} took {f.Minutes} min\",\n    Paused p => $\"Paused: {p.Reason}\",\n    _ => \"Other\"\n};\n",
+          "starter": "public static string Describe(Update update) => update switch\n{\n    Arrived arrivedUpdate => $\"{arrivedUpdate.Count} arrived\",\n    Finished finishedUpdate => \"Finished\",\n    _ => \"Other\"\n};\n",
+          "solution": "public static string Describe(Update update) => update switch\n{\n    Arrived arrivedUpdate => $\"{arrivedUpdate.Count} arrived\",\n    Finished finishedUpdate => $\"{finishedUpdate.Title} took {finishedUpdate.Minutes} min\",\n    Paused pausedUpdate => $\"Paused: {pausedUpdate.Reason}\",\n    _ => \"Other\"\n};\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -5154,10 +5155,10 @@
           "hints": [
             "Say in words what each edit type does to the count.",
             "Add needs the old count and its Amount. Set needs only its Value.",
-            "Write one arm per type: Add a => ..., Set s => ..., and _ => count for Keep."
+            "Write one arm per type: `Add addEdit => ...`, `Set setEdit => ...`, and _ => count for Keep."
           ],
           "starter": "// Write the declarations and code described in the prompt.\n",
-          "solution": "public static int Next(int count, Edit edit) => edit switch\n{\n    Add a => count + a.Amount,\n    Set s => s.Value,\n    _ => count\n};\n",
+          "solution": "public static int Next(int count, Edit edit) => edit switch\n{\n    Add addEdit => count + addEdit.Amount,\n    Set setEdit => setEdit.Value,\n    _ => count\n};\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -5197,10 +5198,10 @@
           "hints": [
             "The error names an arm that can never run. Which arm above it already matches everything?",
             "Move the _ arm to the bottom. Then decide where a Ready entry with 0 minutes must be handled.",
-            "Put Ready { Minutes: 0 } r above Ready r, and keep _ => entry.Title as the last arm."
+            "Put `Ready { Minutes: 0 } readyEntry` above `Ready readyEntry`, and keep _ => entry.Title as the last arm."
           ],
-          "starter": "public static string Caption(Entry entry) => entry switch\n{\n    Ready r => $\"{r.Title} ({r.Minutes} min)\",\n    _ => entry.Title,\n    Blocked b => $\"{b.Title} blocked: {b.Reason}\"\n};\n",
-          "solution": "public static string Caption(Entry entry) => entry switch\n{\n    Ready { Minutes: 0 } r => $\"{r.Title} (no estimate)\",\n    Ready r => $\"{r.Title} ({r.Minutes} min)\",\n    Blocked b => $\"{b.Title} blocked: {b.Reason}\",\n    _ => entry.Title\n};\n",
+          "starter": "public static string Caption(Entry entry) => entry switch\n{\n    Ready readyEntry => $\"{readyEntry.Title} ({readyEntry.Minutes} min)\",\n    _ => entry.Title,\n    Blocked blockedEntry => $\"{blockedEntry.Title} blocked: {blockedEntry.Reason}\"\n};\n",
+          "solution": "public static string Caption(Entry entry) => entry switch\n{\n    Ready { Minutes: 0 } readyEntry => $\"{readyEntry.Title} (no estimate)\",\n    Ready readyEntry => $\"{readyEntry.Title} ({readyEntry.Minutes} min)\",\n    Blocked blockedEntry => $\"{blockedEntry.Title} blocked: {blockedEntry.Reason}\",\n    _ => entry.Title\n};\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -5856,10 +5857,10 @@
           "hints": [
             "With the items -5 and -2 and a fallback of 0, what must the result be?",
             "Start from the first item, not from the fallback, and compare the rest against the best so far.",
-            "Return fallback for an empty list. Otherwise keep a best item and replace it whenever item.CompareTo(best) is greater than 0."
+            "Return fallback for an empty list. Otherwise keep `largestItem` and replace it whenever `item.CompareTo(largestItem)` is greater than 0."
           ],
           "starter": "public static T Largest<T>(List<T> items, T fallback) where T : IComparable<T>\n{\n    return fallback;\n}\n",
-          "solution": "public static T Largest<T>(List<T> items, T fallback) where T : IComparable<T>\n{\n    if (items.Count == 0)\n    {\n        return fallback;\n    }\n    T best = items[0];\n    foreach (T item in items)\n    {\n        if (item.CompareTo(best) > 0)\n        {\n            best = item;\n        }\n    }\n    return best;\n}\n",
+          "solution": "public static T Largest<T>(List<T> items, T fallback) where T : IComparable<T>\n{\n    if (items.Count == 0)\n    {\n        return fallback;\n    }\n    T largestItem = items[0];\n    foreach (T item in items)\n    {\n        if (item.CompareTo(largestItem) > 0)\n        {\n            largestItem = item;\n        }\n    }\n    return largestItem;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -6098,14 +6099,14 @@
             "await",
             "method"
           ],
-          "prompt": "`Source` is supplied. `Source.CountAsync(shop)` returns a task with the number of items in stock at a shop. `TotalAsync(string first, string second)` should read both shops, the first one first, and return the two counts added together. The starter reads only the first shop.",
+          "prompt": "`Source` is supplied. `Source.CountAsync(shop)` returns a task with the number of items in stock at a shop. `TotalAsync(string firstShop, string secondShop)` should read `firstShop` before `secondShop` and return the two counts added together. The starter reads only the first shop.",
           "hints": [
             "How many reads does the method need, and how many does the starter make?",
             "Each read needs its own await before you can use its number.",
             "Await Source.CountAsync(second) into another int and return the sum of the two."
           ],
-          "starter": "public static async Task<int> TotalAsync(string first, string second)\n{\n    int a = await Source.CountAsync(first);\n    return a;\n}\n",
-          "solution": "public static async Task<int> TotalAsync(string first, string second)\n{\n    int a = await Source.CountAsync(first);\n    int b = await Source.CountAsync(second);\n    return a + b;\n}\n",
+          "starter": "public static async Task<int> TotalAsync(string firstShop, string secondShop)\n{\n    int firstShopCount = await Source.CountAsync(firstShop);\n    return firstShopCount;\n}\n",
+          "solution": "public static async Task<int> TotalAsync(string firstShop, string secondShop)\n{\n    int firstShopCount = await Source.CountAsync(firstShop);\n    int secondShopCount = await Source.CountAsync(secondShop);\n    return firstShopCount + secondShopCount;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -6127,7 +6128,7 @@
             }
           ],
           "feedback": "Check that each shop is read once, that each read is awaited, and that both numbers reach the return.",
-          "support": "static bool CheckTotal(string first, string second, int expected)\n{\n    Source.Calls.Clear();\n    int actual = Practice.TotalAsync(first, second).GetAwaiter().GetResult();\n    return actual == expected && Source.Calls.SequenceEqual(new[] { first, second });\n}\n"
+          "support": "static bool CheckTotal(string firstShop, string secondShop, int expected)\n{\n    Source.Calls.Clear();\n    int actual = Practice.TotalAsync(firstShop, secondShop).GetAwaiter().GetResult();\n    return actual == expected && Source.Calls.SequenceEqual(new[] { firstShop, secondShop });\n}\n"
         },
         {
           "id": "course:cs-foundations/task/async-count-or",
@@ -6222,13 +6223,13 @@
             "cancellation",
             "method"
           ],
-          "prompt": "`PairSource` is supplied. Its ReadAsync(string shop, System.Threading.CancellationToken cancellationToken) returns a Task<int>. Write `public static async Task<int> TotalTogetherAsync(string first, string second, System.Threading.CancellationToken cancellationToken)`. Start both reads before awaiting either result. Pass the same cancellation token to both, await both with Task.WhenAll, and return their sum. Let cancellation and other failures reach the caller. The reads are independent. The checks complete them locally, without clocks or network calls.",
+          "prompt": "`PairSource` is supplied. Its ReadAsync(string shop, System.Threading.CancellationToken cancellationToken) returns a Task<int>. Write `public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)`. Start both reads before awaiting either result. Pass the same cancellation token to both, await both with Task.WhenAll, and return their sum. Let cancellation and other failures reach the caller. The reads are independent. The checks complete them locally, without clocks or network calls.",
           "hints": [
             "If you await the first call immediately, when can the second call begin?",
             "Store both tasks first. Task.WhenAll returns a task whose result is the array of their results in input order.",
             "Call PairSource.ReadAsync twice with the token, then await Task.WhenAll(firstTask, secondTask). Add the two returned numbers. Do not catch cancellation as a successful fallback."
           ],
-          "support": "static bool PairCase(string first, string second, int a, int b, bool cancel = false, bool fail = false, bool cancelDuring = false)\n{\n    using var stop = new System.Threading.CancellationTokenSource();\n    if (cancel) stop.Cancel();\n    PairSource.Reset(stop.Token);\n    var pending = Practice.TotalTogetherAsync(first, second, stop.Token);\n    if (PairSource.Shops.Count != 2 || PairSource.Shops[0] != first || PairSource.Shops[1] != second || !PairSource.TokensMatch) return false;\n    // Both reads must have started before the checks provide either result.\n    if (cancelDuring) stop.Cancel();\n    else if (!cancel) PairSource.Complete(a, b, fail);\n    try { return pending.GetAwaiter().GetResult() == a + b && !cancel && !cancelDuring && !fail; }\n    catch (OperationCanceledException) { return (cancel || cancelDuring) && pending.IsCanceled; }\n    catch (InvalidOperationException error) { return fail && error.Message == \"Source is offline.\"; }\n}",
+          "support": "static bool PairCase(string firstShop, string secondShop, int firstShopCount, int secondShopCount, bool cancel = false, bool fail = false, bool cancelDuring = false)\n{\n    using var stop = new System.Threading.CancellationTokenSource();\n    if (cancel) stop.Cancel();\n    PairSource.Reset(stop.Token);\n    var pending = Practice.TotalTogetherAsync(firstShop, secondShop, stop.Token);\n    if (PairSource.Shops.Count != 2 || PairSource.Shops[0] != firstShop || PairSource.Shops[1] != secondShop || !PairSource.TokensMatch) return false;\n    // Both reads must have started before the checks provide either result.\n    if (cancelDuring) stop.Cancel();\n    else if (!cancel) PairSource.Complete(firstShopCount, secondShopCount, fail);\n    try { return pending.GetAwaiter().GetResult() == firstShopCount + secondShopCount && !cancel && !cancelDuring && !fail; }\n    catch (OperationCanceledException) { return (cancel || cancelDuring) && pending.IsCanceled; }\n    catch (InvalidOperationException error) { return fail && error.Message == \"Source is offline.\"; }\n}",
           "checks": [
             "PairCase(\"north\", \"south\", 3, 5)",
             "PairCase(\"empty\", \"north\", 0, 3)",
@@ -6247,13 +6248,13 @@
           ],
           "feedback": "Check when each read starts, which token it receives, and whether the returned task keeps cancellation and failure.",
           "starter": "// Write TotalTogetherAsync from the prompt.\n",
-          "solution": "public static async Task<int> TotalTogetherAsync(string first, string second, System.Threading.CancellationToken cancellationToken)\n{\n    Task<int> a = PairSource.ReadAsync(first, cancellationToken);\n    Task<int> b = PairSource.ReadAsync(second, cancellationToken);\n    int[] counts = await Task.WhenAll(a, b);\n    return counts[0] + counts[1];\n}\n",
+          "solution": "public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)\n{\n    Task<int> firstReadTask = PairSource.ReadAsync(firstShop, cancellationToken);\n    Task<int> secondReadTask = PairSource.ReadAsync(secondShop, cancellationToken);\n    int[] counts = await Task.WhenAll(firstReadTask, secondReadTask);\n    return counts[0] + counts[1];\n}\n",
           "mode": "members",
           "rules": [],
           "fixtures": [
             {
               "id": "local",
-              "declarations": "// The checks provide the results after your method has started both reads.\npublic static class PairSource\n{\n    private static List<TaskCompletionSource<int>> reads = new List<TaskCompletionSource<int>>();\n    private static System.Threading.CancellationToken expected;\n    public static List<string> Shops { get; private set; } = new List<string>();\n    public static bool TokensMatch { get; private set; }\n    public static void Reset(System.Threading.CancellationToken token)\n    {\n        reads = new List<TaskCompletionSource<int>>();\n        Shops = new List<string>();\n        expected = token;\n        TokensMatch = true;\n    }\n    public static Task<int> ReadAsync(string shop, System.Threading.CancellationToken token)\n    {\n        Shops.Add(shop);\n        TokensMatch = TokensMatch && token == expected;\n        var read = new TaskCompletionSource<int>();\n        reads.Add(read);\n        token.Register(() => read.TrySetCanceled(token));\n        return read.Task;\n    }\n    public static void Complete(int first, int second, bool fail)\n    {\n        if (fail) reads[0].SetException(new InvalidOperationException(\"Source is offline.\"));\n        else reads[0].SetResult(first);\n        reads[1].SetResult(second);\n    }\n}\n"
+              "declarations": "// The checks provide the results after your method has started both reads.\npublic static class PairSource\n{\n    private static List<TaskCompletionSource<int>> reads = new List<TaskCompletionSource<int>>();\n    private static System.Threading.CancellationToken expected;\n    public static List<string> Shops { get; private set; } = new List<string>();\n    public static bool TokensMatch { get; private set; }\n    public static void Reset(System.Threading.CancellationToken token)\n    {\n        reads = new List<TaskCompletionSource<int>>();\n        Shops = new List<string>();\n        expected = token;\n        TokensMatch = true;\n    }\n    public static Task<int> ReadAsync(string shop, System.Threading.CancellationToken token)\n    {\n        Shops.Add(shop);\n        TokensMatch = TokensMatch && token == expected;\n        var read = new TaskCompletionSource<int>();\n        reads.Add(read);\n        token.Register(() => read.TrySetCanceled(token));\n        return read.Task;\n    }\n    public static void Complete(int firstShopCount, int secondShopCount, bool fail)\n    {\n        if (fail) reads[0].SetException(new InvalidOperationException(\"Source is offline.\"));\n        else reads[0].SetResult(firstShopCount);\n        reads[1].SetResult(secondShopCount);\n    }\n}\n"
             }
           ]
         }
@@ -6665,14 +6666,14 @@
             "Create the dictionary with StringComparer.OrdinalIgnoreCase. For each valid row, add its count even when it is zero, and increment Rejected exactly once for each invalid row."
           ],
           "starter": "public static ImportReport Import(List<string> lines)\n{\n    return new ImportReport(new Dictionary<string, int>(), 0);\n}\n",
-          "solution": "public static ImportReport Import(List<string> lines)\n{\n    var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n    int rejected = 0;\n\n    foreach (string line in lines)\n    {\n        string[] fields = line.Split(',');\n        if (fields.Length != 2)\n        {\n            rejected++;\n            continue;\n        }\n\n        string name = fields[0].Trim();\n        if (name.Length == 0 ||\n            !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                System.Globalization.CultureInfo.InvariantCulture, out int count) ||\n            count < 0)\n        {\n            rejected++;\n            continue;\n        }\n\n        if (totals.TryGetValue(name, out int previous))\n            totals[name] = previous + count;\n        else\n            totals.Add(name, count);\n    }\n\n    return new ImportReport(totals, rejected);\n}\n",
+          "solution": "public static ImportReport Import(List<string> lines)\n{\n    var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n    int rejectedRowCount = 0;\n\n    foreach (string line in lines)\n    {\n        string[] fields = line.Split(',');\n        if (fields.Length != 2)\n        {\n            rejectedRowCount++;\n            continue;\n        }\n\n        string name = fields[0].Trim();\n        if (name.Length == 0 ||\n            !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                System.Globalization.CultureInfo.InvariantCulture, out int count) ||\n            count < 0)\n        {\n            rejectedRowCount++;\n            continue;\n        }\n\n        if (totals.TryGetValue(name, out int previousCount))\n            totals[name] = previousCount + count;\n        else\n            totals.Add(name, count);\n    }\n\n    return new ImportReport(totals, rejectedRowCount);\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
             "Practice.Import(new List<string> { \"Ada,1\", \" ,2\", \"B,word\", \"C,-1\", \"D,999999999999999999999\", \"E,1,extra\" }).Rejected == 5",
             "Practice.Import(new List<string> { \" Ada , +2 \", \"ada,3\", \"Bob,0\" }).Totals.Count == 2",
-            "Practice.Import(new List<string> { \" Ada , +2 \", \"ada,3\", \"Bob,0\" }).Totals.TryGetValue(\"ADA\", out int ada) && ada == 5",
-            "Practice.Import(new List<string> { \" Ada , +2 \", \"ada,3\", \"Bob,0\" }).Totals.TryGetValue(\"bOb\", out int zero) && zero == 0",
+            "Practice.Import(new List<string> { \" Ada , +2 \", \"ada,3\", \"Bob,0\" }).Totals.TryGetValue(\"ADA\", out int adaCount) && adaCount == 5",
+            "Practice.Import(new List<string> { \" Ada , +2 \", \"ada,3\", \"Bob,0\" }).Totals.TryGetValue(\"bOb\", out int bobCount) && bobCount == 0",
             "Practice.Import(new List<string>()).Totals.Count == 0 && Practice.Import(new List<string>()).Rejected == 0",
             "FixtureInput.IsUnchanged()"
           ],
@@ -6687,7 +6688,7 @@
           "fixtures": [
             {
               "id": "report",
-              "declarations": "public record ImportReport(Dictionary<string, int> Totals, int Rejected);\n\npublic static class FixtureInput\n{\n    public static bool IsUnchanged()\n    {\n        var lines = new List<string> { \" Ada , +2 \", \"ada,3\", \"Bob,0\" };\n        var before = new List<string>(lines);\n        Practice.Import(lines);\n        return lines.SequenceEqual(before);\n    }\n}\n"
+              "declarations": "public record ImportReport(Dictionary<string, int> Totals, int Rejected);\n\npublic static class FixtureInput\n{\n    public static bool IsUnchanged()\n    {\n        var lines = new List<string> { \" Ada , +2 \", \"ada,3\", \"Bob,0\" };\n        var originalLines = new List<string>(lines);\n        Practice.Import(lines);\n        return lines.SequenceEqual(originalLines);\n    }\n}\n"
             }
           ],
           "feedback": "Check each row before adding it. A valid zero still creates a name, while each invalid row increments Rejected once."
@@ -6709,7 +6710,7 @@
             "Check the exact totals through differently cased lookups, verify the zero key exists, compare the input with a copy, and call the candidate with an empty list."
           ],
           "starter": "public static bool CheckImport(Func<List<string>, ImportReport> candidate)\n{\n    return true;\n}\n",
-          "solution": "public static bool CheckImport(Func<List<string>, ImportReport> candidate)\n{\n    var lines = new List<string>\n    {\n        \" Ada , +2 \",\n        \"ada,3\",\n        \"Bob,0\",\n        \"broken\",\n        \" ,7\",\n        \"Cara,-1\",\n        \"Dan,999999999999999999999\",\n        \"Eve,1,extra\",\n        \"Fox,word\"\n    };\n    var before = new List<string>(lines);\n    ImportReport report = candidate(lines);\n    if (!lines.SequenceEqual(before)) return false;\n    if (report.Rejected != 6) return false;\n    if (report.Totals.Count != 2) return false;\n    if (!report.Totals.TryGetValue(\"ADA\", out int ada) || ada != 5) return false;\n    if (!report.Totals.TryGetValue(\"bOb\", out int zero) || zero != 0) return false;\n\n    var empty = new List<string>();\n    ImportReport emptyReport = candidate(empty);\n    return empty.Count == 0 && emptyReport.Rejected == 0 && emptyReport.Totals.Count == 0;\n}\n",
+          "solution": "public static bool CheckImport(Func<List<string>, ImportReport> candidate)\n{\n    var lines = new List<string>\n    {\n        \" Ada , +2 \",\n        \"ada,3\",\n        \"Bob,0\",\n        \"broken\",\n        \" ,7\",\n        \"Cara,-1\",\n        \"Dan,999999999999999999999\",\n        \"Eve,1,extra\",\n        \"Fox,word\"\n    };\n    var originalLines = new List<string>(lines);\n    ImportReport report = candidate(lines);\n    if (!lines.SequenceEqual(originalLines)) return false;\n    if (report.Rejected != 6) return false;\n    if (report.Totals.Count != 2) return false;\n    if (!report.Totals.TryGetValue(\"ADA\", out int adaCount) || adaCount != 5) return false;\n    if (!report.Totals.TryGetValue(\"bOb\", out int bobCount) || bobCount != 0) return false;\n\n    var empty = new List<string>();\n    ImportReport emptyReport = candidate(empty);\n    return empty.Count == 0 && emptyReport.Rejected == 0 && emptyReport.Totals.Count == 0;\n}\n",
           "mode": "members",
           "rules": [],
           "checks": [
@@ -6729,7 +6730,7 @@
           "fixtures": [
             {
               "id": "candidates",
-              "declarations": "public record ImportReport(Dictionary<string, int> Totals, int Rejected);\n\npublic static class ImportCandidates\n{\n    public static ImportReport CorrectLoop(List<string> lines)\n    {\n        var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n        int rejected = 0;\n        foreach (string line in lines)\n        {\n            string[] fields = line.Split(',');\n            if (fields.Length != 2)\n            {\n                rejected++;\n                continue;\n            }\n            string name = fields[0].Trim();\n            if (name.Length == 0 || !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)\n            {\n                rejected++;\n                continue;\n            }\n            if (totals.TryGetValue(name, out int previous)) totals[name] = previous + count;\n            else totals.Add(name, count);\n        }\n        return new ImportReport(totals, rejected);\n    }\n\n    public static ImportReport CorrectContainsKey(List<string> lines)\n    {\n        var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n        int rejected = 0;\n        foreach (string line in lines)\n        {\n            string[] fields = line.Split(',');\n            string name = fields.Length == 2 ? fields[0].Trim() : \"\";\n            if (fields.Length != 2 || name.Length == 0 ||\n                !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                    System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)\n            {\n                rejected++;\n                continue;\n            }\n            if (!totals.ContainsKey(name)) totals.Add(name, 0);\n            totals[name] += count;\n        }\n        return new ImportReport(totals, rejected);\n    }\n\n    public static ImportReport CaseSensitive(List<string> lines)\n    {\n        var totals = new Dictionary<string, int>();\n        int rejected = 0;\n        foreach (string line in lines)\n        {\n            string[] fields = line.Split(',');\n            if (fields.Length != 2 || fields[0].Trim().Length == 0 ||\n                !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                    System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)\n            {\n                rejected++;\n                continue;\n            }\n            string name = fields[0].Trim();\n            if (totals.TryGetValue(name, out int previous)) totals[name] = previous + count;\n            else totals.Add(name, count);\n        }\n        return new ImportReport(totals, rejected);\n    }\n\n    public static ImportReport IgnoreRejected(List<string> lines)\n    {\n        return new ImportReport(CorrectLoop(lines).Totals, 0);\n    }\n\n    public static ImportReport DropZero(List<string> lines)\n    {\n        ImportReport report = CorrectLoop(lines);\n        var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n        foreach (var pair in report.Totals)\n            if (pair.Value != 0) totals.Add(pair.Key, pair.Value);\n        return new ImportReport(totals, report.Rejected);\n    }\n}\n"
+              "declarations": "public record ImportReport(Dictionary<string, int> Totals, int Rejected);\n\npublic static class ImportCandidates\n{\n    public static ImportReport CorrectLoop(List<string> lines)\n    {\n        var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n        int rejectedRowCount = 0;\n        foreach (string line in lines)\n        {\n            string[] fields = line.Split(',');\n            if (fields.Length != 2)\n            {\n                rejectedRowCount++;\n                continue;\n            }\n            string name = fields[0].Trim();\n            if (name.Length == 0 || !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)\n            {\n                rejectedRowCount++;\n                continue;\n            }\n            if (totals.TryGetValue(name, out int previousCount)) totals[name] = previousCount + count;\n            else totals.Add(name, count);\n        }\n        return new ImportReport(totals, rejectedRowCount);\n    }\n\n    public static ImportReport CorrectContainsKey(List<string> lines)\n    {\n        var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n        int rejectedRowCount = 0;\n        foreach (string line in lines)\n        {\n            string[] fields = line.Split(',');\n            string name = fields.Length == 2 ? fields[0].Trim() : \"\";\n            if (fields.Length != 2 || name.Length == 0 ||\n                !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                    System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)\n            {\n                rejectedRowCount++;\n                continue;\n            }\n            if (!totals.ContainsKey(name)) totals.Add(name, 0);\n            totals[name] += count;\n        }\n        return new ImportReport(totals, rejectedRowCount);\n    }\n\n    public static ImportReport CaseSensitive(List<string> lines)\n    {\n        var totals = new Dictionary<string, int>();\n        int rejectedRowCount = 0;\n        foreach (string line in lines)\n        {\n            string[] fields = line.Split(',');\n            if (fields.Length != 2 || fields[0].Trim().Length == 0 ||\n                !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,\n                    System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)\n            {\n                rejectedRowCount++;\n                continue;\n            }\n            string name = fields[0].Trim();\n            if (totals.TryGetValue(name, out int previousCount)) totals[name] = previousCount + count;\n            else totals.Add(name, count);\n        }\n        return new ImportReport(totals, rejectedRowCount);\n    }\n\n    public static ImportReport IgnoreRejected(List<string> lines)\n    {\n        return new ImportReport(CorrectLoop(lines).Totals, 0);\n    }\n\n    public static ImportReport DropZero(List<string> lines)\n    {\n        ImportReport report = CorrectLoop(lines);\n        var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);\n        foreach (var pair in report.Totals)\n            if (pair.Value != 0) totals.Add(pair.Key, pair.Value);\n        return new ImportReport(totals, report.Rejected);\n    }\n}\n"
             }
           ],
           "feedback": "Make your check distinguish behavior that looks similar in a small happy-path sample. Cover casing, invalid-row counts, zero keys, and empty input."

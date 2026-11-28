@@ -9,7 +9,7 @@ public static ImportReport Import(List<string> lines)
                 System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)
             continue;
         string name = fields[0].Trim();
-        if (totals.TryGetValue(name, out int previous)) totals[name] = previous + count;
+        if (totals.TryGetValue(name, out int previousCount)) totals[name] = previousCount + count;
         else totals.Add(name, count);
     }
     return new ImportReport(totals, 0);

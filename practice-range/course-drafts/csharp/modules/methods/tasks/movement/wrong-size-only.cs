@@ -1,8 +1,8 @@
-public static int Movement(int before, int after)
+public static int Movement(int previousTemperature, int currentTemperature)
 {
-    if (after > before)
+    if (currentTemperature > previousTemperature)
     {
-        return after - before;
+        return currentTemperature - previousTemperature;
     }
-    return before - after;
+    return previousTemperature - currentTemperature;
 }

@@ -13,7 +13,7 @@ A program becomes useful when it can choose. This module covers `if` and `else`,
 
 ## Compare, then choose
 
-A comparison produces a `bool`. `cars > spaces` is true when `cars` is larger.
+A comparison produces a `bool`. `parkedCarCount > parkingCapacity` is true when `parkedCarCount` is larger.
 
 | Operator | Means |
 | --- | --- |
@@ -32,13 +32,13 @@ Two strings are equal with `==` when they hold the same characters, and `""` is 
 Read the `if` chain and predict the first line of output.
 
 ```csharp example gate
-int cars = 3;
-int spaces = 3;
-if (cars > spaces)
+int parkedCarCount = 3;
+int parkingCapacity = 3;
+if (parkedCarCount > parkingCapacity)
 {
     Console.WriteLine("over");
 }
-else if (cars == spaces)
+else if (parkedCarCount == parkingCapacity)
 {
     Console.WriteLine("full");
 }
@@ -47,10 +47,10 @@ else
     Console.WriteLine("room");
 }
 
-bool sunny = true;
-bool windy = false;
-Console.WriteLine(sunny && !windy);
-Console.WriteLine(cars >= 5 || sunny);
+bool isSunny = true;
+bool isWindy = false;
+Console.WriteLine(isSunny && !isWindy);
+Console.WriteLine(parkedCarCount >= 5 || isSunny);
 ```
 
 ```output
@@ -62,7 +62,7 @@ True
 :::question predict-branch example=gate
 What is the first line of output?
 - [ ] over :: 3 is not greater than 3, so the first condition is false.
-- [x] full :: `cars > spaces` is false, so that block is skipped. `cars == spaces` is true, so `full` prints and the `else` is skipped. The chain stops at the first true condition, so the order of the tests matters.
+- [x] full :: `parkedCarCount > parkingCapacity` is false, so that block is skipped. `parkedCarCount == parkingCapacity` is true, so `full` prints and the `else` is skipped. The chain stops at the first true condition, so the order of the tests matters.
 - [ ] room :: `else` runs only when every condition above it was false.
 :::
 
@@ -80,9 +80,9 @@ Predict the last two lines.
 
 :::question predict-logic example=gate
 What are the last two lines of output?
-- [x] True, True :: `!windy` flips false to true, so `sunny && !windy` has two true sides. `cars >= 5` is false, but `sunny` is true, and one true side is enough for `||`. Work out each side first, then combine them.
-- [ ] True, False :: `cars >= 5` is false, but `||` needs only one true side, and `sunny` is true.
-- [ ] False, True :: `!windy` flips false to true, so both sides of the `&&` are true.
+- [x] True, True :: `!isWindy` flips false to true, so `isSunny && !isWindy` has two true sides. `parkedCarCount >= 5` is false, but `isSunny` is true, and one true side is enough for `||`. Work out each side first, then combine them.
+- [ ] True, False :: `parkedCarCount >= 5` is false, but `||` needs only one true side, and `isSunny` is true.
+- [ ] False, True :: `!isWindy` flips false to true, so both sides of the `&&` are true.
 :::
 
 ## Find the error {prediction}
@@ -90,8 +90,8 @@ What are the last two lines of output?
 This example does not compile. Find the line the compiler stops at, and why.
 
 ```csharp example bad-assign diagnostics=[{"code":29,"line":2}]
-int cars = 3;
-if (cars = 3)
+int parkedCarCount = 3;
+if (parkedCarCount = 3)
 {
     Console.WriteLine("three");
 }
@@ -99,14 +99,14 @@ if (cars = 3)
 
 :::question predict-assign example=bad-assign
 Which error does the compiler report?
-- [ ] Line 1: `cars` was never given a type. :: `int cars = 3;` declares an `int` and gives it 3. Line 1 is fine.
-- [x] Line 2, CS0029: the condition is an `int`, and an `if` needs a `bool`. :: A single `=` assigns: `cars = 3` stores 3 and produces that `int`. To compare, write `==`, which produces a `bool`.
+- [ ] Line 1: `parkedCarCount` was never given a type. :: `int parkedCarCount = 3;` declares an `int` and gives it 3. Line 1 is fine.
+- [x] Line 2, CS0029: the condition is an `int`, and an `if` needs a `bool`. :: A single `=` assigns: `parkedCarCount = 3` stores 3 and produces that `int`. To compare, write `==`, which produces a `bool`.
 - [ ] Line 4: text cannot be printed inside an `if`. :: A block can hold any statements. The compiler stops at the condition on line 2.
 :::
 
 ## Report the parking status {modification}
 
-Each case supplies different values for `cars` and `spaces`. The starter handles one rule and has the edge wrong. Change it so every case gets the right status.
+Each case supplies different values for `parkedCarCount` and `parkingCapacity`. The starter handles one rule and has the edge wrong. Change it so every case gets the right status.
 
 @task decisions-status
 

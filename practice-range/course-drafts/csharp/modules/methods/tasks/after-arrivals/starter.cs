@@ -1,5 +1,5 @@
-public static int TotalWithTip(int bill, int tip)
+public static int TotalWithTip(int billDollars, int tipDollars)
 {
-    int total = bill + tip;
-    return bill;
+    int totalDollars = billDollars + tipDollars;
+    return billDollars;
 }

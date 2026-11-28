@@ -1,4 +1,4 @@
-public static int Movement(int before, int after)
+public static int Movement(int previousTemperature, int currentTemperature)
 {
-    return before - after;
+    return previousTemperature - currentTemperature;
 }

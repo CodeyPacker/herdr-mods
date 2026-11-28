@@ -2,9 +2,9 @@ public record Slot(string Day, int Hour);
 
 public static class Slots
 {
-    public static bool Clash(Slot a, Slot b)
+    public static bool Clash(Slot firstSlot, Slot secondSlot)
     {
-        return a.Day == b.Day;
+        return firstSlot.Day == secondSlot.Day;
     }
 
     public static Slot NextHour(Slot slot)

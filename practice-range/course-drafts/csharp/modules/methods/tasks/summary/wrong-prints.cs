@@ -1,9 +1,9 @@
-public static int Total(int apples, int pears)
+public static int Total(int appleCount, int pearCount)
 {
-    return apples + pears;
+    return appleCount + pearCount;
 }
 
-public static void Summary(int apples, int pears)
+public static void Summary(int appleCount, int pearCount)
 {
-    Console.WriteLine($"apples: {apples}, pears: {pears}, total: {Total(apples, pears)}");
+    Console.WriteLine($"apples: {appleCount}, pears: {pearCount}, total: {Total(appleCount, pearCount)}");
 }

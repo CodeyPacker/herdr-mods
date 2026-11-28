@@ -11,7 +11,7 @@
   "hints": [
     "Say in words what each edit type does to the count.",
     "Add needs the old count and its Amount. Set needs only its Value.",
-    "Write one arm per type: Add a => ..., Set s => ..., and _ => count for Keep."
+    "Write one arm per type: `Add addEdit => ...`, `Set setEdit => ...`, and _ => count for Keep."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

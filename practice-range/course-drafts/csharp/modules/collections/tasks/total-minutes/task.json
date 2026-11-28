@@ -7,11 +7,11 @@
     "loop",
     "method"
   ],
-  "prompt": "`TotalMinutes(int[] minutes)` should return all the workout minutes added together, and 0 for an empty array. The starter returns only the last value. Repair the loop.",
+  "prompt": "`TotalMinutes(int[] workoutMinutes)` should return all the workout minutes added together, and 0 for an empty array. The starter returns only the last value. Repair the loop.",
   "hints": [
-    "Follow total through an array of two items. What does it hold after each run?",
-    "Each run must keep what total already has.",
-    "Inside the loop, add value to total and store the result back in total."
+    "Follow `totalMinutes` through an array of two items. What does it hold after each run?",
+    "Each run must keep what `totalMinutes` already has.",
+    "Inside the loop, add `durationMinutes` to `totalMinutes` and store the result back in `totalMinutes`."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",
@@ -58,5 +58,5 @@
       }
     }
   ],
-  "feedback": "Trace total by hand for the failing array. Check where the loop starts, where it stops, and whether each run keeps the earlier total."
+  "feedback": "Trace `totalMinutes` by hand for the failing array. Check where the loop starts, where it stops, and whether each run keeps the earlier total."
 }

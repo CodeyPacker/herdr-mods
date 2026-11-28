@@ -3,7 +3,7 @@ using static Given;
 
 public static class Given
 {
-    public static bool paid = true;
-    public static bool closed = true;
-    public static int riders = 15;
+    public static bool ticketsPaid = true;
+    public static bool rideClosed = true;
+    public static int riderCount = 15;
 }

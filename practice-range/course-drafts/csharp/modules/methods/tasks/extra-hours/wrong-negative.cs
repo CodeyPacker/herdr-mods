@@ -1,4 +1,4 @@
-public static double ExtraHours(double hours, double included)
+public static double ExtraHours(double bookedHours, double includedHours)
 {
-    return hours - included;
+    return bookedHours - includedHours;
 }

@@ -16,31 +16,31 @@ Some types exist to carry data. This module compares ordinary classes, structs a
 `record Movie(string Title, int Minutes);` declares a record in one line. It gets a constructor with those two parameters and a property for each.
 
 - This positional record class gets **init-only** properties: their values can be assigned during initialization, but not afterwards. A record can also declare properties with `set`, so records are not always immutable.
-- To change something, make a copy with `with`: `first with { Minutes = 45 }` is a new `Movie` with the same `Title` and a different `Minutes`.
+- To change something, make a copy with `with`: `originalMovie with { Minutes = 45 }` is a new `Movie` with the same `Title` and a different `Minutes`.
 - Two records compare equal with `==` when their runtime types and stored members compare equal. A list member compares by reference, not by its contents.
 - Printing a record shows its type name and its values.
 
 
 ## Copy with a change {prediction}
 
-`second` is made from `first` with one value changed. Predict the first line of output.
+`longerMovie` is made from `originalMovie` with one value changed. Predict the first line of output.
 
 ```csharp example copies
-Movie first = new Movie("Dune", 30);
-Movie second = first with { Minutes = 45 };
-Console.WriteLine(first.Minutes);
-Console.WriteLine(second);
-Console.WriteLine(first == new Movie("Dune", 30));
+Movie originalMovie = new Movie("Dune", 30);
+Movie longerMovie = originalMovie with { Minutes = 45 };
+Console.WriteLine(originalMovie.Minutes);
+Console.WriteLine(longerMovie);
+Console.WriteLine(originalMovie == new Movie("Dune", 30));
 
-Size a = new Size();
-a.Width = 2;
-Size b = a;
-b.Width = 9;
-Console.WriteLine(a.Width);
+Size originalSize = new Size();
+originalSize.Width = 2;
+Size copiedSize = originalSize;
+copiedSize.Width = 9;
+Console.WriteLine(originalSize.Width);
 
-Box boxA = new Box();
-Box boxB = new Box();
-Console.WriteLine(boxA == boxB);
+Box firstBox = new Box();
+Box secondBox = new Box();
+Console.WriteLine(firstBox == secondBox);
 
 record Movie(string Title, int Minutes);
 
@@ -81,7 +81,7 @@ C# has value types and reference types. The table shows their default behavior. 
 | `class` (a **reference type**) | the reference: both names refer to one object | the references: two separate objects are not equal, even with the same data |
 | `record` (a record class) | the reference | the stored members |
 
-So `Size b = a;` gives `b` its own copy when `Size` is a `struct`, and two `new Box()` objects are not equal when `Box` is a class.
+So `Size copiedSize = originalSize;` gives `copiedSize` its own copy when `Size` is a `struct`, and two `new Box()` objects are not equal when `Box` is a class.
 
 ## Predict three comparisons {prediction}
 
@@ -91,9 +91,9 @@ Predict the last three lines of output.
 
 :::question predict-equal example=copies
 What are the last three lines of output?
-- [ ] True, 9, False :: `Size` is a `struct`, so `b` is a separate copy. Changing `b` leaves `a.Width` at 2.
+- [ ] True, 9, False :: `Size` is a `struct`, so `copiedSize` is a separate copy. Changing `copiedSize` leaves `originalSize.Width` at 2.
 - [ ] False, 2, False :: Records compare by value, and both hold Dune and 30.
-- [x] True, 2, False :: The two `Movie` records hold the same values, so `==` is True. `b` was a copy of the `struct`, so setting `b.Width` left `a.Width` at 2. `boxA` and `boxB` are two different objects, and a class compares references, so False.
+- [x] True, 2, False :: The two `Movie` records hold the same values, so `==` is True. `copiedSize` was a copy of the `struct`, so setting `copiedSize.Width` left `originalSize.Width` at 2. `firstBox` and `secondBox` are two different objects, and a class compares references, so False.
 :::
 
 ## A copy can still share data {prediction}
@@ -101,12 +101,12 @@ What are the last three lines of output?
 `with` makes a **shallow copy**: it copies each member. A member holding a reference still points at the same object. A struct with a list member has this same issue on assignment. `record struct` is a value type with generated record equality, unlike the record classes above.
 
 ```csharp example shallow
-var first = new Playlist("Morning", new List<string> { "Intro" });
-var second = first with { Name = "Evening" };
-second.Songs.Add("Finale");
-Console.WriteLine(first.Name);
-Console.WriteLine(first.Songs.Count);
-Console.WriteLine(first == new Playlist("Morning", new List<string> { "Intro", "Finale" }));
+var originalPlaylist = new Playlist("Morning", new List<string> { "Intro" });
+var renamedPlaylist = originalPlaylist with { Name = "Evening" };
+renamedPlaylist.Songs.Add("Finale");
+Console.WriteLine(originalPlaylist.Name);
+Console.WriteLine(originalPlaylist.Songs.Count);
+Console.WriteLine(originalPlaylist == new Playlist("Morning", new List<string> { "Intro", "Finale" }));
 
 record Playlist(string Name, List<string> Songs);
 ```
@@ -118,9 +118,9 @@ False
 ```
 
 :::question predict-shallow example=shallow
-Why does first have two songs, but compare unequal to the last playlist?
-- [x] The copy shares first's list, while the last playlist has a different list. :: with copies the list reference. Changing the shared list is visible through either record. Record equality compares the list members by reference, not by their elements.
-- [ ] with changes the original name and copies every song. :: first keeps its own Name, but both records refer to one Songs list.
+Why does `originalPlaylist` have two songs, but compare unequal to the last playlist?
+- [x] The copy shares the original playlist's list, while the last playlist has a different list. :: with copies the list reference. Changing the shared list is visible through either record. Record equality compares the list members by reference, not by their elements.
+- [ ] with changes the original name and copies every song. :: `originalPlaylist` keeps its own Name, but both records refer to one Songs list.
 - [ ] Records compare lists by their contents. :: List does not define equality by its contents. These two separate lists compare unequal.
 :::
 
@@ -129,9 +129,9 @@ Why does first have two songs, but compare unequal to the last playlist?
 This example does not compile. Find the line the compiler stops at, and why.
 
 ```csharp example bad-init diagnostics=[{"code":8852,"line":2}]
-Movie first = new Movie("Dune", 30);
-first.Minutes = 45;
-Console.WriteLine(first.Minutes);
+Movie originalMovie = new Movie("Dune", 30);
+originalMovie.Minutes = 45;
+Console.WriteLine(originalMovie.Minutes);
 
 record Movie(string Title, int Minutes);
 
@@ -140,7 +140,7 @@ record Movie(string Title, int Minutes);
 :::question predict-init example=bad-init
 Which error does the compiler report?
 - [ ] Line 1: a record must be created with `with`. :: `with` copies an existing record. A new one is created with `new`, so line 1 is fine.
-- [x] Line 2, CS8852: `Minutes` can be set only while the record is being created. :: This positional record class's generated properties are init-only. To change one, make a copy: `Movie longer = first with { Minutes = 45 };`
+- [x] Line 2, CS8852: `Minutes` can be set only while the record is being created. :: This positional record class's generated properties are init-only. To change one, make a copy: `Movie longer = originalMovie with { Minutes = 45 };`
 - [ ] Line 5: a record needs a body in braces. :: The one-line form with a semicolon declares a full record. The compiler stops at line 2.
 :::
 

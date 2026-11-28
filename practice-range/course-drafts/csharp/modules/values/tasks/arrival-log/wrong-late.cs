@@ -1,4 +1,4 @@
-int total = morning;
-Console.WriteLine(total);
-Console.WriteLine(total);
-total = total + walk;
+int totalSteps = morningSteps;
+Console.WriteLine(totalSteps);
+Console.WriteLine(totalSteps);
+totalSteps = totalSteps + afternoonSteps;

@@ -17,7 +17,7 @@ A `Dictionary<string, int>` stores pairs: a `string` **key** and an `int` value 
 
 - `votes["Ana"] = 2;` stores 2 under the key `"Ana"`. It adds the key if it is new and replaces the value if the key exists.
 - `votes["Ana"]` reads the value. Reading a key that is not there stops the program with a `KeyNotFoundException`.
-- To be safe, ask first with `ContainsKey`, or use `TryGetValue`: `votes.TryGetValue("Cy", out int found)` returns true and puts the value in `found` when the key exists, and returns false when it does not. `out` marks a variable that the method fills in.
+- To be safe, ask first with `ContainsKey`, or use `TryGetValue`: `votes.TryGetValue("Cy", out int voteCount)` returns true and puts the value in `voteCount` when the key exists, and returns false when it does not. `out` marks a variable that the method fills in.
 - `Count` is the number of keys.
 
 
@@ -33,9 +33,9 @@ votes["Ana"] = votes["Ana"] + 1;
 Console.WriteLine(votes["Ana"]);
 Console.WriteLine(votes.Count);
 Console.WriteLine(votes.ContainsKey("Cy"));
-if (votes.TryGetValue("Cy", out int found))
+if (votes.TryGetValue("Cy", out int voteCount))
 {
-    Console.WriteLine(found);
+    Console.WriteLine(voteCount);
 }
 else
 {
@@ -76,7 +76,7 @@ What are the first two lines of output?
 What are lines 3 and 4 of the output?
 - [x] False, then no entry :: `ContainsKey("Cy")` is false, and `TryGetValue` returns false without throwing, so the `else` block runs. Reading `votes["Cy"]` directly would have stopped the program.
 - [ ] False, then the program stops with a `KeyNotFoundException` :: Only reading `votes["Cy"]` directly throws. `TryGetValue` returns false instead.
-- [ ] False, then 0 :: `found` is printed only when `TryGetValue` returns true. Here the `else` block runs.
+- [ ] False, then 0 :: `voteCount` is printed only when `TryGetValue` returns true. Here the `else` block runs.
 :::
 
 ## Keep each value once

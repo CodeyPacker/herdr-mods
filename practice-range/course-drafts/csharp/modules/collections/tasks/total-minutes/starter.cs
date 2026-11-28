@@ -1,9 +1,9 @@
-public static int TotalMinutes(int[] minutes)
+public static int TotalMinutes(int[] workoutMinutes)
 {
-    int total = 0;
-    foreach (int value in minutes)
+    int totalMinutes = 0;
+    foreach (int durationMinutes in workoutMinutes)
     {
-        total = value;
+        totalMinutes = durationMinutes;
     }
-    return total;
+    return totalMinutes;
 }

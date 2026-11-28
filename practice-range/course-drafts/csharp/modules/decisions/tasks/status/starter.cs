@@ -1,5 +1,5 @@
-string status = "room";
-if (cars > spaces)
+string parkingStatus = "room";
+if (parkedCarCount > parkingCapacity)
 {
-    status = "full";
+    parkingStatus = "full";
 }

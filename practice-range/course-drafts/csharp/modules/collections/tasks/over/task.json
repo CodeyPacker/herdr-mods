@@ -8,11 +8,11 @@
     "comparison",
     "array"
   ],
-  "prompt": "Write `public static List<int> Over(int[] minutes, int limit)`. Return a new list with the workout lengths that are greater than `limit`, in their original order. A value equal to `limit` is not included. With no such values, return an empty list.",
+  "prompt": "Write `public static List<int> Over(int[] workoutMinutes, int limitMinutes)`. Return a new list with the workout lengths that are greater than `limitMinutes`, in their original order. A value equal to `limitMinutes` is not included. With no such values, return an empty list.",
   "hints": [
     "Start with an empty list and decide, item by item, whether it belongs.",
     "Add the value itself to the list, not its position.",
-    "Create a new List<int>, loop over minutes, and Add each value that is greater than limit."
+    "Create a new List<int>, loop over `workoutMinutes`, and add each `durationMinutes` that is greater than `limitMinutes`."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

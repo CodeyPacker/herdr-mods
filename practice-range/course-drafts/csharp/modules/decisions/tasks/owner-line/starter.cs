@@ -1,1 +1,1 @@
-Console.WriteLine($"{player}: {score}");
+Console.WriteLine($"{playerName}: {playerScore}");

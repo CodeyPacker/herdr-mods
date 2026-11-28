@@ -12,7 +12,7 @@
   "hints": [
     "With the items -5 and -2 and a fallback of 0, what must the result be?",
     "Start from the first item, not from the fallback, and compare the rest against the best so far.",
-    "Return fallback for an empty list. Otherwise keep a best item and replace it whenever item.CompareTo(best) is greater than 0."
+    "Return fallback for an empty list. Otherwise keep `largestItem` and replace it whenever `item.CompareTo(largestItem)` is greater than 0."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

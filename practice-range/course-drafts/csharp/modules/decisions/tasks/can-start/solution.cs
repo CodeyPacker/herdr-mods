@@ -1,1 +1,1 @@
-bool ready = paid && !closed && riders > 0;
+bool canStartRide = ticketsPaid && !rideClosed && riderCount > 0;

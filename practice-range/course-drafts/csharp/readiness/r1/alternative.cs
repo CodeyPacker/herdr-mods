@@ -1,4 +1,4 @@
-public static int FinalCount(int start, List<int> changes)
+public static int FinalCount(int startingCount, List<int> changes)
 {
     for (int i = 0; i < changes.Count; i++)
     {
@@ -6,9 +6,9 @@ public static int FinalCount(int start, List<int> changes)
         {
             continue;
         }
-        start += changes[i];
+        startingCount += changes[i];
     }
-    return start;
+    return startingCount;
 }
 
 public static double AverageChange(List<int> changes)

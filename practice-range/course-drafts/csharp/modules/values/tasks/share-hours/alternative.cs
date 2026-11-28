@@ -1,1 +1,1 @@
-var share = (double)bill / people;
+var shareDollars = (double)billDollars / personCount;

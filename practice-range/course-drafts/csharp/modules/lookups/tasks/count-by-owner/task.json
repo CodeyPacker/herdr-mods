@@ -12,7 +12,7 @@
   "hints": [
     "What should happen the second time the loop meets the same name?",
     "A name that is already a key needs its old value plus 1. A new name starts at 1.",
-    "Use ContainsKey to choose between counts[vote] = counts[vote] + 1 and counts[vote] = 1."
+    "Use ContainsKey to choose between votesByCandidate[candidateName] = votesByCandidate[candidateName] + 1 and votesByCandidate[candidateName] = 1."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

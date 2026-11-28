@@ -5,11 +5,11 @@ public static Book Renamed(Book book, string title)
 
 public static Dictionary<string, int> CountByAuthor(List<Book> books)
 {
-    Dictionary<string, int> counts = new Dictionary<string, int>();
+    Dictionary<string, int> booksByAuthor = new Dictionary<string, int>();
     foreach (Book book in books)
     {
-        counts.TryGetValue(book.Author, out int current);
-        counts[book.Author] = current + 1;
+        booksByAuthor.TryGetValue(book.Author, out int current);
+        booksByAuthor[book.Author] = current + 1;
     }
-    return counts;
+    return booksByAuthor;
 }

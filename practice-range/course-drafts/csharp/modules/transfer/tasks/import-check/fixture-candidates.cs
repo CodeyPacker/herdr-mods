@@ -5,32 +5,32 @@ public static class ImportCandidates
     public static ImportReport CorrectLoop(List<string> lines)
     {
         var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        int rejected = 0;
+        int rejectedRowCount = 0;
         foreach (string line in lines)
         {
             string[] fields = line.Split(',');
             if (fields.Length != 2)
             {
-                rejected++;
+                rejectedRowCount++;
                 continue;
             }
             string name = fields[0].Trim();
             if (name.Length == 0 || !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,
                 System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)
             {
-                rejected++;
+                rejectedRowCount++;
                 continue;
             }
-            if (totals.TryGetValue(name, out int previous)) totals[name] = previous + count;
+            if (totals.TryGetValue(name, out int previousCount)) totals[name] = previousCount + count;
             else totals.Add(name, count);
         }
-        return new ImportReport(totals, rejected);
+        return new ImportReport(totals, rejectedRowCount);
     }
 
     public static ImportReport CorrectContainsKey(List<string> lines)
     {
         var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        int rejected = 0;
+        int rejectedRowCount = 0;
         foreach (string line in lines)
         {
             string[] fields = line.Split(',');
@@ -39,19 +39,19 @@ public static class ImportCandidates
                 !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,
                     System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)
             {
-                rejected++;
+                rejectedRowCount++;
                 continue;
             }
             if (!totals.ContainsKey(name)) totals.Add(name, 0);
             totals[name] += count;
         }
-        return new ImportReport(totals, rejected);
+        return new ImportReport(totals, rejectedRowCount);
     }
 
     public static ImportReport CaseSensitive(List<string> lines)
     {
         var totals = new Dictionary<string, int>();
-        int rejected = 0;
+        int rejectedRowCount = 0;
         foreach (string line in lines)
         {
             string[] fields = line.Split(',');
@@ -59,14 +59,14 @@ public static class ImportCandidates
                 !int.TryParse(fields[1].Trim(), System.Globalization.NumberStyles.Integer,
                     System.Globalization.CultureInfo.InvariantCulture, out int count) || count < 0)
             {
-                rejected++;
+                rejectedRowCount++;
                 continue;
             }
             string name = fields[0].Trim();
-            if (totals.TryGetValue(name, out int previous)) totals[name] = previous + count;
+            if (totals.TryGetValue(name, out int previousCount)) totals[name] = previousCount + count;
             else totals.Add(name, count);
         }
-        return new ImportReport(totals, rejected);
+        return new ImportReport(totals, rejectedRowCount);
     }
 
     public static ImportReport IgnoreRejected(List<string> lines)

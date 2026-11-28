@@ -1,6 +1,6 @@
-public static string DueText(int? days)
+public static string DueText(int? daysUntilDue)
 {
-    int count = days ?? 0;
+    int count = daysUntilDue ?? 0;
     if (count == 0)
     {
         return "no due date";

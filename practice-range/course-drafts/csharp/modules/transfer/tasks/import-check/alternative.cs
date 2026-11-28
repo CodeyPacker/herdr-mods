@@ -1,13 +1,13 @@
 public static bool CheckImport(Func<List<string>, ImportReport> candidate)
 {
-    bool Matches(List<string> input, int rejected, int total, int ada, int bob)
+    bool Matches(List<string> input, int rejectedRowCount, int total, int adaCount, int bob)
     {
         var original = new List<string>(input);
         ImportReport report = candidate(input);
-        if (!input.SequenceEqual(original) || report.Rejected != rejected || report.Totals.Count != total)
+        if (!input.SequenceEqual(original) || report.Rejected != rejectedRowCount || report.Totals.Count != total)
             return false;
         if (total == 0) return true;
-        return report.Totals.TryGetValue("aDa", out int adaTotal) && adaTotal == ada &&
+        return report.Totals.TryGetValue("aDa", out int adaTotal) && adaTotal == adaCount &&
             report.Totals.TryGetValue("bOb", out int bobTotal) && bobTotal == bob;
     }
 

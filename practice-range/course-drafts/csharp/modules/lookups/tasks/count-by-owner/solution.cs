@@ -1,16 +1,16 @@
 public static Dictionary<string, int> CountVotes(List<string> votes)
 {
-    Dictionary<string, int> counts = new Dictionary<string, int>();
-    foreach (string vote in votes)
+    Dictionary<string, int> votesByCandidate = new Dictionary<string, int>();
+    foreach (string candidateName in votes)
     {
-        if (counts.ContainsKey(vote))
+        if (votesByCandidate.ContainsKey(candidateName))
         {
-            counts[vote] = counts[vote] + 1;
+            votesByCandidate[candidateName] = votesByCandidate[candidateName] + 1;
         }
         else
         {
-            counts[vote] = 1;
+            votesByCandidate[candidateName] = 1;
         }
     }
-    return counts;
+    return votesByCandidate;
 }

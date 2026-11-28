@@ -1,9 +1,9 @@
-public static int Total(int apples, int pears)
+public static int Total(int appleCount, int pearCount)
 {
-    return apples - pears;
+    return appleCount - pearCount;
 }
 
-public static string Summary(int apples, int pears)
+public static string Summary(int appleCount, int pearCount)
 {
-    return $"apples: {apples}, pears: {pears}, total: {Total(apples, pears)}";
+    return $"apples: {appleCount}, pears: {pearCount}, total: {Total(appleCount, pearCount)}";
 }

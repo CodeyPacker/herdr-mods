@@ -1,8 +1,8 @@
-public static int StockFor(Dictionary<string, int> stock, string item)
+public static int StockFor(Dictionary<string, int> stock, string itemName)
 {
-    if (stock.TryGetValue(item, out int found))
+    if (stock.TryGetValue(itemName, out int stockCount))
     {
-        return found;
+        return stockCount;
     }
     return -1;
 }

@@ -3,6 +3,6 @@ using static Given;
 
 public static class Given
 {
-    public static string city = "Cairo";
-    public static int temp = 31;
+    public static string cityName = "Cairo";
+    public static int temperature = 31;
 }

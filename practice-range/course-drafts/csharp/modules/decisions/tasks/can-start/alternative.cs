@@ -1,13 +1,13 @@
-bool ready = true;
-if (!paid)
+bool canStartRide = true;
+if (!ticketsPaid)
 {
-    ready = false;
+    canStartRide = false;
 }
-if (closed)
+if (rideClosed)
 {
-    ready = false;
+    canStartRide = false;
 }
-if (riders <= 0)
+if (riderCount <= 0)
 {
-    ready = false;
+    canStartRide = false;
 }

@@ -1,7 +1,7 @@
-public static async Task<int> TotalTogetherAsync(string first, string second, System.Threading.CancellationToken cancellationToken)
+public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)
 {
-    Task<int> a = PairSource.ReadAsync(first, cancellationToken);
-    Task<int> b = PairSource.ReadAsync(second, cancellationToken);
-    int[] counts = await Task.WhenAll(a, b);
+    Task<int> firstReadTask = PairSource.ReadAsync(firstShop, cancellationToken);
+    Task<int> secondReadTask = PairSource.ReadAsync(secondShop, cancellationToken);
+    int[] counts = await Task.WhenAll(firstReadTask, secondReadTask);
     return counts[0] + counts[1];
 }

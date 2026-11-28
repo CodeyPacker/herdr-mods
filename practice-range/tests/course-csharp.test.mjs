@@ -163,7 +163,7 @@ test("a C# course runs examples and checks a saved answer against every case", {
   assert.doesNotMatch(state.file, /%/, "MSBuild misreads % in a path, which would break the C# editor project beside the answer");
   state = await run("check-saved", { taskId });
   assert.equal(state.enrollment.tasks[taskId].attempts, 0, "An unchanged starter is not an attempt");
-  await writeFile(state.file, "int total = morning;\nConsole.WriteLine(total);\ntotal = walk;\nConsole.WriteLine(total);\n");
+  await writeFile(state.file, "int totalSteps = morningSteps;\nConsole.WriteLine(totalSteps);\ntotalSteps = afternoonSteps;\nConsole.WriteLine(totalSteps);\n");
   state = await run("check", { taskId });
   let progress = state.enrollment.tasks[taskId];
   assert.equal(progress.result.passed, false);

@@ -1,10 +1,10 @@
-public static string DueText(int? days)
+public static string DueText(int? daysUntilDue)
 {
-    if (!days.HasValue)
+    if (!daysUntilDue.HasValue)
     {
         return "no due date";
     }
-    int count = days.Value;
+    int count = daysUntilDue.Value;
     if (count > 1)
     {
         return "due in " + count + " days";

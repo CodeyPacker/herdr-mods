@@ -1,16 +1,16 @@
-public static string DueText(int? days)
+public static string DueText(int? daysUntilDue)
 {
-    if (days == null)
+    if (daysUntilDue == null)
     {
         return "no due date";
     }
-    if (days == 0)
+    if (daysUntilDue == 0)
     {
         return "due today";
     }
-    if (days == 1)
+    if (daysUntilDue == 1)
     {
         return "due tomorrow";
     }
-    return $"due in {days} days";
+    return $"due in {daysUntilDue} days";
 }

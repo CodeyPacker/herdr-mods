@@ -1,11 +1,11 @@
-string name = player;
-if (player == "")
+string displayName = playerName;
+if (playerName == "")
 {
-    name = "Guest";
+    displayName = "Guest";
 }
-string amount = $"{score}";
-if (score == 0)
+string displayScore = $"{playerScore}";
+if (playerScore == 0)
 {
-    amount = "none";
+    displayScore = "none";
 }
-Console.WriteLine($"{name}: {amount}");
+Console.WriteLine($"{displayName}: {displayScore}");

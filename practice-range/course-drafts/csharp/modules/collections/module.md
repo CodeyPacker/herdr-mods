@@ -16,30 +16,30 @@ Most programs work on many values at once. This module covers **arrays**, which 
 An array holds a fixed number of values of one type.
 
 ```csharp
-int[] minutes = { 30, 15, 45 };
+int[] workoutMinutes = { 30, 15, 45 };
 ```
 
-- Positions (**indexes**) start at 0, so `minutes[0]` is 30 and `minutes[2]` is 45.
-- `minutes.Length` is the number of items.
-- Reading a position that does not exist, such as `minutes[3]`, stops the program with an `IndexOutOfRangeException`.
+- Positions (**indexes**) start at 0, so `workoutMinutes[0]` is 30 and `workoutMinutes[2]` is 45.
+- `workoutMinutes.Length` is the number of items.
+- Reading a position that does not exist, such as `workoutMinutes[3]`, stops the program with an `IndexOutOfRangeException`.
 
 A `foreach` loop runs its block once for each item, in order. A variable declared before the loop can collect a result across the runs.
 
 
 ## Trace a running total {prediction}
 
-Follow `total` through each run of the loop, then predict the three lines.
+Follow `totalMinutes` through each run of the loop, then predict the three lines.
 
 ```csharp example totals
-int[] minutes = { 30, 15, 45 };
-int total = 0;
-foreach (int value in minutes)
+int[] workoutMinutes = { 30, 15, 45 };
+int totalMinutes = 0;
+foreach (int durationMinutes in workoutMinutes)
 {
-    total = total + value;
+    totalMinutes = totalMinutes + durationMinutes;
 }
-Console.WriteLine(total);
-Console.WriteLine(minutes.Length);
-Console.WriteLine(minutes[0]);
+Console.WriteLine(totalMinutes);
+Console.WriteLine(workoutMinutes.Length);
+Console.WriteLine(workoutMinutes[0]);
 ```
 
 ```output
@@ -51,8 +51,8 @@ Console.WriteLine(minutes[0]);
 :::question predict-total example=totals
 What are the three output lines?
 - [ ] 45, 3, 30 :: The loop adds all three items: 30, then 15, then 45.
-- [x] 90, 3, 30 :: `total` starts at 0 before the loop, then becomes 30, 45 and 90. Declared inside the loop, it would start again on every run. `Length` is 3, and position 0 holds the first item, 30.
-- [ ] 90, 3, 15 :: Positions start at 0, so `minutes[0]` is the first item, 30.
+- [x] 90, 3, 30 :: `totalMinutes` starts at 0 before the loop, then becomes 30, 45 and 90. Declared inside the loop, it would start again on every run. `Length` is 3, and position 0 holds the first item, 30.
+- [ ] 90, 3, 15 :: Positions start at 0, so `workoutMinutes[0]` is the first item, 30.
 :::
 
 ## Lists that grow
@@ -106,16 +106,16 @@ Use `while` when the number of repetitions is not known in advance. It tests its
 ```csharp example stop
 int[] readings = { 2, -1, 5, 0, 9 };
 int i = 0;
-int total = 0;
+int readingTotal = 0;
 while (i < readings.Length)
 {
-    int value = readings[i];
+    int reading = readings[i];
     i++;
-    if (value == 0) break;
-    if (value < 0) continue;
-    total += value;
+    if (reading == 0) break;
+    if (reading < 0) continue;
+    readingTotal += reading;
 }
-Console.WriteLine(total);
+Console.WriteLine(readingTotal);
 ```
 
 ```output

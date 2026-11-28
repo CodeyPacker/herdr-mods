@@ -7,11 +7,11 @@
     "comparison",
     "variable"
   ],
-  "prompt": "`paid` and `closed` are supplied bools, and `riders` is a supplied whole number. Declare a bool named `ready`. It is true only when the tickets are paid, the ride is not closed, and there are more than 0 riders.",
+  "prompt": "`ticketsPaid` and `rideClosed` are supplied bools, and `riderCount` is a supplied whole number. Declare a bool named `canStartRide`. It is true only when the tickets are paid, the ride is not closed, and there are more than 0 riders.",
   "hints": [
     "How many separate facts must all be true?",
-    "Join facts that must all hold with &&. Flip closed with !.",
-    "Combine paid, !closed and riders > 0 with && in one expression."
+    "Join facts that must all hold with &&. Flip `rideClosed` with `!`.",
+    "Combine `ticketsPaid`, `!rideClosed` and `riderCount > 0` with `&&` in one expression."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",
@@ -19,10 +19,10 @@
   "mode": "statements",
   "rules": [],
   "checks": [
-    "ready == (paid && !closed && riders > 0)"
+    "canStartRide == (ticketsPaid && !rideClosed && riderCount > 0)"
   ],
   "checkLabels": [
-    "ready must be true only when the tickets are paid, the ride is not closed and there are more than 0 riders."
+    "`canStartRide` must be true only when the tickets are paid, the ride is not closed and there are more than 0 riders."
   ],
   "fixtures": [
     {
@@ -62,5 +62,5 @@
       }
     }
   ],
-  "feedback": "Take the failing case and work out each of the three facts on its own. ready is true only when all three are true."
+  "feedback": "Take the failing case and work out each of the three facts on its own. `canStartRide` is true only when all three are true."
 }

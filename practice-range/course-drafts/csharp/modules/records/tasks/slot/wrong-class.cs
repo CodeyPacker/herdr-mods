@@ -12,9 +12,9 @@ public class Slot
 
 public static class Slots
 {
-    public static bool Clash(Slot a, Slot b)
+    public static bool Clash(Slot firstSlot, Slot secondSlot)
     {
-        return a.Day == b.Day && a.Hour == b.Hour;
+        return firstSlot.Day == secondSlot.Day && firstSlot.Hour == secondSlot.Hour;
     }
 
     public static Slot NextHour(Slot slot)

@@ -1,6 +1,6 @@
 public static string Describe(Update update) => update switch
 {
-    Arrived a => $"{a.Count} arrived",
-    Finished f => "Finished",
+    Arrived arrivedUpdate => $"{arrivedUpdate.Count} arrived",
+    Finished finishedUpdate => "Finished",
     _ => "Other"
 };

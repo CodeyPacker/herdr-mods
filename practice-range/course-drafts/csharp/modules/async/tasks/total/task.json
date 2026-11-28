@@ -7,7 +7,7 @@
     "await",
     "method"
   ],
-  "prompt": "`Source` is supplied. `Source.CountAsync(shop)` returns a task with the number of items in stock at a shop. `TotalAsync(string first, string second)` should read both shops, the first one first, and return the two counts added together. The starter reads only the first shop.",
+  "prompt": "`Source` is supplied. `Source.CountAsync(shop)` returns a task with the number of items in stock at a shop. `TotalAsync(string firstShop, string secondShop)` should read `firstShop` before `secondShop` and return the two counts added together. The starter reads only the first shop.",
   "hints": [
     "How many reads does the method need, and how many does the starter make?",
     "Each read needs its own await before you can use its number.",
@@ -66,5 +66,5 @@
     }
   ],
   "feedback": "Check that each shop is read once, that each read is awaited, and that both numbers reach the return.",
-  "support": "static bool CheckTotal(string first, string second, int expected)\n{\n    Source.Calls.Clear();\n    int actual = Practice.TotalAsync(first, second).GetAwaiter().GetResult();\n    return actual == expected && Source.Calls.SequenceEqual(new[] { first, second });\n}\n"
+  "support": "static bool CheckTotal(string firstShop, string secondShop, int expected)\n{\n    Source.Calls.Clear();\n    int actual = Practice.TotalAsync(firstShop, secondShop).GetAwaiter().GetResult();\n    return actual == expected && Source.Calls.SequenceEqual(new[] { firstShop, secondShop });\n}\n"
 }

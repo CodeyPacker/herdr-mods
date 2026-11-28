@@ -1,9 +1,9 @@
-public static double Average(List<int> minutes)
+public static double Average(List<int> workoutMinutes)
 {
-    double total = 0;
-    foreach (int value in minutes)
+    double totalMinutes = 0;
+    foreach (int durationMinutes in workoutMinutes)
     {
-        total = total + value;
+        totalMinutes = totalMinutes + durationMinutes;
     }
-    return total / minutes.Count;
+    return totalMinutes / workoutMinutes.Count;
 }

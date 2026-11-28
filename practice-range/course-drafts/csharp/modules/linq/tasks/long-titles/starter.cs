@@ -1,4 +1,4 @@
-public static IEnumerable<string> LongTitles(List<Movie> movies, int limit)
+public static IEnumerable<string> LongTitles(List<Movie> movies, int limitMinutes)
 {
     return new List<string>();
 }

@@ -1,4 +1,4 @@
-public static int FinalCount(int start, List<int> changes)
+public static int FinalCount(int startingCount, List<int> changes)
 {
     return 0;
 }

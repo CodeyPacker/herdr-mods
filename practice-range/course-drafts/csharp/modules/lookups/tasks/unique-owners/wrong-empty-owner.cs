@@ -1,9 +1,9 @@
 public static int UniqueVisitors(List<string> visitors)
 {
-    HashSet<string> seen = new HashSet<string>();
+    HashSet<string> uniqueNames = new HashSet<string>();
     foreach (string visitor in visitors)
     {
-        seen.Add(visitor);
+        uniqueNames.Add(visitor);
     }
-    return seen.Count;
+    return uniqueNames.Count;
 }

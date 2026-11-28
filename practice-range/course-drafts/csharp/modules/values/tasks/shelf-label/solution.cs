@@ -1,1 +1,1 @@
-string label = $"{city}: {temp} degrees";
+string weatherLabel = $"{cityName}: {temperature} degrees";

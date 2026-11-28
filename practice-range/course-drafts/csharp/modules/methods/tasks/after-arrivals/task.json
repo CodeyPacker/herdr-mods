@@ -7,11 +7,11 @@
     "parameter-return",
     "scope"
   ],
-  "prompt": "`TotalWithTip(int bill, int tip)` should return the bill with the tip added. The starter works out the total but returns something else. Repair it.",
+  "prompt": "`TotalWithTip(int billDollars, int tipDollars)` should return the bill with the tip added. The starter works out the total but returns something else. Repair it.",
   "hints": [
     "Which variable holds the answer by the time the method reaches return?",
     "return sends back the value of the expression after it.",
-    "Return total, or return bill + tip directly."
+    "Return `totalDollars`, or return `billDollars + tipDollars` directly."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

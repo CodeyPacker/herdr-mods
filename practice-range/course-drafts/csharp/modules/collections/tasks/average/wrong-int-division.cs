@@ -1,13 +1,13 @@
-public static double Average(List<int> minutes)
+public static double Average(List<int> workoutMinutes)
 {
-    if (minutes.Count == 0)
+    if (workoutMinutes.Count == 0)
     {
         return 0;
     }
-    int total = 0;
-    foreach (int value in minutes)
+    int totalMinutes = 0;
+    foreach (int durationMinutes in workoutMinutes)
     {
-        total = total + value;
+        totalMinutes = totalMinutes + durationMinutes;
     }
-    return total / minutes.Count;
+    return totalMinutes / workoutMinutes.Count;
 }

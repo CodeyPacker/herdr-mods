@@ -1,9 +1,9 @@
-public static int TotalMinutes(int[] minutes)
+public static int TotalMinutes(int[] workoutMinutes)
 {
-    int total = 0;
-    for (int i = 1; i < minutes.Length; i++)
+    int totalMinutes = 0;
+    for (int i = 1; i < workoutMinutes.Length; i++)
     {
-        total = total + minutes[i];
+        totalMinutes = totalMinutes + workoutMinutes[i];
     }
-    return total;
+    return totalMinutes;
 }

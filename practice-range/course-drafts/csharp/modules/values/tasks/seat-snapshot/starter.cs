@@ -1,2 +1,2 @@
-var free = 0;
-Console.WriteLine($"{free} free");
+var freeSeatCount = 0;
+Console.WriteLine($"{freeSeatCount} free");

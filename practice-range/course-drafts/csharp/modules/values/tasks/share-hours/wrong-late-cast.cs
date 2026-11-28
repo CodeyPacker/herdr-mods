@@ -1,1 +1,1 @@
-double share = (double)(bill / people);
+double shareDollars = (double)(billDollars / personCount);

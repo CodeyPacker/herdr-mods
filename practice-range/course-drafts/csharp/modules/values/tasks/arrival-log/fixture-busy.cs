@@ -3,6 +3,6 @@ using static Given;
 
 public static class Given
 {
-    public static int morning = 9100;
-    public static int walk = 4800;
+    public static int morningSteps = 9100;
+    public static int afternoonSteps = 4800;
 }

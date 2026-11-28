@@ -11,7 +11,7 @@
   "hints": [
     "The error names an arm that can never run. Which arm above it already matches everything?",
     "Move the _ arm to the bottom. Then decide where a Ready entry with 0 minutes must be handled.",
-    "Put Ready { Minutes: 0 } r above Ready r, and keep _ => entry.Title as the last arm."
+    "Put `Ready { Minutes: 0 } readyEntry` above `Ready readyEntry`, and keep _ => entry.Title as the last arm."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

@@ -7,7 +7,7 @@
     "branch",
     "method"
   ],
-  "prompt": "Write `public static int StockFor(Dictionary<string, int> stock, string item)`. Return the count stored under `item`. When the dictionary has no such key, return -1. A stored count of 0 is a real value and must be returned as 0.",
+  "prompt": "Write `public static int StockFor(Dictionary<string, int> stock, string itemName)`. Return the count stored under `itemName`. When the dictionary has no such key, return -1. A stored count of 0 is a real value and must be returned as 0.",
   "hints": [
     "What happens when you read a key that is not in the dictionary?",
     "Find out whether the key exists before deciding what to return.",

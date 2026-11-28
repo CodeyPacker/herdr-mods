@@ -8,11 +8,11 @@
     "number-types",
     "interpolation"
   ],
-  "prompt": "seats is the number of seats in a room and booked is how many are taken. Both are supplied whole numbers, and at least one seat is free. Declare free with var as the number of free seats, and print it in the form \"7 free\". Then one more seat is booked: update free and print it again in the same form. With 12 seats and 5 booked, the output is 7 free then 6 free.",
+  "prompt": "`seatCount` is the number of seats in a room and `bookedSeatCount` is how many are taken. Both are supplied whole numbers, and at least one seat is free. Declare `freeSeatCount` with `var` as the number of free seats, and print it in the form \"7 free\". Then one more seat is booked: update `freeSeatCount` and print it again in the same form. With 12 seats and 5 booked, the output is 7 free then 6 free.",
   "hints": [
     "How many lines must print, and what has changed between them?",
     "Work out the free seats once, print, then store a new value in the same variable before printing again.",
-    "Start with var free = seats - booked; and print $\"{free} free\". Subtract 1 from free, then print the same text again."
+    "Start with `var freeSeatCount = seatCount - bookedSeatCount;` and print `$\"{freeSeatCount} free\"`. Subtract 1 from `freeSeatCount`, then print the same text again."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",
@@ -22,18 +22,18 @@
   "rules": [
     {
       "kind": "VariableDeclarator",
-      "name": "free",
+      "name": "freeSeatCount",
       "type": "var",
-      "message": "Declare free with var so the compiler infers its type."
+      "message": "Declare `freeSeatCount` with `var` so the compiler infers its type."
     }
   ],
   "checks": [
-    "__Output() == $\"{seats - booked} free\\n{seats - booked - 1} free\"",
-    "free == seats - booked - 1"
+    "__Output() == $\"{seatCount - bookedSeatCount} free\\n{seatCount - bookedSeatCount - 1} free\"",
+    "freeSeatCount == seatCount - bookedSeatCount - 1"
   ],
   "checkLabels": [
     "The output must be the free seats before the new booking, then after it, each followed by the word free.",
-    "free must end as the seats left after one more booking."
+    "`freeSeatCount` must end as the seats left after one more booking."
   ],
   "fixtures": [
     {
@@ -65,7 +65,7 @@
       "witness": {
         "fixture": "workshop",
         "kind": "syntax",
-        "detail": "Declare free with var"
+        "detail": "Declare `freeSeatCount` with `var`"
       }
     },
     {

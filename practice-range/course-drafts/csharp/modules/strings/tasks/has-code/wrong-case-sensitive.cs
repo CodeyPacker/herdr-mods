@@ -1,5 +1,5 @@
-public static bool HasCode(string[] codes, string wanted)
+public static bool HasCode(string[] codes, string requestedCode)
 {
-    foreach (string code in codes) if (code == wanted) return true;
+    foreach (string code in codes) if (code == requestedCode) return true;
     return false;
 }

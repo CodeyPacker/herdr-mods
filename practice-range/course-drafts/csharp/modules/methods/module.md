@@ -14,20 +14,20 @@ A **method** packages steps under a name so they can be used again with differen
 ## Parts of a method
 
 ```csharp
-int AddHours(int hours, int extra)
+int AddHours(int bookedHours, int extraHours)
 {
-    int total = hours + extra;
-    return total;
+    int totalHours = bookedHours + extraHours;
+    return totalHours;
 }
 ```
 
 - `int` before the name is the **return type**: the kind of value the method gives back.
-- `hours` and `extra` are **parameters**: names for the values a caller passes in.
+- `bookedHours` and `extraHours` are **parameters**: names for the values a caller passes in.
 - `return` sends a value back to the caller and ends the call.
 - A method that gives nothing back has the return type `void`.
-- A conditional expression chooses one of two values: `condition ? whenTrue : whenFalse`. For example, `hours > included ? hours - included : 0` can be returned directly.
-- When the body is a single expression you can write it with `=>`: `int Twice(int n) => n * 2;`
-- A name declared inside a method's braces, such as `total`, exists only there. That region is the name's **scope**. Each call gets its own fresh parameters and local variables.
+- A conditional expression chooses one of two values: `condition ? whenTrue : whenFalse`. For example, `bookedHours > includedHours ? bookedHours - includedHours : 0` can be returned directly.
+- When the body is a single expression you can write it with `=>`: `int Twice(int number) => number * 2;`
+- A name declared inside a method's braces, such as `totalHours`, exists only there. That region is the name's **scope**. Each call gets its own fresh parameters and local variables.
 
 In exercises your methods go inside a class the checker supplies, so each one starts with `public static`. `public` lets other code call it. `static` means it is called by name, without an object. The Classes module explains both.
 
@@ -37,10 +37,10 @@ In exercises your methods go inside a class the checker supplies, so each one st
 Read the method and both calls before running.
 
 ```csharp example calls
-int AddHours(int hours, int extra)
+int AddHours(int bookedHours, int extraHours)
 {
-    int total = hours + extra;
-    return total;
+    int totalHours = bookedHours + extraHours;
+    return totalHours;
 }
 
 Console.WriteLine(AddHours(2, 3));
@@ -54,8 +54,8 @@ Console.WriteLine(AddHours(1, 0));
 
 :::question outputs example=calls
 Which two values print?
-- [x] 5 then 1 :: The first call gets `hours` 2 and `extra` 3, so `total` is 5. The second call starts fresh with 1 and 0. The method returns its result without printing it: the caller decides what to do with it, and here it prints.
-- [ ] 5 then 6 :: `total` is local to one call. It does not carry over to the next.
+- [x] 5 then 1 :: The first call gets `bookedHours` 2 and `extraHours` 3, so `totalHours` is 5. The second call starts fresh with 1 and 0. The method returns its result without printing it: the caller decides what to do with it, and here it prints.
+- [ ] 5 then 6 :: `totalHours` is local to one call. It does not carry over to the next.
 - [ ] 2 then 1 :: The method returns the sum of both parameters, not the first one.
 :::
 
@@ -64,21 +64,21 @@ Which two values print?
 This example does not compile. Find the line the compiler stops at, and why.
 
 ```csharp example bad-scope diagnostics=[{"code":103,"line":8}]
-int AddHours(int hours, int extra)
+int AddHours(int bookedHours, int extraHours)
 {
-    int total = hours + extra;
-    return total;
+    int totalHours = bookedHours + extraHours;
+    return totalHours;
 }
 
 Console.WriteLine(AddHours(2, 3));
-Console.WriteLine(total);
+Console.WriteLine(totalHours);
 ```
 
 :::question scope example=bad-scope
 Which error does the compiler report?
-- [ ] Line 3: `total` is used before it has a value. :: Line 3 declares `total` and gives it `hours + extra` in one statement. That is fine.
+- [ ] Line 3: `totalHours` is used before it has a value. :: Line 3 declares `totalHours` and gives it `bookedHours + extraHours` in one statement. That is fine.
 - [ ] Line 7: a method's result must be stored before it is printed. :: A call can go straight into `Console.WriteLine`. Line 7 compiles.
-- [x] Line 8, CS0103: the name `total` does not exist there. :: `total` is declared inside `AddHours`, so its scope ends at the method's closing brace, even after a call. Use the value the method returns instead: `int sum = AddHours(2, 3);`
+- [x] Line 8, CS0103: the name `totalHours` does not exist there. :: `totalHours` is declared inside `AddHours`, so its scope ends at the method's closing brace, even after a call. Use the value the method returns instead: `int combinedHours = AddHours(2, 3);`
 :::
 
 ## Return the right total {modification}

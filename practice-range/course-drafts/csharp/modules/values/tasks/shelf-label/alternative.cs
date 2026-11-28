@@ -1,1 +1,1 @@
-var label = city + ": " + temp + " degrees";
+var weatherLabel = cityName + ": " + temperature + " degrees";

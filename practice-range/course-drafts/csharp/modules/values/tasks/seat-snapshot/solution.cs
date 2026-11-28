@@ -1,4 +1,4 @@
-var free = seats - booked;
-Console.WriteLine($"{free} free");
-free = free - 1;
-Console.WriteLine($"{free} free");
+var freeSeatCount = seatCount - bookedSeatCount;
+Console.WriteLine($"{freeSeatCount} free");
+freeSeatCount = freeSeatCount - 1;
+Console.WriteLine($"{freeSeatCount} free");

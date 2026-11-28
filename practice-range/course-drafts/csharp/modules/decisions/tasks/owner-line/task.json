@@ -8,7 +8,7 @@
     "text",
     "interpolation"
   ],
-  "prompt": "`player` is a supplied string and `score` is a supplied whole number. Print one line with the player, a colon and a space, then the score, as in `Ana: 2`. When player is the empty string, print `Guest` in its place. When score is 0, print the word `none` in its place. Both rules can apply to the same line.",
+  "prompt": "`playerName` is a supplied string and `playerScore` is a supplied whole number. Print one line with the player, a colon and a space, then the score, as in `Ana: 2`. When `playerName` is the empty string, print `Guest` in its place. When `playerScore` is 0, print the word `none` in its place. Both rules can apply to the same line.",
   "hints": [
     "The two rules are independent. Does your code handle each one whatever the other does?",
     "Work out the name part and the score part separately, each with its own if, then print them together.",
@@ -21,7 +21,7 @@
   "captureOutput": true,
   "rules": [],
   "checks": [
-    "__Output() == (player == \"\" ? \"Guest\" : player) + \": \" + (score == 0 ? \"none\" : score.ToString())"
+    "__Output() == (playerName == \"\" ? \"Guest\" : playerName) + \": \" + (playerScore == 0 ? \"none\" : playerScore.ToString())"
   ],
   "checkLabels": [
     "The line must show the player or Guest, a colon and a space, then the score or none."

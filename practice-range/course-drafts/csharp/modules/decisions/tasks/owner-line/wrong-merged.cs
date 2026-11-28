@@ -1,8 +1,8 @@
-if (player == "")
+if (playerName == "")
 {
     Console.WriteLine("Guest: none");
 }
 else
 {
-    Console.WriteLine($"{player}: {score}");
+    Console.WriteLine($"{playerName}: {playerScore}");
 }

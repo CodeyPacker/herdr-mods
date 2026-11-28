@@ -1,7 +1,7 @@
 public static string Caption(Entry entry) => entry switch
 {
-    Ready { Minutes: 0 } r => $"{r.Title} (no estimate)",
-    Ready r => $"{r.Title} ({r.Minutes} min)",
-    Blocked b => $"{b.Title} blocked: {b.Reason}",
+    Ready { Minutes: 0 } readyEntry => $"{readyEntry.Title} (no estimate)",
+    Ready readyEntry => $"{readyEntry.Title} ({readyEntry.Minutes} min)",
+    Blocked blockedEntry => $"{blockedEntry.Title} blocked: {blockedEntry.Reason}",
     _ => entry.Title
 };

@@ -7,11 +7,11 @@
     "parameter-return",
     "interpolation"
   ],
-  "prompt": "Write two methods. `public static int Total(int apples, int pears)` returns the two counts added together. `public static string Summary(int apples, int pears)` returns text in the form `\"apples: 3, pears: 1, total: 4\"`, and gets its total by calling `Total`. Both methods return their result. Neither prints.",
+  "prompt": "Write two methods. `public static int Total(int appleCount, int pearCount)` returns the two counts added together. `public static string Summary(int appleCount, int pearCount)` returns text in the form `\"apples: 3, pears: 1, total: 4\"`, and gets its total by calling `Total`. Both methods return their result. Neither prints.",
   "hints": [
     "What type does each method give back?",
-    "Summary can call Total(apples, pears) and use the result inside its text.",
-    "Return an interpolated string with apples, pears and Total(apples, pears) in braces."
+    "Summary can call Total(appleCount, pearCount) and use the result inside its text.",
+    "Return an interpolated string with `appleCount`, `pearCount` and Total(appleCount, pearCount) in braces."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",

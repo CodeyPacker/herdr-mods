@@ -1,13 +1,13 @@
 public static int UniqueVisitors(List<string> visitors)
 {
-    List<string> seen = new List<string>();
+    List<string> uniqueNames = new List<string>();
     foreach (string visitor in visitors)
     {
-        if (visitor == "" || seen.Contains(visitor))
+        if (visitor == "" || uniqueNames.Contains(visitor))
         {
             continue;
         }
-        seen.Add(visitor);
+        uniqueNames.Add(visitor);
     }
-    return seen.Count;
+    return uniqueNames.Count;
 }

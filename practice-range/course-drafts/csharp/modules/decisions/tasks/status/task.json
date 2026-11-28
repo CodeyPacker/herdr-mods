@@ -7,11 +7,11 @@
     "comparison",
     "variable"
   ],
-  "prompt": "`cars` is the number of parked cars and `spaces` is how many the garage holds. Both are supplied whole numbers. Set the string `status` to `\"empty\"` when cars is 0, to `\"full\"` when cars has reached spaces or passed it, and to `\"room\"` otherwise. The empty rule wins when both apply.",
+  "prompt": "`parkedCarCount` is the number of parked cars and `parkingCapacity` is how many the garage holds. Both are supplied whole numbers. Set the string `parkingStatus` to `\"empty\"` when `parkedCarCount` is 0, to `\"full\"` when `parkedCarCount` has reached `parkingCapacity` or passed it, and to `\"room\"` otherwise. The empty rule wins when both apply.",
   "hints": [
-    "Try the case where cars equals spaces by hand. Which status does the starter give?",
+    "Try the case where `parkedCarCount` equals `parkingCapacity` by hand. Which status does the starter give?",
     "Reaching the spaces counts as full, so the comparison must include the equal case.",
-    "Test cars == 0 first, then cars >= spaces, and leave \"room\" for everything else."
+    "Test `parkedCarCount == 0` first, then `parkedCarCount >= parkingCapacity`, and leave \"room\" for everything else."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",
@@ -19,10 +19,10 @@
   "mode": "statements",
   "rules": [],
   "checks": [
-    "status == (cars == 0 ? \"empty\" : cars >= spaces ? \"full\" : \"room\")"
+    "parkingStatus == (parkedCarCount == 0 ? \"empty\" : parkedCarCount >= parkingCapacity ? \"full\" : \"room\")"
   ],
   "checkLabels": [
-    "status must be \"empty\" for 0 cars, \"full\" at or past the spaces, and \"room\" otherwise."
+    "`parkingStatus` must be \"empty\" for 0 cars, \"full\" at or past the spaces, and \"room\" otherwise."
   ],
   "fixtures": [
     {
@@ -66,5 +66,5 @@
       }
     }
   ],
-  "feedback": "Work the failing case by hand, reading your conditions from the top. Check the case where cars equals spaces and the case where both are 0."
+  "feedback": "Work the failing case by hand, reading your conditions from the top. Check the case where `parkedCarCount` equals `parkingCapacity` and the case where both are 0."
 }

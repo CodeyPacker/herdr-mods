@@ -1,12 +1,12 @@
 public static T Largest<T>(List<T> items, T fallback) where T : IComparable<T>
 {
-    T best = fallback;
+    T largestItem = fallback;
     foreach (T item in items)
     {
-        if (item.CompareTo(best) > 0)
+        if (item.CompareTo(largestItem) > 0)
         {
-            best = item;
+            largestItem = item;
         }
     }
-    return best;
+    return largestItem;
 }

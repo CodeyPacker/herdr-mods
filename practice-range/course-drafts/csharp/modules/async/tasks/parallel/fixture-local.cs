@@ -21,10 +21,10 @@ public static class PairSource
         token.Register(() => read.TrySetCanceled(token));
         return read.Task;
     }
-    public static void Complete(int first, int second, bool fail)
+    public static void Complete(int firstShopCount, int secondShopCount, bool fail)
     {
         if (fail) reads[0].SetException(new InvalidOperationException("Source is offline."));
-        else reads[0].SetResult(first);
-        reads[1].SetResult(second);
+        else reads[0].SetResult(firstShopCount);
+        reads[1].SetResult(secondShopCount);
     }
 }

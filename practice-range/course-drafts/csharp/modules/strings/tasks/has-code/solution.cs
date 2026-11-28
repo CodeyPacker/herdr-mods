@@ -1,8 +1,8 @@
-public static bool HasCode(string[] codes, string wanted)
+public static bool HasCode(string[] codes, string requestedCode)
 {
     foreach (string code in codes)
     {
-        if (String.Equals(code, wanted, StringComparison.OrdinalIgnoreCase)) return true;
+        if (String.Equals(code, requestedCode, StringComparison.OrdinalIgnoreCase)) return true;
     }
     return false;
 }

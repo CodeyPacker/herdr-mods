@@ -7,11 +7,11 @@
     "variable",
     "number-types"
   ],
-  "prompt": "The starter should work out how much money is left, but it does not compile. `budget` and `spent` are supplied whole numbers of dollars. Read the compiler error, then repair the code so `remaining` is a whole number equal to budget minus spent.",
+  "prompt": "The starter should work out how much money is left, but it does not compile. `budgetDollars` and `spentDollars` are supplied whole numbers of dollars. Read the compiler error, then repair the code so `remainingDollars` is a whole number equal to `budgetDollars` minus `spentDollars`.",
   "hints": [
-    "The error names a line and two types. Which type does remaining have, and which line gave it that type?",
+    "The error names a line and two types. Which type does `remainingDollars` have, and which line gave it that type?",
     "var takes its type from the first value. \"0\" in quotes is a string.",
-    "Give remaining a number as its first value, so the result of the subtraction fits."
+    "Give `remainingDollars` a number as its first value, so the result of the subtraction fits."
   ],
   "starter": "starter.cs",
   "solution": "solution.cs",
@@ -19,10 +19,10 @@
   "mode": "statements",
   "rules": [],
   "checks": [
-    "((object)remaining).Equals(budget - spent)"
+    "((object)remainingDollars).Equals(budgetDollars - spentDollars)"
   ],
   "checkLabels": [
-    "remaining must be a whole number equal to budget minus spent."
+    "`remainingDollars` must be a whole number equal to `budgetDollars` minus `spentDollars`."
   ],
   "fixtures": [
     {
@@ -58,5 +58,5 @@
       }
     }
   ],
-  "feedback": "remaining must hold a number, not text that looks like a number. Check the first value you give it, and the order of the subtraction."
+  "feedback": "`remainingDollars` must hold a number, not text that looks like a number. Check the first value you give it, and the order of the subtraction."
 }

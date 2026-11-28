@@ -1,8 +1,8 @@
-public static int StockFor(Dictionary<string, int> stock, string item)
+public static int StockFor(Dictionary<string, int> stock, string itemName)
 {
-    if (!stock.ContainsKey(item))
+    if (!stock.ContainsKey(itemName))
     {
         return -1;
     }
-    return stock[item];
+    return stock[itemName];
 }

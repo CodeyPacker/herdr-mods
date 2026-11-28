@@ -8,7 +8,7 @@
     "lambda",
     "comparison"
   ],
-  "prompt": "`Movie` and `Sample` are supplied. Write `public static IEnumerable<string> LongTitles(List<Movie> movies, int limit)`. Return the titles of the movies whose `Minutes` are greater than `limit`, in their original order. The result is a snapshot: it must not change when movies are added to the list afterwards.",
+  "prompt": "`Movie` and `Sample` are supplied. Write `public static IEnumerable<string> LongTitles(List<Movie> movies, int limitMinutes)`. Return the titles of the movies whose `Minutes` are greater than `limitMinutes`, in their original order. The result is a snapshot: it must not change when movies are added to the list afterwards.",
   "hints": [
     "When does a Where and Select chain actually run?",
     "A query that has not run yet will see items that are added later.",

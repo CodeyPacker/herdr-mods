@@ -1,1 +1,1 @@
-int remaining = budget - spent;
+int remainingDollars = budgetDollars - spentDollars;

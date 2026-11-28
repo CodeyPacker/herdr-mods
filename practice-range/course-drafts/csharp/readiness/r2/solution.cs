@@ -5,18 +5,18 @@ public static Book Renamed(Book book, string title)
 
 public static Dictionary<string, int> CountByAuthor(List<Book> books)
 {
-    Dictionary<string, int> counts = new Dictionary<string, int>();
+    Dictionary<string, int> booksByAuthor = new Dictionary<string, int>();
     foreach (Book book in books)
     {
-        string key = book.Author ?? "Unknown";
-        if (counts.ContainsKey(key))
+        string authorName = book.Author ?? "Unknown";
+        if (booksByAuthor.ContainsKey(authorName))
         {
-            counts[key] = counts[key] + 1;
+            booksByAuthor[authorName] = booksByAuthor[authorName] + 1;
         }
         else
         {
-            counts[key] = 1;
+            booksByAuthor[authorName] = 1;
         }
     }
-    return counts;
+    return booksByAuthor;
 }

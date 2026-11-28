@@ -6,7 +6,7 @@
     "text",
     "interpolation"
   ],
-  "prompt": "`city` is a supplied string and `temp` is a supplied whole number. Declare a string named `label` in the form `\"Oslo: 3 degrees\"`: the city, a colon and a space, the number, a space, then the word degrees. Build it from the supplied values so it works for every case.",
+  "prompt": "`cityName` is a supplied string and `temperature` is a supplied whole number. Declare a string named `weatherLabel` in the form `\"Oslo: 3 degrees\"`: the city, a colon and a space, the number, a space, then the word degrees. Build it from the supplied values so it works for every case.",
   "hints": [
     "Which parts of the label change from case to case, and which stay the same?",
     "An interpolated string starts with $ before the opening quote.",
@@ -18,7 +18,7 @@
   "mode": "statements",
   "rules": [],
   "checks": [
-    "label == city + \": \" + temp + \" degrees\""
+    "weatherLabel == cityName + \": \" + temperature + \" degrees\""
   ],
   "checkLabels": [
     "label must be the city, a colon and a space, the temperature, then the word degrees."

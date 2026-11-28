@@ -1,6 +1,6 @@
-public static int FinalCount(int start, List<int> changes)
+public static int FinalCount(int startingCount, List<int> changes)
 {
-    int total = start;
+    int total = startingCount;
     foreach (int change in changes)
     {
         if (change >= 0)

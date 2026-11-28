@@ -1,10 +1,10 @@
 public static string JoinNames(List<string> names)
 {
-    List<string> cleaned = new List<string>();
+    List<string> cleanedNames = new List<string>();
     foreach (string name in names)
     {
-        string value = name.Trim();
-        if (value.Length > 0) cleaned.Add(value);
+        string trimmedName = name.Trim();
+        if (trimmedName.Length > 0) cleanedNames.Add(trimmedName);
     }
-    return String.Join(", ", cleaned);
+    return String.Join(", ", cleanedNames);
 }

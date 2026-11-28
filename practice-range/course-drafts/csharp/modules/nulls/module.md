@@ -32,10 +32,10 @@ Console.WriteLine(nickname?.Length ?? 0);
 string? blank = "";
 Console.WriteLine((blank ?? "Guest") == "");
 
-int? due = null;
-Console.WriteLine(due.HasValue);
-due = 0;
-Console.WriteLine(due ?? -1);
+int? daysUntilDue = null;
+Console.WriteLine(daysUntilDue.HasValue);
+daysUntilDue = 0;
+Console.WriteLine(daysUntilDue ?? -1);
 
 ```
 
@@ -72,10 +72,10 @@ What is the third line of output?
 An `int` always holds a number and can never be `null`. When a number may be missing, use `int?`, which is `Nullable<int>`, a distinct value type that holds either an `int` or `null`.
 
 ```csharp
-int? due = null;
-Console.WriteLine(due.HasValue);   // False
-due = 0;
-Console.WriteLine(due ?? -1);      // 0
+int? daysUntilDue = null;
+Console.WriteLine(daysUntilDue.HasValue);   // False
+daysUntilDue = 0;
+Console.WriteLine(daysUntilDue ?? -1);      // 0
 ```
 
 - `HasValue` is false while the value is `null`.

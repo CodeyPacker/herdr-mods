@@ -30,12 +30,12 @@ An instance member uses one object's data, such as `book.Title`. A `static` memb
 
 ## Two names, one object {prediction}
 
-`same` is assigned from `book`, then the book is renamed through `same`. Predict the first line of output.
+`sameBook` is assigned from `book`, then the book is renamed through `sameBook`. Predict the first line of output.
 
 ```csharp example card
 Book book = new Book("Dune", 400);
-Book same = book;
-same.Rename("Dune Messiah");
+Book sameBook = book;
+sameBook.Rename("Dune Messiah");
 Console.WriteLine(book.Title);
 Console.WriteLine(book.Describe());
 
@@ -69,8 +69,8 @@ Dune Messiah (400 pages)
 
 :::question predict-shared example=card
 What is the first line of output?
-- [ ] Dune :: `same` and `book` refer to the same object, so the rename is visible through `book`.
-- [x] Dune Messiah :: A class variable holds a **reference** to an object. `Book same = book;` copies that reference, not the object, so both names refer to one book and see the rename. An `int` is different: assigning it copies the number itself.
+- [ ] Dune :: `sameBook` and `book` refer to the same object, so the rename is visible through `book`.
+- [x] Dune Messiah :: A class variable holds a **reference** to an object. `Book sameBook = book;` copies that reference, not the object, so both names refer to one book and see the rename. An `int` is different: assigning it copies the number itself.
 - [ ] Dune Messiah (400 pages) :: The first print shows only the `Title`. `Describe` is called on the next line.
 :::
 

@@ -1,6 +1,6 @@
-string name = player;
-if (player == "")
+string displayName = playerName;
+if (playerName == "")
 {
-    name = "Guest";
+    displayName = "Guest";
 }
-Console.WriteLine($"{name}: {score}");
+Console.WriteLine($"{displayName}: {playerScore}");

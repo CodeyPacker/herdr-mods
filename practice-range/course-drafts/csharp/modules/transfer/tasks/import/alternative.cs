@@ -1,7 +1,7 @@
 public static ImportReport Import(List<string> lines)
 {
     var totals = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-    int rejected = 0;
+    int rejectedRowCount = 0;
 
     foreach (string line in lines)
     {
@@ -12,7 +12,7 @@ public static ImportReport Import(List<string> lines)
                 System.Globalization.CultureInfo.InvariantCulture, out int count) && count >= 0;
         if (!valid)
         {
-            rejected++;
+            rejectedRowCount++;
             continue;
         }
 
@@ -22,5 +22,5 @@ public static ImportReport Import(List<string> lines)
         totals[name] += parsed;
     }
 
-    return new ImportReport(totals, rejected);
+    return new ImportReport(totals, rejectedRowCount);
 }

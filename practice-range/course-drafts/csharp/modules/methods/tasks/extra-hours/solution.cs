@@ -1,8 +1,8 @@
-public static double ExtraHours(double hours, double included)
+public static double ExtraHours(double bookedHours, double includedHours)
 {
-    if (hours <= included)
+    if (bookedHours <= includedHours)
     {
         return 0;
     }
-    return hours - included;
+    return bookedHours - includedHours;
 }

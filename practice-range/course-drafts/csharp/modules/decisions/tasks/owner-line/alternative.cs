@@ -1,16 +1,16 @@
-if (player == "" && score == 0)
+if (playerName == "" && playerScore == 0)
 {
     Console.WriteLine("Guest: none");
 }
-else if (player == "")
+else if (playerName == "")
 {
-    Console.WriteLine($"Guest: {score}");
+    Console.WriteLine($"Guest: {playerScore}");
 }
-else if (score == 0)
+else if (playerScore == 0)
 {
-    Console.WriteLine($"{player}: none");
+    Console.WriteLine($"{playerName}: none");
 }
 else
 {
-    Console.WriteLine($"{player}: {score}");
+    Console.WriteLine($"{playerName}: {playerScore}");
 }

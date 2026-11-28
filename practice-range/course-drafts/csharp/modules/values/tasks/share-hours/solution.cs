@@ -1,2 +1,2 @@
-double exact = bill;
-double share = exact / people;
+double billAsDouble = billDollars;
+double shareDollars = billAsDouble / personCount;

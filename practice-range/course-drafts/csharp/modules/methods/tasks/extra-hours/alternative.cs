@@ -1,6 +1,6 @@
-public static double ExtraHours(double hours, double included)
+public static double ExtraHours(double bookedHours, double includedHours)
 {
-    double beyond = hours - included;
+    double beyond = bookedHours - includedHours;
     if (beyond < 0)
     {
         beyond = 0;

@@ -1,6 +1,6 @@
-public static async Task<int> TotalAsync(string first, string second)
+public static async Task<int> TotalAsync(string firstShop, string secondShop)
 {
-    int a = await Source.CountAsync(first);
-    int b = await Source.CountAsync(first);
-    return a + b;
+    int firstShopCount = await Source.CountAsync(firstShop);
+    int secondShopCount = await Source.CountAsync(firstShop);
+    return firstShopCount + secondShopCount;
 }
