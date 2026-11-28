@@ -97,6 +97,15 @@ export const talk = {
     const before = chat.session;
     const beforeModel = chat.model;
     const what = applyEvent(chat, ev);
+    const pending = this.pendingSends?.get(chat.id);
+    if (pending && ((ev.type === "user" && ev.queueId === pending.id) ||
+      (["queued", "queue_removed", "queue_error"].includes(ev.type) && ev.id === pending.id))) {
+      this.pendingSends.delete(chat.id);
+      if (ev.type === "queued" && pending.now) {
+        const card = chat.thread.find(m => m.queueId === pending.id && m.queueAction);
+        if (card) { card.sending = true; card.queueOperation = "send"; }
+      }
+    }
     // A replayed output isn't new, so only a live one is announced.
     if (["turn_end", "tool_done", "user"].includes(ev.type) && this.bridges.get(chat.id)?.synced) this.syncOutputs(chat, cx, true);
     if (ev.type === "connection") {
@@ -170,6 +179,8 @@ export const talk = {
     const missing = this.missingCli(chat.agent);
     if (missing) { this.addError(chat, missing); this.scrollDown(); return; }
     const skill = chat.agent === "codex" ? this.codexSkill(chat, text) : null;
+    const submission = { chat, id: `${chat.id}-${Date.now()}-${this.messageSequence = (this.messageSequence ?? 0) + 1}`, now: false, bridge: null };
+    if (queued) (this.pendingSends ??= new Map()).set(chat.id, submission);
     box.set_value("");
     chat.draft = "";
     chat.attached = []; chat.pasteError = null;
@@ -190,8 +201,11 @@ export const talk = {
         if (!bridge) throw new Error("Couldn't connect. Your message wasn't sent.");
         if (files.length && bridge.protocol < 4) throw new Error("This running chat needs to finish its turn and queue before file attachments are available. Your draft has been restored.");
         bridge.permissions = this.permissionLevel();
-        await bridge.send(text, images, skill, `${chat.id}-${Date.now()}-${this.messageSequence = (this.messageSequence ?? 0) + 1}`, files);
+        await bridge.send(text, images, skill, submission.id, files);
+        submission.bridge = bridge;
+        if (submission.now) this.sendSubmittedNow(submission, cx);
       } catch (e) {
+        if (this.pendingSends?.get(chat.id) === submission) this.pendingSends.delete(chat.id);
         this.addError(chat, e);
         // Preserve both the failed message and anything typed while its write was in flight.
         const open = this.chatId === chat.id;
@@ -203,6 +217,38 @@ export const talk = {
       } finally {
         chat.connecting = false;
         if (this.chatId === chat.id && this.atBottom) this.scrollDown(cx);
+      }
+      cx.notify();
+    });
+  },
+
+  /** Empty Enter promotes the newest undelivered message in this chat. */
+  sendPreviousNow(cx) {
+    const chat = this.chat(this.chatId);
+    if (chat.connecting || chat.reconnecting || chat.modelSaving || this.question(chat)) return;
+    const pending = this.pendingSends?.get(chat.id);
+    if (pending) {
+      if (!pending.now) this.sendSubmittedNow(pending, cx);
+      return;
+    }
+    const card = chat.thread.findLast(m => m.queued && m.queueAction);
+    if (card) this.sendQueuedNow(card.queueId, cx);
+  },
+
+  /** Promotes a submission before its queue card arrives. */
+  sendSubmittedNow(submission, cx) {
+    submission.now = true;
+    if (!submission.bridge) return;
+    const bridge = submission.bridge;
+    submission.bridge = null;
+    cx.spawn(async cx => {
+      try { await bridge.sendNow(submission.id); }
+      catch (error) {
+        submission.now = false;
+        submission.bridge = bridge;
+        const card = submission.chat.thread.find(m => m.queueId === submission.id && m.queueAction && m.queued);
+        if (card) { card.sending = false; card.queueError = errorText(error); }
+        else this.addError(submission.chat, error);
       }
       cx.notify();
     });

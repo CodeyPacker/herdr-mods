@@ -1,6 +1,7 @@
 import { mod, fake } from './support/mod.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { TextareaState } from './support/stubs/gpui-base.mjs';
 
 const { default: HeyChat } = await mod('main.js');
 function setup(wire, working = true) {
@@ -16,6 +17,135 @@ function setup(wire, working = true) {
   const cx = { notify() {}, spawn(fn) { jobs.push(fn(cx)); } };
   return { v, chat, box, cx, jobs };
 }
+
+function enterSetup(wire, working = true) {
+  const s = setup(wire, working);
+  const handlers = {};
+  const original = TextareaState.new;
+  TextareaState.new = options => {
+    const box = original(options);
+    box.on = (name, handler) => { handlers[name] = handler; };
+    return box;
+  };
+  try { s.box = s.v.messageBox('codex'); }
+  finally { TextareaState.new = original; }
+  s.v.inputFor = () => s.box;
+  s.v.slashItems = () => [];
+  s.box.set_value('A follow-up');
+  s.enter = (event = {}) => handlers.submit(event, s.cx);
+  return s;
+}
+
+test('double Enter sends the same queued message now before its queue card arrives', async () => {
+  const calls = [];
+  const s = enterSetup({ protocol: 12, send: async (...args) => calls.push(['send', args[3]]), sendNow: async id => calls.push(['now', id]) });
+  s.enter();
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], ['now', calls[0][1]]);
+  assert.equal(s.box.value(), '');
+});
+
+test('double Enter waits for an in-flight queue submission before sending now', async () => {
+  let release;
+  const calls = [];
+  const s = enterSetup({ protocol: 12, send: (...args) => new Promise(resolve => { calls.push(['send', args[3]]); release = resolve; }), sendNow: async id => calls.push(['now', id]) });
+  s.enter();
+  await new Promise(resolve => setImmediate(resolve));
+  s.enter();
+  assert.equal(calls.length, 1);
+  release();
+  await Promise.all(s.jobs);
+  assert.deepEqual(calls[1], ['now', calls[0][1]]);
+});
+
+test('a second Enter after submission uses send now only once', async () => {
+  const calls = [];
+  const s = enterSetup({ protocol: 12, send: async () => {}, sendNow: async id => calls.push(id) });
+  s.enter();
+  await Promise.all(s.jobs);
+  s.enter();
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.equal(calls.length, 1);
+});
+
+test('empty Enter finds the newest queued message from existing chat history', async () => {
+  const calls = [];
+  const s = enterSetup({ protocol: 12, sendNow: async id => calls.push(id) });
+  s.chat.attached = [];
+  s.box.set_value('  ');
+  s.chat.thread = [
+    { queueId: 'older', queued: true, queueAction: true },
+    { queueId: 'latest', queued: true, queueAction: true },
+    { queueId: 'delivered', queued: false, queueAction: true },
+  ];
+  s.enter();
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.deepEqual(calls, ['latest']);
+  assert.equal(s.chat.thread[1].sending, true);
+});
+
+test('queue acknowledgement preserves duplicate protection and delivery clears the pending shortcut', async () => {
+  const calls = [];
+  const s = enterSetup({ protocol: 12, send: async (...args) => calls.push(['send', args[3]]), sendNow: async id => calls.push(['now', id]) });
+  s.v.isDeletedChat = () => false;
+  s.enter();
+  s.enter();
+  await Promise.all(s.jobs);
+  const id = calls[0][1];
+  s.v.onEvent(s.chat, { type: 'queued', id, text: 'A follow-up' }, s.cx);
+  assert.equal(s.v.pendingSends.has(s.chat.id), false);
+  assert.equal(s.chat.thread.find(m => m.queueId === id).sending, true);
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.equal(calls.length, 2);
+  s.v.onEvent(s.chat, { type: 'user', queueId: id, text: 'A follow-up' }, s.cx);
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.equal(calls.length, 2);
+});
+
+test('Shift+Enter, another chat and delivered messages do not send now', async () => {
+  const calls = [];
+  const s = enterSetup({ protocol: 12, send: async () => {}, sendNow: async id => calls.push(id) });
+  s.enter();
+  s.enter({ shift: true });
+  await Promise.all(s.jobs);
+  assert.deepEqual(calls, []);
+  const other = { id: 'other', agent: 'codex', thread: [], attached: [] };
+  s.v.chatId = other.id;
+  s.v.chat = () => other;
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.deepEqual(calls, []);
+  other.thread = [{ queueId: 'delivered', queued: false, queueAction: true }];
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.deepEqual(calls, []);
+});
+
+test('new attachments on an empty composer are sent instead of promoting history', async () => {
+  const calls = [];
+  const s = enterSetup({ protocol: 12, send: async (...args) => calls.push(args[1]), sendNow: async () => assert.fail('must not promote') });
+  s.box.set_value('');
+  s.chat.thread = [{ queueId: 'older', queued: true, queueAction: true }];
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.deepEqual(calls, [[{ path: 'picture.png' }]]);
+});
+
+test('send now failures leave the already submitted message out of the composer', async () => {
+  const s = enterSetup({ protocol: 12, send: async () => {}, sendNow: async () => { throw new Error('Disconnected'); } });
+  s.enter();
+  s.enter();
+  await Promise.all(s.jobs);
+  assert.equal(s.box.value(), '');
+  assert.deepEqual(s.chat.attached, []);
+  assert.equal(s.chat.thread.at(-1).text, 'Disconnected');
+});
 
 test('sending during work queues messages without stopping the turn and clears the composer', async () => {
   const sent = [];

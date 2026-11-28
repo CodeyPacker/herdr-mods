@@ -200,6 +200,9 @@ export default class HeyChat extends View {
       // Enter while the / menu is open picks its lit row.
       const items = this.slashItems();
       if (items?.length) { this.pickSlash(items[Math.min(this.slashIndex, items.length - 1)]); cx.notify(); return; }
+      if (!box.value().trim() && !this.chat(this.chatId).attached?.length) {
+        this.sendPreviousNow(cx); cx.notify(); return;
+      }
       this.send(cx); cx.notify();
     });
     box.on("focus", (_e, cx) => { this.zone = "chat"; cx.notify(); });
