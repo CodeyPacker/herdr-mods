@@ -235,7 +235,7 @@ test("returning from an unfinished exercise still shows its launch page", async 
 for (const action of ["open", "status"]) test(`${action} skips the saved completed final C# step using the real course service`, async t => {
   const root = await mkdtemp(join(tmpdir(), "practice-completed-lesson-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const courseId = "course:cs-foundations", moduleId = `${courseId}/module/values`;
+  const courseId = "course:cs-foundations", moduleId = `${courseId}/module/types`;
   const pack = await loadCourse(courseId);
   const lesson = pack.lessons.find(lesson => lesson.id === moduleId), step = lesson.steps.length - 1;
   const state = await courseCommand(root, "enroll", { courseId });

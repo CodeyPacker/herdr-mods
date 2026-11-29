@@ -1,111 +1,87 @@
 ---
 id: course:cs-foundations/module/nulls
-title: Nullable types
-requires: ["method","parameter-return","branch","comparison","text","interpolation","class","property","constructor"]
-outcomes: [{"id":"fallback","can":"Supply a fallback for a missing value with ??.","assessment":["predict-fallback","course:cs-foundations/task/nulls-owner-label"]},{"id":"distinct","can":"Keep empty text and zero separate from a missing value.","assessment":["predict-empty","course:cs-foundations/task/nulls-due-text"]},{"id":"numbers","can":"Say why an int cannot be null and how int? differs.","assessment":["predict-int-null"]},{"id":"transfer","can":"Read through two levels that may each be missing.","assessment":["course:cs-foundations/task/nulls-text-length"]}]
-tasks: [{"id":"course:cs-foundations/task/nulls-owner-label","path":"tasks/owner-label/task.json"},{"id":"course:cs-foundations/task/nulls-due-text","path":"tasks/due-text/task.json"},{"id":"course:cs-foundations/task/nulls-text-length","path":"tasks/text-length/task.json"}]
-review: {"task":"course:cs-foundations/task/nulls-text-length","afterModule":"course:cs-foundations/module/interfaces","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
-drills: ["operators/coalesce","operators/null-conditional","conditionals/null","conditionals/not-null","variables/nullable"]
-drillGap: These drills practise one operator each. They do not separate null from empty text and zero.
+title: Null and nullable types
+requires: ["property","struct-copy"]
+outcomes: [{"id":"lifted","can":"Predict how int? behaves in arithmetic, comparison and ?. chains.","assessment":["predict-lifted","predict-nullable-result","course:cs-foundations/task/nulls-due-text"]},{"id":"chains","can":"Read a chain of values that may be null without throwing.","assessment":["course:cs-foundations/task/nulls-describe"]}]
+tasks: [{"id":"course:cs-foundations/task/nulls-describe","path":"tasks/describe/task.json"},{"id":"course:cs-foundations/task/nulls-due-text","path":"tasks/due-text/task.json"}]
+review: {"task":"course:cs-foundations/task/nulls-describe","afterModule":"course:cs-foundations/module/delegates","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["variables/nullable","conversions/nullable-value","conversions/nullable-default","operators/coalesce","operators/coalesce-assign","operators/null-conditional","conditionals/null","conditionals/not-null"]
+drillGap: These drills practise one operator each. They do not test a ?. chain with a null in the middle.
 ---
 
-Sometimes there is no value: a person with no nickname, a library book with no due date. C# calls that `null`. This module covers marking a value that may be missing, checking it before use, and supplying a fallback.
+C# treats null differently for value types and reference types. This module covers both, and the operators that handle null.
 
-## null means no value
+## Value types: `int?`
 
-`null` means a variable refers to nothing. `string? nickname = null;` declares a string that may be missing. The `?` after a reference type, as in `string?`, enables compiler analysis about possible missing values. It is the same runtime type as `string` and does not guard a dereference. The postfix `!` suppresses that analysis warning but adds no runtime safety. The checker used here ignores compiler warnings, while editors can show them. Runtime tasks still check what happens when a value is actually null.
+- An `int` can never be null. `int?` is short for `Nullable<int>`, a struct with `HasValue` and `Value`.
+- Reading `.Value` when there is none throws `InvalidOperationException`. `GetValueOrDefault()` returns 0 instead.
+- Arithmetic is **lifted**: if either side is null, `a + 1` is null.
+- Comparisons with null are false: when `a` is null, `a > 0` and `a <= 0` are both false. `a == null` is true.
+- `int?` does not convert to `int` implicitly. Use `??`, a cast, or `.Value`.
 
-- Using a member of `null`, such as `nickname.Length`, stops the program with a `NullReferenceException`. Test first with `nickname == null` or `nickname != null`.
-- `??` supplies a fallback: `nickname ?? "Guest"` is `nickname` when it has a value and `"Guest"` when it is `null`.
-- `?.` reads a member only when there is a value: `nickname?.Length` is `null` when `nickname` is `null`, and nothing is thrown.
+## Reference types: `string?`
 
+- A reference type variable can hold null at run time, whatever its annotation says.
+- With nullable reference types switched on (`<Nullable>enable</Nullable>`, the default in new projects), `string` means "should not be null" and `string?` means "may be null". The compiler warns when you dereference a `string?` without checking it.
+- These are compile-time warnings only. Nothing checks them at run time, so a `string` parameter can still receive null from code that ignored the warnings.
+- `value!` tells the compiler "trust me, not null". It silences the warning and adds no check.
 
-## Predict a fallback {prediction}
+## Operators
 
-`nickname` is `null`. Predict the first two lines of output.
+- `a?.B` gives null when `a` is null, and otherwise reads `B`. `?.` protects only the access right after it: `a?.B.C` still throws when `B` is null. Write `a?.B?.C`.
+- When the member is a value type, `?.` makes the result nullable: `name?.Length` is an `int?`.
+- `a ?? b` gives `b` when `a` is null. It does not treat 0 or `""` as missing.
+- `a ??= b` assigns `b` only when `a` is null.
+- `x is null` and `x is not null` always test the reference itself. `==` can be overloaded by the type.
 
-```csharp example nickname
-string? nickname = null;
-Console.WriteLine(nickname ?? "Guest");
-Console.WriteLine(nickname?.Length ?? 0);
+## Predict the nulls {prediction}
 
-string? blank = "";
-Console.WriteLine((blank ?? "Guest") == "");
+Predict the output before you run it.
 
-int? daysUntilDue = null;
-Console.WriteLine(daysUntilDue.HasValue);
-daysUntilDue = 0;
-Console.WriteLine(daysUntilDue ?? -1);
-
+```csharp example lifted
+int? missing = null;
+int? sum = missing + 1;
+Console.WriteLine(sum.HasValue);
+Console.WriteLine(missing > 0 || missing <= 0);
+string? name = null;
+int? length = name?.Length;
+Console.WriteLine(length ?? -1);
+Console.WriteLine((missing ?? 0) + 1);
 ```
 
 ```output
-Guest
-0
-True
 False
-0
+False
+-1
+1
 ```
 
-:::question predict-fallback example=nickname
-What are the first two lines of output?
-- [x] Guest, 0 :: `nickname ?? "Guest"` gives the fallback. On the next line `nickname?.Length` is `null`, because there is no string to measure, and `?? 0` turns that into 0. No member of `null` was used, so nothing was thrown.
-- [ ] Guest, then the program stops with an error :: `?.` reads `Length` only when there is a value, so nothing is thrown.
-- [ ] An empty line, 0 :: `null` is not empty text. `??` replaces it with the fallback.
+:::question predict-lifted example=lifted
+What are the four lines?
+- [x] False, False, -1, 1 :: Adding to null gives null. Every comparison with null is false, so even `> 0 || <= 0` is false. `name?.Length` is a null int?, so ?? supplies -1.
+- [ ] False, True, 0, 1 :: A comparison with a null int? is false on both sides. `?.` gives null, not 0.
+- [ ] It throws a NullReferenceException on line 2 :: Arithmetic on int? is lifted, so null + 1 is null, not an error.
 :::
 
-## Empty is not missing {prediction}
+## The type of `?.` {prediction}
 
-`blank` holds a string with no characters. Predict the third line of output.
+This does not compile. Predict the error before you run it.
 
-@example nickname
-
-:::question predict-empty example=nickname
-What is the third line of output?
-- [ ] False :: `""` is a real value, so `??` keeps it and the result equals `""`.
-- [x] True :: `??` replaces only `null`. `""` is a real string with no characters, so it is kept and the comparison is True. Empty text is a value. Only `null` means missing.
-- [ ] Guest :: The line prints the result of a comparison, which is True or False.
-:::
-
-## Numbers that can be missing
-
-An `int` always holds a number and can never be `null`. When a number may be missing, use `int?`, which is `Nullable<int>`, a distinct value type that holds either an `int` or `null`.
-
-```csharp
-int? daysUntilDue = null;
-Console.WriteLine(daysUntilDue.HasValue);   // False
-daysUntilDue = 0;
-Console.WriteLine(daysUntilDue ?? -1);      // 0
+```csharp example nullable-result diagnostics=[{"code":266,"line":2}]
+string? name = "Ada";
+int length = name?.Length;
+Console.WriteLine(length);
 ```
 
-- `HasValue` is false while the value is `null`.
-- After `due = 0;` it holds a real 0, so `??` keeps it. Like empty text, zero is a value.
-
-## Find the error {prediction}
-
-This example does not compile. Find the line the compiler stops at, and why.
-
-```csharp example bad-null diagnostics=[{"code":37,"line":1}]
-int count = null;
-Console.WriteLine(count);
-
-```
-
-:::question predict-int-null example=bad-null
-Which error does the compiler report?
-- [ ] Line 1: `null` must be written in quotes. :: `"null"` in quotes would be text, which an `int` cannot hold either. `null` is a keyword.
-- [x] Line 1, CS0037: `null` cannot be stored in a plain `int`. :: An `int` always holds a number. If the number can be missing, declare `int? count = null;`
-- [ ] Line 2: a variable that holds `null` cannot be printed. :: Printing `null` is allowed and prints an empty line. The compiler stops at line 1.
+:::question predict-nullable-result example=nullable-result
+What does the compiler report?
+- [x] Line 2, CS0266: `name?.Length` is an `int?`, which does not convert to `int` implicitly :: Add a fallback, as in `name?.Length ?? 0`, or declare `int?`.
+- [ ] Nothing. name is not null, so it prints 3 :: The compiler checks types, not values. `?.` on an int member always gives int?.
+- [ ] Line 1, because "Ada" is not a nullable value :: A non-null string fits a string? variable.
 :::
 
-## Show a display name {modification}
+## Handle the missing values {independent}
 
-The starter stops with an exception for a missing nickname and gives the wrong label for an empty one. Repair it.
+One task follows a chain where any link may be null. The other keeps 0 separate from null.
 
-@task nulls-owner-label
-
-## Describe a due date {independent}
-
-Work from the prompt. A missing number and the number 0 mean different things here.
-
-@task nulls-due-text
+@tasks nulls-describe nulls-due-text

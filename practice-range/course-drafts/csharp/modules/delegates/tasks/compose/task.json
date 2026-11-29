@@ -1,0 +1,61 @@
+{
+  "id": "course:cs-foundations/task/delegates-compose",
+  "role": "independent",
+  "title": "Compose functions",
+  "concepts": [
+    "func-action",
+    "lambda",
+    "closure"
+  ],
+  "prompt": "Write `public static Func<int, int> Compose(List<Func<int, int>> steps)`. The returned function runs every step in list order, passing each result to the next. With no steps it returns its input. Changing the list after `Compose` returns must not change the function.",
+  "hints": [
+    "A lambda captures variables, not their values. What does it see if the list changes later?",
+    "Take your own copy of the steps before building the lambda.",
+    "Copy with `steps.ToArray()`, then return a lambda that loops over the copy in order."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "support": "static bool Snapshot()\n{\n    var steps = new List<Func<int, int>> { x => x + 1 };\n    Func<int, int> composed = Practice.Compose(steps);\n    steps.Add(x => x * 10);\n    return composed(1) == 2;\n}\n",
+  "checks": [
+    "Practice.Compose(new List<Func<int, int>> { x => x + 1, x => x * 2 })(3) == 8",
+    "Practice.Compose(new List<Func<int, int>> { x => x * 2, x => x + 1 })(3) == 7",
+    "Practice.Compose(new List<Func<int, int>>())(7) == 7",
+    "Snapshot()"
+  ],
+  "checkLabels": [
+    "Add 1 then double must turn 3 into 8.",
+    "Double then add 1 must turn 3 into 7.",
+    "No steps must return the input.",
+    "A step added to the list later must not change the composed function."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-live-list.cs",
+      "misconception": "Captures the list itself, so later changes reach the function.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    },
+    {
+      "source": "wrong-reverse.cs",
+      "misconception": "Applies the steps from last to first.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    }
+  ],
+  "feedback": "A closure keeps a reference to the captured variable. When the variable refers to a mutable list, the closure sees every later change."
+}

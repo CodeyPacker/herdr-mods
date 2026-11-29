@@ -1,0 +1,61 @@
+{
+  "id": "course:cs-foundations/task/types-bulk-price",
+  "role": "independent",
+  "title": "Price a bulk order",
+  "concepts": [
+    "numeric-types",
+    "integer-division"
+  ],
+  "prompt": "Write `public static decimal LineTotal(decimal unitPrice, int quantity)`. Every full 10 units include 1 free unit, so 25 units charge for 23 and 9 units charge for 9. Return the price of the charged units.",
+  "hints": [
+    "How many free units does an order of 15 get? It is a whole number.",
+    "`int / int` drops the fraction, which is exactly what counting full tens needs.",
+    "Work out `quantity / 10` as the free units, then multiply `unitPrice` by the rest. Keep every literal decimal, or use none."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "checks": [
+    "Practice.LineTotal(2.50m, 3) == 7.50m",
+    "Practice.LineTotal(2.50m, 10) == 22.50m",
+    "Practice.LineTotal(1.10m, 15) == 15.40m",
+    "Practice.LineTotal(0.10m, 25) == 2.30m",
+    "Practice.LineTotal(4m, 0) == 0m"
+  ],
+  "checkLabels": [
+    "Under 10 units, every unit is charged.",
+    "10 units must charge for 9.",
+    "15 units include one free unit, not one and a half.",
+    "25 units must charge for 23.",
+    "No units must cost 0."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-double-rate.cs",
+      "misconception": "Multiplies a decimal by a double literal.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "compile",
+        "detail": "CS0019"
+      }
+    },
+    {
+      "source": "wrong-fraction-free.cs",
+      "misconception": "Gives a tenth of every unit free instead of one unit per full ten.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    }
+  ],
+  "feedback": "decimal and double never mix without a cast, so 0.1 needs the m suffix. Free units come in whole numbers, so integer division is the tool here."
+}

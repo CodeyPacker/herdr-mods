@@ -1,0 +1,59 @@
+{
+  "id": "course:cs-foundations/task/collections-remove-done",
+  "role": "independent",
+  "title": "Remove items from a list",
+  "concepts": [
+    "list"
+  ],
+  "prompt": "Write `public static void RemoveDone(List<string> tasks)`. Remove every item that starts with `done:` from the list passed in, and keep the other items in order.",
+  "hints": [
+    "What happens when a list changes while a foreach is walking it?",
+    "Removing at index i moves the next item into index i.",
+    "Loop from the last index down to 0 and call RemoveAt, or use `tasks.RemoveAll(...)`."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "support": "static List<string> After(params string[] items)\n{\n    var tasks = items.ToList();\n    Practice.RemoveDone(tasks);\n    return tasks;\n}\n",
+  "checks": [
+    "After(\"done:a\", \"x\", \"done:b\").SequenceEqual(new[] { \"x\" })",
+    "After(\"done:a\", \"done:b\", \"y\").SequenceEqual(new[] { \"y\" })",
+    "After(\"x\", \"y\").SequenceEqual(new[] { \"x\", \"y\" })",
+    "After().Count == 0"
+  ],
+  "checkLabels": [
+    "Done items must be removed from both ends.",
+    "Two done items in a row must both be removed.",
+    "Other items must stay in order.",
+    "An empty list must stay empty."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-foreach-remove.cs",
+      "misconception": "Removes items while a foreach walks the same list.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "InvalidOperationException"
+      }
+    },
+    {
+      "source": "wrong-skips-next.cs",
+      "misconception": "Removes at index i and then moves on, skipping the item that shifted into i.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    }
+  ],
+  "feedback": "A List throws if it changes during foreach. Walk indexes backwards, or let RemoveAll do it."
+}

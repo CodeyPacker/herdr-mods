@@ -1,44 +1,40 @@
 # Learn C#
 
-This preview course teaches C# through independent exercises. It has no shared-state tracker project or capstone. The final transfer module combines earlier skills in an import report. Every module keeps its own examples and review task.
+This preview course is for people who already program. It does not explain general ideas such as variables, loops or functions. Each module covers only what is specific to C#: the rule, a short example, and the mistake the rule causes. Contrasts with other languages appear only where they clearly help.
 
-The experienced path offers readiness groups R1 to R4. Each group covers only the modules listed below. These checks do not cover every module. The strings, delegates, LINQ, interfaces, and final transfer modules remain in the course sequence for learners who want them.
+Every module has one or two short prediction questions with runnable examples, usually one compiler-error example, and two coding tasks. Each task's known wrong answers are the C# mistake the module teaches. The first module has one task.
 
 ## Modules
 
-| # | Key | Title | Teaching goal |
+| # | Key | Title | What is specific to C# |
 | --- | --- | --- | --- |
-| 1 | save | Run a program, read errors | Save and run a file, read output, and find the line named by a compiler error. |
-| 2 | values | Types and values | Trace assignments, choose numeric types and division, build text from values, and fix a type mismatch. |
-| 3 | decisions | Control flow | Choose branches with comparisons and boolean operators, including edge values. |
-| 4 | methods | Methods | Write static methods with parameters and return values, and understand scope. |
-| 5 | collections | Arrays and lists | Build and walk arrays and lists with loops and running totals. |
-| 6 | strings | Working with text | Normalize text for display and choose exact comparison when a name or label must match. |
-| 7 | classes | Classes and properties | Write classes with properties, constructors and methods, and reason about shared object references. |
-| 8 | records | Structs, records, copies | Compare value and reference behavior, use `with`, and predict equality. |
-| 9 | nulls | Nullable types | Mark values that may be missing, check them, and provide fallbacks without losing zero or empty text. |
-| 10 | lookups | Dictionaries and sets | Count and group values, handle missing dictionary keys, and collect unique values. |
-| 11 | delegates | Delegates and callbacks | Pass typed callbacks and reason about lambdas and independently captured state. |
-| 12 | linq | LINQ | Filter, transform, count and group sequences, and predict deferred execution. |
-| 13 | interfaces | Interfaces and inheritance | Implement interfaces, extend base types, and call different types through one contract. |
-| 14 | patterns | Pattern matching | Select results with type and property patterns in a correctly ordered switch expression. |
-| 15 | exceptions | Exceptions | Throw and catch specific exceptions, represent expected failures, and dispose resources on success and failure. |
-| 16 | generics | Generics | Write generic methods and types that retain the caller's type, using constraints when needed. |
-| 17 | async | async and await | Await tasks, choose sequential or concurrent reads, and preserve failures and cancellation. |
-| 18 | checks | Writing unit tests | Compare expected and actual values, find an off-by-one bug, and write a check that catches it. |
-| 19 | transfer | Build and test an import report | Validate and aggregate imported data, then write regression tests for the report behavior. |
+| 1 | shape | Program shape and errors | Top-level statements, `dotnet`, usings and namespaces, naming, `CSxxxx` errors, local functions usable before their declaration |
+| 2 | types | Types, numbers and conditions | Value and reference types, integer division and `%`, `decimal`/`double`/`long` literals, unchecked overflow, `var`, bool-only conditions, no switch fallthrough |
+| 3 | strings | Strings and chars | Literal forms, `==` compares content, `char` arithmetic, culture-sensitive defaults, `StringComparison`, `StringBuilder` |
+| 4 | methods | Methods and parameters | `ref`/`out`/`in`, the Try pattern, optional and named arguments, `params`, tuples, extension methods |
+| 5 | classes | Classes and properties | Default access, `get`/`set`/`init`/`required`, construction order, object initializers, primary constructors |
+| 6 | records | Structs, records and copies | Struct copies from lists and `foreach`, `record` and `record struct` equality, `with`, boxing |
+| 7 | nulls | Null and nullable types | `int?` lifting, nullable reference annotations as warnings only, `?.` chains, `??`, `??=`, `!` |
+| 8 | collections | Arrays, lists and dictionaries | Collection expressions, `^1` and ranges, dictionary indexer versus `TryGetValue`, comparers, changing a list during `foreach` |
+| 9 | delegates | Delegates, lambdas and events | `Func`/`Action`, closures over variables, `for` versus `foreach` capture, events |
+| 10 | linq | LINQ | Common operators, `First` versus `FirstOrDefault`, deferred execution and snapshots |
+| 11 | inheritance | Inheritance and interfaces | Non-virtual by default, override versus hide, default interface members, explicit implementation, `is`/`as` |
+| 12 | patterns | Pattern matching | Pattern forms, switch expressions, arm order, CS8510, list patterns |
+| 13 | exceptions | Exceptions and cleanup | Unchecked exceptions, catch order, `throw;`, filters running before inner `finally`, `using` |
+| 14 | generics | Generics | Reified generics, static state per closed type, constraints, `==` on `T`, variance |
+| 15 | async | async and await | Hot tasks, blocking versus `await`, `AggregateException`, `async void`, `WhenAll`, cancellation |
 
 ## Readiness groups
 
 | Group | Modules covered |
 | --- | --- |
-| R1 | Values, control flow, methods, collections |
-| R2 | Records, nullable types, dictionaries and sets |
-| R3 | Pattern matching, exceptions |
-| R4 | Generics, async and await, writing unit tests |
+| R1 | Types, strings, methods |
+| R2 | Classes, records, nulls, collections |
+| R3 | Delegates, LINQ, inheritance, patterns |
+| R4 | Exceptions, generics, async |
 
-The course has 63 lesson tasks and 4 readiness tasks, for 67 coding exercises total. Each readiness task is separate. A skip records navigation only. All modules remain available in the listed course sequence.
+The course has 29 lesson tasks and 4 readiness tasks, for 33 coding exercises total. A skip records navigation only. All modules remain available in the listed order.
 
-## Review evidence and versions
+## Versions
 
-Each module's review task stays attached to its module. A later unaided pass on a fresh starter records independent evidence. A pass with hints stays recorded as assisted. The content version is recorded with learner progress, and archived packs keep earlier lesson content available for migration.
+Version 1.0.0-preview.1 replaces the earlier foundations course. It declares no compatibility with earlier versions, so progress does not move across. Earlier versions stay archived and loadable.

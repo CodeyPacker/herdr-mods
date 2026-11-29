@@ -3,9 +3,8 @@
   "role": "independent",
   "title": "Sort a order into a lane",
   "concepts": [
-    "property-pattern",
     "switch-expression",
-    "comparison"
+    "property-pattern"
   ],
   "prompt": "`Order` is supplied. Write `public static string Lane(Order order)`. An order with 0 minutes goes to `\"skip\"`, even when it is urgent. Any other urgent order goes to `\"now\"`. An order under 30 minutes goes to `\"quick\"`. Everything else goes to `\"plan\"`.",
   "hints": [

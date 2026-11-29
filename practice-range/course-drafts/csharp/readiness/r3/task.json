@@ -4,10 +4,8 @@
   "title": "Pattern matching and exceptions",
   "concepts": [
     "switch-expression",
-    "type-pattern",
-    "throw-catch",
-    "inheritance",
-    "list"
+    "property-pattern",
+    "virtual-override"
   ],
   "prompt": "Update and its record types are supplied. Write public static List<string> Summaries(List<Update> updates). Return one line for each Arrived update, in the form \"3 arrived\", and one for each Finished update, in the form \"Soup: 15 min\". Keep the original order. Leave out any other kind of update. A Finished update with negative Minutes is a bug in the data: throw an ArgumentException for it.",
   "hints": [

@@ -3,10 +3,7 @@
   "role": "independent",
   "title": "Describe a due date",
   "concepts": [
-    "nullable",
-    "null-check",
-    "branch",
-    "interpolation"
+    "nullable-value"
   ],
   "prompt": "Write `public static string DueText(int? daysUntilDue)`. `daysUntilDue` is the number of days until a library book is due. It is either `null` or 0 and above. Return `\"no due date\"` for `null`, `\"due today\"` for 0, `\"due tomorrow\"` for 1, and `\"due in 5 days\"` (with the number) for anything larger.",
   "hints": [

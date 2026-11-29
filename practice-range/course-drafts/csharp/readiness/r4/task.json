@@ -4,11 +4,9 @@
   "title": "Generics, async and tests",
   "concepts": [
     "generic",
-    "await",
-    "async-failure",
-    "tests",
-    "interface",
-    "list"
+    "task-await",
+    "throw-catch",
+    "func-action"
   ],
   "prompt": "IReader<T> and two readers are supplied. Write two methods. public static async Task<T> ReadOrAsync<T>(IReader<T> reader, T fallback) returns the value the reader reads. When the reader throws InvalidOperationException, it returns the fallback. A value of 0 or an empty string is a real result. public static bool LastOrCheck(Func<List<int>, int, int> candidate) is a check for a candidate that should return the last item of a list, or the given fallback for an empty list. Return true for a correct candidate. Return false for a faulty one that returns the first item, and for one that returns 0 for an empty list whatever the fallback is.",
   "hints": [

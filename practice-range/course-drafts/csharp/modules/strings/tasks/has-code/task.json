@@ -3,10 +3,7 @@
   "role": "independent",
   "title": "Match a code",
   "concepts": [
-    "string-comparison",
-    "array",
-    "loop",
-    "branch"
+    "string-compare"
   ],
   "prompt": "Implement `public static bool HasCode(string[] codes, string requestedCode)`. Return true only when one whole array item equals `requestedCode` using ordinal, case-insensitive comparison. Do not trim, use a substring match, or modify the array. Inputs are nonnull.",
   "hints": [

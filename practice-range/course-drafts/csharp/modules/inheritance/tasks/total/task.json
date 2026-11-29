@@ -1,0 +1,59 @@
+{
+  "id": "course:cs-foundations/task/inheritance-total",
+  "role": "independent",
+  "title": "Sum through an interface",
+  "concepts": [
+    "interface",
+    "type-test"
+  ],
+  "prompt": "`IPriced`, `Book`, `GiftCard` and `Note` are supplied. Write `public static decimal Total(List<object> items)`. Add up the `Price` of every item that implements `IPriced` and skip everything else.",
+  "hints": [
+    "What happens when you cast a Note to IPriced?",
+    "Test against the interface, not one class that implements it.",
+    "Use `if (item is IPriced priced) total += priced.Price;` inside the loop."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "checks": [
+    "Practice.Total(new List<object> { new Book { Price = 5m }, new Note(), new GiftCard { Price = 2.5m } }) == 7.5m",
+    "Practice.Total(new List<object> { new Note() }) == 0m",
+    "Practice.Total(new List<object>()) == 0m",
+    "Practice.Total(new List<object> { new GiftCard { Price = 10m }, \"text\", 3 }) == 10m"
+  ],
+  "checkLabels": [
+    "A book and a gift card must add up, and the note is skipped.",
+    "Only a note must give 0.",
+    "No items must give 0.",
+    "Strings and numbers must be skipped."
+  ],
+  "fixtures": [
+    {
+      "id": "items",
+      "declarations": "fixture-items.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-cast.cs",
+      "misconception": "Casts every item to IPriced, which throws for items that do not implement it.",
+      "witness": {
+        "fixture": "items",
+        "kind": "result",
+        "detail": "InvalidCastException"
+      }
+    },
+    {
+      "source": "wrong-one-class.cs",
+      "misconception": "Tests for one class instead of the interface, so other priced types are skipped.",
+      "witness": {
+        "fixture": "items",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    }
+  ],
+  "feedback": "A cast throws InvalidCastException when the type does not match. `is` with a name tests and converts in one step."
+}

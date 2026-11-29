@@ -3,10 +3,8 @@
   "role": "independent",
   "title": "Fall back when a shop is offline",
   "concepts": [
-    "await",
-    "async-failure",
-    "throw-catch",
-    "task"
+    "task-await",
+    "throw-catch"
   ],
   "prompt": "`Source` is supplied. `Source.CountAsync` throws `InvalidOperationException` for the shop `\"offline\"`. Write `public static async Task<int> CountOrAsync(string shop, int fallback)`. Return the shop's count. When the source throws `InvalidOperationException`, return `fallback`. A count of 0 is a real result and must be returned as 0.",
   "hints": [

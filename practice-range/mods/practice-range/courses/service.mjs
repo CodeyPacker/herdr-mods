@@ -186,13 +186,16 @@ export async function courseCommand(root, action, request = {}, options = {}) {
       const selected = await readJson(join(parent, "current.json"));
       const versions = (await readdir(parent, { withFileTypes: true })).filter(entry => entry.isDirectory() && /^\d+\.\d+\.\d+(?:-[a-z0-9.]+)?$/.test(entry.name)).map(entry => entry.name);
       // Done = every step of a module read. The catalog card shows the count.
-      let done = 0;
+      let done = 0, enrolled = {};
       if (selected?.contentVersion) {
         const pack = await loadCourse(course.id, selected.contentVersion);
         const enrollment = await readJson(join(enrollmentDirectory(root, pack), "enrollment.json"));
         done = pack.lessons.filter(lesson => new Set(enrollment?.modules?.[lesson.id]?.seen ?? []).size >= lesson.steps.length).length;
+        // Progress counts the enrolled version's modules. An older version may not be able to update to the newest one.
+        enrolled = { total: pack.modules.length,
+          ...(pack.contentVersion !== course.contentVersion ? { updateCompatible: canMigrate(pack, await loadCourse(course.id)) } : {}) };
       }
-      return { ...course, enrolledVersion: selected?.contentVersion, versions, done };
+      return { ...course, ...enrolled, enrolledVersion: selected?.contentVersion, versions, done };
     } catch (error) { return error.code === "ENOENT" ? course : { ...course, error: error.message }; }
   }))) };
   const latest = await loadCourse(request.courseId, request.contentVersion);

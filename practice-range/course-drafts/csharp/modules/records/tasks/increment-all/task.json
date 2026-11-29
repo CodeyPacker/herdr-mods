@@ -1,0 +1,57 @@
+{
+  "id": "course:cs-foundations/task/records-increment-all",
+  "role": "independent",
+  "title": "Update structs in a list",
+  "concepts": [
+    "struct-copy"
+  ],
+  "prompt": "`Counter` is a supplied struct. Write `public static void IncrementAll(List<Counter> counters)`. Call `Increment()` on every counter so that the list passed in holds the new values.",
+  "hints": [
+    "What does `counters[i]` give you for a struct: the item in the list, or a copy?",
+    "A foreach variable over structs is a copy too. Changing a copy leaves the list alone.",
+    "Copy the item into a local, call Increment on the local, then store it back with `counters[i] = counter;`."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "support": "static int[] After(params int[] start)\n{\n    var counters = start.Select(value => new Counter { Value = value }).ToList();\n    Practice.IncrementAll(counters);\n    return counters.Select(counter => counter.Value).ToArray();\n}\n",
+  "checks": [
+    "After(1, 5).SequenceEqual(new[] { 2, 6 })",
+    "After(-1).SequenceEqual(new[] { 0 })",
+    "After().Length == 0"
+  ],
+  "checkLabels": [
+    "Counters at 1 and 5 must become 2 and 6 in the list.",
+    "A counter at -1 must become 0.",
+    "An empty list must stay empty."
+  ],
+  "fixtures": [
+    {
+      "id": "counter",
+      "declarations": "fixture-counter.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-foreach.cs",
+      "misconception": "Calls Increment on the foreach variable, which is a copy of each struct.",
+      "witness": {
+        "fixture": "counter",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    },
+    {
+      "source": "wrong-no-store.cs",
+      "misconception": "Changes a copy read from the list and never stores it back.",
+      "witness": {
+        "fixture": "counter",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    }
+  ],
+  "feedback": "Every read of a struct from a list, a property or a foreach gives a copy. Change the copy, then write it back."
+}

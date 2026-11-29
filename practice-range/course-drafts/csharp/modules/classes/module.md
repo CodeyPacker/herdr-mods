@@ -1,116 +1,112 @@
 ---
 id: course:cs-foundations/module/classes
 title: Classes and properties
-requires: ["method","parameter-return","scope","variable","text","interpolation","branch","comparison","list","loop"]
-outcomes: [{"id":"trace","can":"Predict what two variables for one object share.","assessment":["predict-shared","course:cs-foundations/task/classes-board"]},{"id":"protect","can":"Say which code may change a property, and read the error when other code tries.","assessment":["predict-readonly"]},{"id":"write","can":"Write a class with a constructor, properties and methods.","assessment":["course:cs-foundations/task/classes-task-card"]},{"id":"transfer","can":"Return a new object and leave the one you were given unchanged.","assessment":["course:cs-foundations/task/classes-emphasize"]}]
-tasks: [{"id":"course:cs-foundations/task/classes-board","path":"tasks/board/task.json"},{"id":"course:cs-foundations/task/classes-task-card","path":"tasks/task-card/task.json"},{"id":"course:cs-foundations/task/classes-emphasize","path":"tasks/emphasize/task.json"}]
-review: {"task":"course:cs-foundations/task/classes-emphasize","afterModule":"course:cs-foundations/module/lookups","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
-drills: ["classes/auto-property","classes/get-only","classes/private-set","classes/instance-method","constructors/assign"]
-drillGap: These drills practise one member form each. They do not check a sequence of calls on one object.
+requires: ["string-literals","optional-named"]
+outcomes: [{"id":"construction","can":"Predict the order of construction and what an object initializer can set.","assessment":["predict-construction","predict-init","course:cs-foundations/task/classes-settings"]},{"id":"access","can":"Control who can set a property.","assessment":["course:cs-foundations/task/classes-book"]}]
+tasks: [{"id":"course:cs-foundations/task/classes-settings","path":"tasks/settings/task.json"},{"id":"course:cs-foundations/task/classes-book","path":"tasks/book/task.json"}]
+review: {"task":"course:cs-foundations/task/classes-settings","afterModule":"course:cs-foundations/module/nulls","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["classes/auto-property","classes/get-only","classes/init","classes/private-set","classes/computed","classes/static-class","constructors/primary","constructors/object","constructors/chain","typeMembers/required"]
+drillGap: These drills practise one member form each. They do not test when an object initializer runs.
 ---
 
-A **class** groups data with the methods that work on it. This module covers properties, constructors and instance methods, and what happens when two variables refer to the same object.
+A class is a reference type with fields, properties, methods and constructors. Most of what is specific to C# is in properties and in how an object is built.
 
-## A class is a blueprint
+## Access and members
 
-A class describes one kind of thing. `new Book("Dune", 400)` creates an **object** from it.
+- Members are `private` unless you say otherwise. A class with no modifier is `internal`, which means visible only inside its own assembly.
+- Fields hold data and are usually private. Public data is exposed through **properties**.
+- Methods are not virtual by default. Inheritance and interfaces covers `virtual` and `override`.
+- A `static class` holds only static members and cannot be created. Use it for helpers and extension methods.
 
-- A **property** is a named value on each object. `public string Title { get; private set; }` can be read by any code and changed only inside the class.
-- `public int Pages { get; }` is a get-only auto-property. It can be initialized at its declaration or in the constructor, then read but not reassigned.
-- A property can work out its value each time it is read: `public bool Long => Pages > 500;`
-- The **constructor** has the same name as the class. It runs once, when the object is created, and gives the properties their first values.
-- A method without `static` belongs to one object and uses that object's own properties.
+## Properties
 
+A property looks like a field to the caller but is a pair of methods.
 
-## Fields, access and static
-
-A **field** stores data directly, as in `private int visits;`. A property exposes reads or writes through `get` and `set`, and can validate or compute a value. `private` limits access to the containing type. `public` allows access from other code. `protected` also allows derived classes to access a member.
-
-An instance member uses one object's data, such as `book.Title`. A `static` member belongs to the type, such as `Math.Max(3, 5)`. A static method has no current object, so it needs an object passed in before it can read that object's instance members. `this` refers to the current object inside an instance member.
-
-## Two names, one object {prediction}
-
-`sameBook` is assigned from `book`, then the book is renamed through `sameBook`. Predict the first line of output.
-
-```csharp example card
-Book book = new Book("Dune", 400);
-Book sameBook = book;
-sameBook.Rename("Dune Messiah");
-Console.WriteLine(book.Title);
-Console.WriteLine(book.Describe());
-
-class Book
+```csharp
+public class Account
 {
-    public string Title { get; private set; }
-    public int Pages { get; }
+    public string Owner { get; }                 // set only in a constructor
+    public decimal Balance { get; private set; } // only this class can set it
+    public string Tag { get; init; } = "";       // set in a constructor or object initializer
+    public bool Empty => Balance == 0;           // computed on every read
+    public required string Currency { get; init; } // callers must set it
 
-    public Book(string title, int pages)
-    {
-        Title = title;
-        Pages = pages;
-    }
+    public Account(string owner) => Owner = owner;
+}
+```
 
-    public void Rename(string title)
-    {
-        Title = title;
-    }
+- `{ get; set; }` and its variants are auto-properties. The compiler writes the hidden field.
+- `=> expression` is a computed property with no storage.
+- `required` makes the compiler reject a `new` that does not set the property.
 
-    public string Describe()
-    {
-        return $"{Title} ({Pages} pages)";
-    }
+## Construction order
+
+`new Account("Ada") { Tag = "vip", Currency = "EUR" }` runs in this order:
+
+1. Field and property initializers, such as `= ""`.
+2. The constructor body.
+3. The **object initializer** `{ Tag = ..., Currency = ... }`, which sets properties after the constructor has returned.
+
+A value the constructor calculates from properties cannot see what the object initializer sets later.
+
+**Primary constructors** put parameters on the class itself: `class Account(string owner) { ... }`. The parameters are in scope in every member, but they are not properties. Expose one with `public string Owner => owner;`.
+
+## Follow the construction {prediction}
+
+Predict the output before you run it.
+
+```csharp example construction
+var card = new Card("Write") { Points = 3 };
+Console.WriteLine(card.Label);
+card.Points += 2;
+Console.WriteLine(card.Label);
+var same = card;
+same.Points = 1;
+Console.WriteLine(card.Points);
+
+class Card(string title)
+{
+    public int Points { get; set; } = 10;
+    public string Label => $"{title}: {Points}";
 }
 ```
 
 ```output
-Dune Messiah
-Dune Messiah (400 pages)
+Write: 3
+Write: 5
+1
 ```
 
-:::question predict-shared example=card
-What is the first line of output?
-- [ ] Dune :: `sameBook` and `book` refer to the same object, so the rename is visible through `book`.
-- [x] Dune Messiah :: A class variable holds a **reference** to an object. `Book sameBook = book;` copies that reference, not the object, so both names refer to one book and see the rename. An `int` is different: assigning it copies the number itself.
-- [ ] Dune Messiah (400 pages) :: The first print shows only the `Title`. `Describe` is called on the next line.
+:::question predict-construction example=construction
+What are the three lines?
+- [x] `Write: 3`, `Write: 5`, `1` :: The initializer sets Points to 10, then the object initializer replaces it with 3. Label is computed on every read. `same` refers to the same object, because a class is a reference type.
+- [ ] `Write: 10`, `Write: 12`, `5` :: The object initializer runs after the property initializer and overwrites the 10.
+- [ ] `Write: 3`, `Write: 5`, `5` :: `var same = card;` copies the reference, not the object.
 :::
 
-## Find the error {prediction}
+## Setting an init property later {prediction}
 
-This example does not compile. Find the line the compiler stops at, and why.
+This does not compile. Predict the error before you run it.
 
-```csharp example bad-set diagnostics=[{"code":200,"line":2}]
-Book book = new Book("Dune", 400);
-book.Pages = 450;
-Console.WriteLine(book.Pages);
+```csharp example init diagnostics=[{"code":8852,"line":2}]
+var item = new Item { Name = "a" };
+item.Name = "b";
 
-class Book
+class Item
 {
-    public string Title { get; private set; }
-    public int Pages { get; }
-
-    public Book(string title, int pages)
-    {
-        Title = title;
-        Pages = pages;
-    }
+    public string Name { get; init; } = "";
 }
 ```
 
-:::question predict-readonly example=bad-set
-Which error does the compiler report?
-- [ ] Line 1: the constructor needs the property names, as in `Title: "Dune"`. :: The constructor takes its values in order, so `new Book("Dune", 400)` is fine.
-- [x] Line 2, CS0200: `Pages` has only `get`, so it cannot be assigned there. :: A get-only auto-property can be initialized at its declaration or in its constructor, but not by this caller. That is deliberate: the class decides which changes are allowed, and other code goes through its methods, the way `Rename` changes `Title`.
-- [ ] Line 3: a property cannot be printed directly. :: `book.Pages` is an `int` and prints like any other. The compiler stops at line 2.
+:::question predict-init example=init
+What does the compiler report?
+- [x] Line 2, CS8852: an init-only property can be set only in an object initializer or a constructor :: init allows `new Item { Name = "a" }` and rejects every assignment after that.
+- [ ] Line 1, because init properties cannot be set in an object initializer :: Object initializers are exactly where init properties can be set.
+- [ ] Nothing. Name becomes "b" :: That is what `set` would allow. `init` does not.
 :::
 
-## Finish the bus class {modification}
+## Build the classes {independent}
 
-The starter has the properties and the constructor. Fill in the two empty methods.
+One task depends on construction order, and the other on who may set each property.
 
-@task classes-board
-
-## Write a book class {independent}
-
-Work from the prompt. Declare the class and its members yourself. The prompt gives the contract, and the checks call your public members.
-
-@task classes-task-card
+@tasks classes-settings classes-book

@@ -49,14 +49,14 @@ try {
   const extraTask=structuredClone(task);extraTask.course.lessons.find(extraLesson).extraTasks=[extraView];
   extraTask.enrollment.tasks[extraId]=extraTask.enrollment.tasks[taskId];extraTask.enrollment.activeTask=extraId;
   // The C# course goes through the same panels with its own runner, case boxes and practice links.
-  const csharpId = "course:cs-foundations", csharpModule = `${csharpId}/module/values`;
+  const csharpId = "course:cs-foundations", csharpModule = `${csharpId}/module/types`;
   const csharp = (action, value = {}) => courseCommand(join(root, "data"), action, { courseId: csharpId, ...value });
   await csharp("enroll");
   const csharpModules = await csharp("open", { moduleId: csharpModule, step: 0 });
-  const csharpExample = await csharp("example", { moduleId: csharpModule, exampleId: "board" });
-  const csharpTask = await csharp("task", { taskId: `${csharpId}/task/values-arrival-log` });
+  const csharpExample = await csharp("example", { moduleId: csharpModule, exampleId: "numbers" });
+  const csharpTask = await csharp("task", { taskId: `${csharpId}/task/types-share` });
   const csharpMembers = await csharp("task", { taskId: `${csharpId}/task/patterns-lane` });
-  const csharpProject = await csharp("task", { taskId: `${csharpId}/task/checks-order-check` });
+  const csharpProject = await csharp("task", { taskId: `${csharpId}/task/async-parallel` });
   const csharpReadiness = await csharp("task", { taskId: `${csharpId}/task/readiness-r1` });
   const csharpCases = { "csharp-modules": ["modules", csharpModules], "csharp-lesson": ["lesson", csharpExample], "csharp-task": ["task", csharpTask],
     "csharp-members-task": ["task", csharpMembers], "csharp-project": ["task", csharpProject], "csharp-readiness-task": ["task", csharpReadiness] };

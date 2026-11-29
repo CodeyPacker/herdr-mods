@@ -1,0 +1,65 @@
+{
+  "id": "course:cs-foundations/task/exceptions-parse-port",
+  "role": "independent",
+  "title": "Throw the right exception",
+  "concepts": [
+    "throw-catch"
+  ],
+  "prompt": "Write `public static int ParsePort(string text)`. Return the number when `text` is a whole number from 1 to 65535. Text that is not a number throws `FormatException`. A number outside 1 to 65535 throws `ArgumentOutOfRangeException`, including one too large for an `int`. Null throws `ArgumentNullException`.",
+  "hints": [
+    "Which exceptions does `int.Parse` already throw, and for which inputs?",
+    "`int.Parse(\"99999999999\")` throws OverflowException. Only that one needs converting.",
+    "Catch only OverflowException and throw ArgumentOutOfRangeException in its place. Then check the 1 to 65535 range yourself."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "support": "static string Error(string text)\n{\n    try\n    {\n        Practice.ParsePort(text);\n        return \"none\";\n    }\n    catch (Exception error)\n    {\n        return error.GetType().Name;\n    }\n}\n",
+  "checks": [
+    "Practice.ParsePort(\"8080\") == 8080",
+    "Error(\"65535\") == \"none\" && Error(\"1\") == \"none\"",
+    "Error(\"abc\") == \"FormatException\"",
+    "Error(\"0\") == \"ArgumentOutOfRangeException\"",
+    "Error(\"70000\") == \"ArgumentOutOfRangeException\"",
+    "Error(\"99999999999\") == \"ArgumentOutOfRangeException\"",
+    "Error(null) == \"ArgumentNullException\""
+  ],
+  "checkLabels": [
+    "\"8080\" must return 8080.",
+    "1 and 65535 are valid ports.",
+    "Text that is not a number must throw FormatException.",
+    "0 must throw ArgumentOutOfRangeException.",
+    "70000 must throw ArgumentOutOfRangeException.",
+    "A number too large for int must throw ArgumentOutOfRangeException.",
+    "Null must throw ArgumentNullException."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-catch-all.cs",
+      "misconception": "Catches every exception, so bad text is reported as out of range.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 3 failed"
+      }
+    },
+    {
+      "source": "wrong-overflow.cs",
+      "misconception": "Checks the range but lets int.Parse's OverflowException escape.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 6 failed"
+      }
+    }
+  ],
+  "feedback": "Catch only the exception you mean to translate. Everything else should reach the caller with its original type."
+}

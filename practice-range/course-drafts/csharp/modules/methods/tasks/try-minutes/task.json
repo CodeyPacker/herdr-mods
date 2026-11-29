@@ -1,0 +1,62 @@
+{
+  "id": "course:cs-foundations/task/methods-try-minutes",
+  "role": "independent",
+  "title": "Parse a duration with out",
+  "concepts": [
+    "ref-out"
+  ],
+  "prompt": "Write `public static bool TryParseMinutes(string text, out int minutes)`. Text in the form `H:MM`, such as `1:30`, sets `minutes` to the total (90) and returns true. Hours are 0 or more and MM is two digits from 00 to 59. Anything else returns false and sets `minutes` to 0.",
+  "hints": [
+    "An out parameter must be assigned on every path. What should it hold when the text is bad?",
+    "Split on ':' and use `int.TryParse` for each part. TryParse itself uses an out parameter.",
+    "Set `minutes = 0` first. Assign the real total only after both parts are known to be valid."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "checks": [
+    "Practice.TryParseMinutes(\"1:30\", out int first) && first == 90",
+    "Practice.TryParseMinutes(\"0:05\", out int second) && second == 5",
+    "Practice.TryParseMinutes(\"12:00\", out int third) && third == 720",
+    "!Practice.TryParseMinutes(\"1:3x\", out int fourth) && fourth == 0",
+    "!Practice.TryParseMinutes(\"1:75\", out int fifth) && fifth == 0",
+    "!Practice.TryParseMinutes(\"90\", out int sixth) && sixth == 0"
+  ],
+  "checkLabels": [
+    "\"1:30\" must return true and set 90.",
+    "\"0:05\" must return true and set 5.",
+    "\"12:00\" must return true and set 720.",
+    "\"1:3x\" must return false and set 0.",
+    "\"1:75\" must return false and set 0, because MM stops at 59.",
+    "\"90\" has no colon, so it must return false and set 0."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-early-out.cs",
+      "misconception": "Writes part of the result to the out parameter before the input is known to be valid.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    },
+    {
+      "source": "wrong-no-range.cs",
+      "misconception": "Accepts any number after the colon.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    }
+  ],
+  "feedback": "The Try pattern promises a clean result on failure: false and a default out value. Validate everything before you write the real value."
+}

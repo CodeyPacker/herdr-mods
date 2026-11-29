@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1-draft",
-  "contentVersion": "0.1.0-draft.1",
+  "contentVersion": "1.0.0-draft.1",
   "id": "course:cs-foundations",
   "languageId": "csharp",
   "runner": {
@@ -12,19 +12,18 @@
   },
   "title": "C#",
   "audience": [
-    "New to programming",
     "Already programs, new to C#"
   ],
   "prerequisiteConcepts": [],
   "entryPaths": [
     {
       "id": "beginner",
-      "start": "course:cs-foundations/module/save",
+      "start": "course:cs-foundations/module/shape",
       "order": "listed"
     },
     {
       "id": "experienced",
-      "start": "course:cs-foundations/module/save",
+      "start": "course:cs-foundations/module/shape",
       "readiness": [
         "R1",
         "R2",
@@ -36,196 +35,127 @@
   ],
   "outcomes": [
     {
-      "id": "outcome/save",
-      "description": "Save a short program, read its output, and find the line a compiler error names.",
-      "assessment": "course:cs-foundations/module/save"
+      "id": "outcome/shape",
+      "description": "Read a C# file's layout, the toolchain and compiler errors, and know what can be used before it is declared.",
+      "assessment": "course:cs-foundations/module/shape"
     },
     {
-      "id": "outcome/values",
-      "description": "Trace assignments, choose whole-number or fractional division, build text from values, and repair a type mismatch.",
-      "assessment": "course:cs-foundations/module/values"
+      "id": "outcome/types",
+      "description": "Predict integer division, casts and overflow, pick decimal, double or long, and write bool conditions.",
+      "assessment": "course:cs-foundations/module/types"
     },
     {
-      "id": "outcome/decisions",
-      "description": "Choose a branch with if, comparisons and boolean operators, including the edge values.",
-      "assessment": "course:cs-foundations/module/decisions"
+      "id": "outcome/strings",
+      "description": "Use string literal forms, predict string equality and char arithmetic, and compare text with an explicit StringComparison.",
+      "assessment": "course:cs-foundations/module/strings"
     },
     {
       "id": "outcome/methods",
-      "description": "Write a static method with parameters and a return value, and explain why a name is out of scope.",
+      "description": "Pass arguments by value, ref and out, write a Try method, return tuples and use optional and named arguments.",
       "assessment": "course:cs-foundations/module/methods"
     },
     {
-      "id": "outcome/collections",
-      "description": "Build and walk an array and a List<T> with loops and a running total.",
-      "assessment": "course:cs-foundations/module/collections"
-    },
-    {
       "id": "outcome/classes",
-      "description": "Write a class with properties, a constructor and methods, and predict what two names for one object share.",
+      "description": "Write properties with get, set and init, know the order of construction, and use primary constructors.",
       "assessment": "course:cs-foundations/module/classes"
     },
     {
       "id": "outcome/records",
-      "description": "Tell a copy from a shared reference, change a record with with, and predict == for records, structs and classes.",
+      "description": "Predict struct copies, record equality and with, and update structs stored in a collection.",
       "assessment": "course:cs-foundations/module/records"
     },
     {
       "id": "outcome/nulls",
-      "description": "Mark a value that may be missing with ?, check it before use, and supply a fallback with ?? while keeping zero and empty text.",
+      "description": "Use int?, nullable reference annotations, ?., ?? and ??= correctly, including chains.",
       "assessment": "course:cs-foundations/module/nulls"
     },
     {
-      "id": "outcome/lookups",
-      "description": "Count and group with a Dictionary, read a key that may be missing, and collect unique values with a HashSet.",
-      "assessment": "course:cs-foundations/module/lookups"
+      "id": "outcome/collections",
+      "description": "Use indexes from the end and ranges, read dictionaries safely with a chosen comparer, and change a list without breaking its loop.",
+      "assessment": "course:cs-foundations/module/collections"
+    },
+    {
+      "id": "outcome/delegates",
+      "description": "Pass Func and Action values, predict what a closure captures, and raise an event.",
+      "assessment": "course:cs-foundations/module/delegates"
     },
     {
       "id": "outcome/linq",
-      "description": "Filter, transform, count and group with LINQ, and predict when a query actually runs.",
+      "description": "Filter, group and order with LINQ, and predict when a query runs.",
       "assessment": "course:cs-foundations/module/linq"
     },
     {
-      "id": "outcome/interfaces",
-      "description": "Implement an interface, extend a base type, and call different types through one contract.",
-      "assessment": "course:cs-foundations/module/interfaces"
+      "id": "outcome/inheritance",
+      "description": "Override virtual members, tell overriding from hiding, use default interface members, and test types with is.",
+      "assessment": "course:cs-foundations/module/inheritance"
     },
     {
       "id": "outcome/patterns",
-      "description": "Pick a result by record type and property values with a switch expression, with the arms in a correct order.",
+      "description": "Write switch expressions with type, property, relational and list patterns in a correct order.",
       "assessment": "course:cs-foundations/module/patterns"
     },
     {
       "id": "outcome/exceptions",
-      "description": "Throw and catch specific exceptions, represent expected failures, and release a disposable resource on success and failure.",
+      "description": "Throw and catch specific exceptions, use filters and rethrow, and dispose resources on every path.",
       "assessment": "course:cs-foundations/module/exceptions"
     },
     {
       "id": "outcome/generics",
-      "description": "Write a generic method and type that keep the caller's type, with a constraint where one is needed.",
+      "description": "Write generic methods and types with constraints, and predict static state and variance.",
       "assessment": "course:cs-foundations/module/generics"
     },
     {
       "id": "outcome/async",
-      "description": "Await tasks, choose sequential or concurrent reads, and preserve failure and caller cancellation.",
+      "description": "Await tasks, run work concurrently with WhenAll, and keep failures and cancellation intact.",
       "assessment": "course:cs-foundations/module/async"
-    },
-    {
-      "id": "outcome/checks",
-      "description": "Read expected and actual values, find an off-by-one bug, and write a check that catches it.",
-      "assessment": "course:cs-foundations/module/checks"
-    },
-    {
-      "id": "outcome/strings",
-      "description": "Normalize text for display and choose exact comparison when a name or label must match.",
-      "assessment": "course:cs-foundations/module/strings"
-    },
-    {
-      "id": "outcome/delegates",
-      "description": "Pass typed callbacks and predict how each callback uses its own captured state.",
-      "assessment": "course:cs-foundations/module/delegates"
-    },
-    {
-      "id": "outcome/transfer",
-      "description": "Validate and aggregate an import, then write regression tests for the report behavior.",
-      "assessment": "course:cs-foundations/module/transfer"
     }
   ],
   "modules": [
     {
-      "id": "course:cs-foundations/module/save",
-      "title": "Run a program, read errors",
+      "id": "course:cs-foundations/module/shape",
+      "title": "Program shape and errors",
       "prerequisites": [],
       "teaches": [
-        "save-run",
-        "read-output",
-        "compiler-error"
+        "run-program",
+        "compile-error",
+        "declaration-order"
       ],
       "status": "authored",
       "source": {
         "kind": "bundled",
-        "path": "modules/save/module.md"
+        "path": "modules/shape/module.md"
       }
     },
     {
-      "id": "course:cs-foundations/module/values",
-      "title": "Types and values",
+      "id": "course:cs-foundations/module/types",
+      "title": "Types, numbers and conditions",
       "prerequisites": [
-        "course:cs-foundations/module/save"
+        "course:cs-foundations/module/shape"
       ],
       "teaches": [
-        "variable",
-        "number-types",
-        "text",
+        "numeric-types",
+        "integer-division",
         "var-inference",
-        "interpolation"
-      ],
-      "status": "sample",
-      "source": {
-        "kind": "bundled",
-        "path": "modules/values/module.md"
-      }
-    },
-    {
-      "id": "course:cs-foundations/module/decisions",
-      "title": "Control flow",
-      "prerequisites": [
-        "course:cs-foundations/module/values"
-      ],
-      "teaches": [
-        "branch",
-        "comparison",
-        "boolean-logic"
+        "bool-conditions",
+        "switch-statement"
       ],
       "status": "authored",
       "source": {
         "kind": "bundled",
-        "path": "modules/decisions/module.md"
-      }
-    },
-    {
-      "id": "course:cs-foundations/module/methods",
-      "title": "Methods",
-      "prerequisites": [
-        "course:cs-foundations/module/decisions"
-      ],
-      "teaches": [
-        "method",
-        "parameter-return",
-        "scope"
-      ],
-      "status": "authored",
-      "source": {
-        "kind": "bundled",
-        "path": "modules/methods/module.md"
-      }
-    },
-    {
-      "id": "course:cs-foundations/module/collections",
-      "title": "Arrays and lists",
-      "prerequisites": [
-        "course:cs-foundations/module/methods"
-      ],
-      "teaches": [
-        "array",
-        "list",
-        "loop"
-      ],
-      "status": "authored",
-      "source": {
-        "kind": "bundled",
-        "path": "modules/collections/module.md"
+        "path": "modules/types/module.md"
       }
     },
     {
       "id": "course:cs-foundations/module/strings",
-      "title": "Working with text",
+      "title": "Strings and chars",
       "prerequisites": [
-        "course:cs-foundations/module/collections"
+        "course:cs-foundations/module/types"
       ],
       "teaches": [
-        "text-processing",
-        "string-comparison"
+        "string-literals",
+        "string-compare",
+        "char",
+        "string-builder"
       ],
       "status": "authored",
       "source": {
@@ -234,16 +164,36 @@
       }
     },
     {
+      "id": "course:cs-foundations/module/methods",
+      "title": "Methods and parameters",
+      "prerequisites": [
+        "course:cs-foundations/module/strings"
+      ],
+      "teaches": [
+        "ref-out",
+        "optional-named",
+        "tuples",
+        "local-function",
+        "extension-method"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/methods/module.md"
+      }
+    },
+    {
       "id": "course:cs-foundations/module/classes",
       "title": "Classes and properties",
       "prerequisites": [
-        "course:cs-foundations/module/methods",
-        "course:cs-foundations/module/collections"
+        "course:cs-foundations/module/methods"
       ],
       "teaches": [
-        "class",
         "property",
-        "constructor"
+        "init-only",
+        "object-initializer",
+        "constructor",
+        "access-default"
       ],
       "status": "authored",
       "source": {
@@ -253,15 +203,15 @@
     },
     {
       "id": "course:cs-foundations/module/records",
-      "title": "Structs, records, copies",
+      "title": "Structs, records and copies",
       "prerequisites": [
         "course:cs-foundations/module/classes"
       ],
       "teaches": [
+        "struct-copy",
         "record",
-        "struct",
-        "value-reference",
-        "equality"
+        "with-expression",
+        "value-equality"
       ],
       "status": "authored",
       "source": {
@@ -271,15 +221,14 @@
     },
     {
       "id": "course:cs-foundations/module/nulls",
-      "title": "Nullable types",
+      "title": "Null and nullable types",
       "prerequisites": [
-        "course:cs-foundations/module/classes",
-        "course:cs-foundations/module/decisions"
+        "course:cs-foundations/module/records"
       ],
       "teaches": [
-        "nullable",
-        "null-check",
-        "null-coalescing"
+        "nullable-value",
+        "nullable-reference",
+        "null-operators"
       ],
       "status": "authored",
       "source": {
@@ -288,32 +237,35 @@
       }
     },
     {
-      "id": "course:cs-foundations/module/lookups",
-      "title": "Dictionaries and sets",
+      "id": "course:cs-foundations/module/collections",
+      "title": "Arrays, lists and dictionaries",
       "prerequisites": [
-        "course:cs-foundations/module/collections",
         "course:cs-foundations/module/nulls"
       ],
       "teaches": [
+        "array",
+        "list",
+        "index-range",
         "dictionary",
-        "set"
+        "hashset"
       ],
       "status": "authored",
       "source": {
         "kind": "bundled",
-        "path": "modules/lookups/module.md"
+        "path": "modules/collections/module.md"
       }
     },
     {
       "id": "course:cs-foundations/module/delegates",
-      "title": "Delegates and callbacks",
+      "title": "Delegates, lambdas and events",
       "prerequisites": [
-        "course:cs-foundations/module/lookups"
+        "course:cs-foundations/module/collections"
       ],
       "teaches": [
-        "delegate",
+        "func-action",
         "lambda",
-        "capture"
+        "closure",
+        "event"
       ],
       "status": "authored",
       "source": {
@@ -325,13 +277,10 @@
       "id": "course:cs-foundations/module/linq",
       "title": "LINQ",
       "prerequisites": [
-        "course:cs-foundations/module/collections",
-        "course:cs-foundations/module/records",
-        "course:cs-foundations/module/lookups",
         "course:cs-foundations/module/delegates"
       ],
       "teaches": [
-        "linq-query",
+        "linq",
         "deferred"
       ],
       "status": "authored",
@@ -341,35 +290,35 @@
       }
     },
     {
-      "id": "course:cs-foundations/module/interfaces",
-      "title": "Interfaces and inheritance",
+      "id": "course:cs-foundations/module/inheritance",
+      "title": "Inheritance and interfaces",
       "prerequisites": [
-        "course:cs-foundations/module/classes",
-        "course:cs-foundations/module/records"
+        "course:cs-foundations/module/linq"
       ],
       "teaches": [
+        "virtual-override",
+        "abstract",
         "interface",
-        "inheritance"
+        "type-test"
       ],
       "status": "authored",
       "source": {
         "kind": "bundled",
-        "path": "modules/interfaces/module.md"
+        "path": "modules/inheritance/module.md"
       }
     },
     {
       "id": "course:cs-foundations/module/patterns",
       "title": "Pattern matching",
       "prerequisites": [
-        "course:cs-foundations/module/interfaces",
-        "course:cs-foundations/module/records"
+        "course:cs-foundations/module/inheritance"
       ],
       "teaches": [
         "switch-expression",
-        "type-pattern",
-        "property-pattern"
+        "property-pattern",
+        "list-pattern"
       ],
-      "status": "sample",
+      "status": "authored",
       "source": {
         "kind": "bundled",
         "path": "modules/patterns/module.md"
@@ -377,15 +326,14 @@
     },
     {
       "id": "course:cs-foundations/module/exceptions",
-      "title": "Exceptions",
+      "title": "Exceptions and cleanup",
       "prerequisites": [
-        "course:cs-foundations/module/patterns",
-        "course:cs-foundations/module/nulls"
+        "course:cs-foundations/module/patterns"
       ],
       "teaches": [
         "throw-catch",
-        "result-type",
-        "disposal"
+        "exception-filter",
+        "using-dispose"
       ],
       "status": "authored",
       "source": {
@@ -397,11 +345,12 @@
       "id": "course:cs-foundations/module/generics",
       "title": "Generics",
       "prerequisites": [
-        "course:cs-foundations/module/interfaces",
-        "course:cs-foundations/module/collections"
+        "course:cs-foundations/module/exceptions"
       ],
       "teaches": [
-        "generic"
+        "generic",
+        "constraint",
+        "variance"
       ],
       "status": "authored",
       "source": {
@@ -413,15 +362,11 @@
       "id": "course:cs-foundations/module/async",
       "title": "async and await",
       "prerequisites": [
-        "course:cs-foundations/module/exceptions",
-        "course:cs-foundations/module/methods",
-        "course:cs-foundations/module/delegates"
+        "course:cs-foundations/module/generics"
       ],
       "teaches": [
-        "task",
-        "await",
-        "async-failure",
-        "concurrent-await",
+        "task-await",
+        "when-all",
         "cancellation"
       ],
       "status": "authored",
@@ -429,137 +374,53 @@
         "kind": "bundled",
         "path": "modules/async/module.md"
       }
-    },
-    {
-      "id": "course:cs-foundations/module/checks",
-      "title": "Writing unit tests",
-      "prerequisites": [
-        "course:cs-foundations/module/linq",
-        "course:cs-foundations/module/exceptions"
-      ],
-      "teaches": [
-        "tests",
-        "debugging"
-      ],
-      "status": "authored",
-      "source": {
-        "kind": "bundled",
-        "path": "modules/checks/module.md"
-      }
-    },
-    {
-      "id": "course:cs-foundations/module/transfer",
-      "title": "Build and test an import report",
-      "prerequisites": [
-        "course:cs-foundations/module/checks",
-        "course:cs-foundations/module/async",
-        "course:cs-foundations/module/generics",
-        "course:cs-foundations/module/strings"
-      ],
-      "teaches": [
-        "integration"
-      ],
-      "status": "authored",
-      "source": {
-        "kind": "bundled",
-        "path": "modules/transfer/module.md"
-      }
     }
   ],
   "compatibility": {
-    "fromVersions": [
-      "0.1.0-preview.1",
-      "0.2.0-preview.1",
-      "0.2.0-preview.2",
-      "0.3.0-preview.1",
-      "0.4.0-preview.1",
-      "0.5.0-preview.1",
-      "0.5.1-preview.1",
-      "0.5.2-preview.1",
-      "0.5.3-preview.1"
-    ],
-    "replacements": [
-      {
-        "from": "course:cs-foundations/task/methods-summary",
-        "to": "course:cs-foundations/task/methods-summary",
-        "keepCompletion": false
-      },
-      {
-        "from": "course:cs-foundations/task/checks-at-limit",
-        "to": "course:cs-foundations/task/checks-at-limit",
-        "keepCompletion": false
-      },
-      {
-        "from": "course:cs-foundations/task/exceptions-parse-minutes",
-        "to": "course:cs-foundations/task/exceptions-parse-minutes",
-        "keepCompletion": false
-      },
-      {
-        "from": "course:cs-foundations/task/linq-minutes-by-owner",
-        "to": "course:cs-foundations/task/linq-minutes-by-owner",
-        "keepCompletion": false
-      },
-      {
-        "from": "course:cs-foundations/task/classes-task-card",
-        "to": "course:cs-foundations/task/classes-task-card",
-        "keepCompletion": false
-      },
-      {
-        "from": "course:cs-foundations/task/records-complete-all",
-        "to": "course:cs-foundations/task/records-complete-all",
-        "keepCompletion": false
-      },
-      {
-        "from": "course:cs-foundations/task/async-total",
-        "to": "course:cs-foundations/task/async-total",
-        "keepCompletion": false
-      },
-      {
-        "from": "course:cs-foundations/task/async-counts",
-        "to": "course:cs-foundations/task/async-counts",
-        "keepCompletion": false
-      }
-    ]
+    "fromVersions": [],
+    "replacements": []
   },
-  "runtimeContentVersion": "0.5.4-preview.1",
+  "runtimeContentVersion": "1.0.0-preview.1",
   "readiness": [
     {
       "id": "R1",
-      "title": "Values through collections",
+      "title": "Types, strings and methods",
       "modules": [
-        "course:cs-foundations/module/values",
-        "course:cs-foundations/module/decisions",
-        "course:cs-foundations/module/methods",
-        "course:cs-foundations/module/collections"
+        "course:cs-foundations/module/types",
+        "course:cs-foundations/module/strings",
+        "course:cs-foundations/module/methods"
       ],
       "task": "readiness/r1/task.json"
     },
     {
       "id": "R2",
-      "title": "Records, nullable values and dictionaries",
+      "title": "Classes, records, nulls and collections",
       "modules": [
+        "course:cs-foundations/module/classes",
         "course:cs-foundations/module/records",
         "course:cs-foundations/module/nulls",
-        "course:cs-foundations/module/lookups"
+        "course:cs-foundations/module/collections"
       ],
       "task": "readiness/r2/task.json"
     },
     {
       "id": "R3",
-      "title": "Pattern matching and exceptions",
+      "title": "Delegates, LINQ, inheritance and patterns",
       "modules": [
-        "course:cs-foundations/module/patterns",
-        "course:cs-foundations/module/exceptions"
+        "course:cs-foundations/module/delegates",
+        "course:cs-foundations/module/linq",
+        "course:cs-foundations/module/inheritance",
+        "course:cs-foundations/module/patterns"
       ],
       "task": "readiness/r3/task.json"
     },
     {
       "id": "R4",
-      "title": "Generics, async and tests",
+      "title": "Exceptions, generics and async",
       "modules": [
+        "course:cs-foundations/module/exceptions",
         "course:cs-foundations/module/generics",
-        "course:cs-foundations/module/async",
-        "course:cs-foundations/module/checks"
+        "course:cs-foundations/module/async"
       ],
       "task": "readiness/r4/task.json"
     }

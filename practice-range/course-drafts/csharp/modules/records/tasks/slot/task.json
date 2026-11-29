@@ -4,9 +4,7 @@
   "title": "Model a time slot",
   "concepts": [
     "record",
-    "equality",
-    "value-reference",
-    "method"
+    "value-equality"
   ],
   "prompt": "Declare `Slot` so that it holds a `string Day` and an `int Hour`, and so that two slots with the same day and hour are equal with `==`. Give Slot a public constructor accepting day then hour. Write `public static class Slots` with public static methods `bool Clash(Slot firstSlot, Slot secondSlot)` and `Slot NextHour(Slot slot)`. `Clash(Slot firstSlot, Slot secondSlot)` returns true when the two slots are the same day and hour. `NextHour(Slot slot)` returns a slot on the same day, one hour later, and leaves the slot it was given unchanged.",
   "hints": [

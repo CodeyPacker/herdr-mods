@@ -4,9 +4,7 @@
   "title": "Find the largest item",
   "concepts": [
     "generic",
-    "list",
-    "loop",
-    "comparison"
+    "constraint"
   ],
   "prompt": "Write the body of `Largest<T>(List<T> items, T fallback)`, where `T` is limited to types that implement `IComparable<T>`. Return the largest item in the list, or `fallback` when the list is empty. The fallback is used only for an empty list. It never competes with the items.",
   "hints": [

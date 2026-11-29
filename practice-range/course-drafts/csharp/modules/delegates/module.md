@@ -1,76 +1,74 @@
 ---
 id: course:cs-foundations/module/delegates
-title: Delegates and callbacks
-requires: ["method","parameter-return","list","loop","comparison","variable"]
-outcomes: [{"id":"transform","can":"Apply a supplied function once per list item in order.","assessment":["predict-method-group","course:cs-foundations/task/delegates-transform"]},{"id":"visit","can":"Call a supplied action for each item in order.","assessment":["predict-capture","course:cs-foundations/task/delegates-visit"]},{"id":"capture","can":"Return independent counters that keep their own state.","assessment":["course:cs-foundations/task/delegates-counter"]}]
-tasks: [{"id":"course:cs-foundations/task/delegates-transform","path":"tasks/transform/task.json"},{"id":"course:cs-foundations/task/delegates-visit","path":"tasks/visit/task.json"},{"id":"course:cs-foundations/task/delegates-counter","path":"tasks/counter/task.json"}]
-review: {"task":"course:cs-foundations/task/delegates-counter","afterModule":"course:cs-foundations/module/generics","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
-drills: ["delegates/func","delegates/two-inputs","delegates/predicate"]
-drillGap: These drills practise delegate declarations. They do not check invoking a callback once per item or keeping independent captured state.
+title: Delegates, lambdas and events
+requires: ["list","local-function"]
+outcomes: [{"id":"capture","can":"Predict what a lambda captures, including loop variables.","assessment":["predict-capture","course:cs-foundations/task/delegates-counter"]},{"id":"compose","can":"Build a function from other functions without capturing state that changes later.","assessment":["course:cs-foundations/task/delegates-compose"]}]
+tasks: [{"id":"course:cs-foundations/task/delegates-compose","path":"tasks/compose/task.json"},{"id":"course:cs-foundations/task/delegates-counter","path":"tasks/counter/task.json"}]
+review: {"task":"course:cs-foundations/task/delegates-compose","afterModule":"course:cs-foundations/module/inheritance","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["delegates/func","delegates/action","delegates/predicate","delegates/method-group","delegates/capture","delegates/static-lambda","delegates/event","delegates/null-invoke","delegates/multicast"]
+drillGap: These drills practise one delegate form each. They do not test a closure over a collection that changes later.
 ---
 
-A **delegate** is a value that can refer to a method. `Func<TInput, TResult>` describes a function with inputs and a result. `Action<TInput>` describes an action with an input and no result. The final type in `Func` is always the return type.
+A **delegate** is a typed reference to a method. Lambdas, callbacks and events are all built on delegates.
 
-## Method group or method call
+## Func, Action and lambdas
 
-When a method fits the delegate type, its name by itself is a **method group** and can be assigned as a callback. Adding parentheses calls it now. A lambda such as `value => value * 2` is another way to describe a callback in place.
+- `Func<int, int>` takes an int and returns an int. The last type argument is always the return type. `Func<int>` takes nothing.
+- `Action<string>` takes a string and returns nothing. `Predicate<T>` is a `Func<T, bool>` with its own name.
+- `x => x * 2` and `(a, b) => { return a + b; }` are lambdas. A method name works too: `Func<string, int> parse = int.Parse;` is a method group.
+- `static x => x * 2` is a static lambda. The compiler rejects it if it captures anything.
+- Delegate types are not interchangeable even with the same shape. A `Predicate<int>` is not a `Func<int, bool>`.
 
-```csharp example method-group
-int Double(int value) => value * 2;
-Func<int, int> convert = Double;
-int alreadyCalled = Double(3);
-Console.WriteLine(convert(4));
-Console.WriteLine(alreadyCalled);
+## Closures
+
+- A lambda captures **variables**, not their values. If the variable changes after the lambda is made, the lambda sees the new value.
+- Each `foreach` iteration gets a fresh variable, so lambdas made in a `foreach` see different items.
+- A `for` loop has one variable for the whole loop. Lambdas made inside it all see its final value. Copy it into a local inside the loop body to keep each value.
+- A captured variable lives as long as the lambda does, even after the method that declared it returns.
+
+## Events
+
+```csharp
+public class Thermostat
+{
+    public event Action<int>? Changed;
+    public void Set(int degrees) => Changed?.Invoke(degrees);
+}
 ```
 
-```output
-8
-6
-```
+- `event` lets other code subscribe with `+=` and unsubscribe with `-=`. Only the declaring class can raise it.
+- A delegate can hold several methods (multicast). Invoking it calls each in order, and a `Func` returns the last result.
+- `Changed?.Invoke(...)` skips the call when nobody has subscribed, because the delegate is null then.
 
-:::question predict-method-group example=method-group
-What does `convert(4)` return, and what is stored in `alreadyCalled`?
-- [x] 8 and 6 :: `Double` without parentheses is passed as a method. `Double(3)` is called immediately and its result, 6, is stored as an int. The later call to `convert` passes 4 and returns 8.
-- [ ] 6 and a method :: `Double(3)` runs immediately, so it stores the result 6.
-- [ ] 8 and 8 :: The already called method used the argument 3 and stored that result.
-:::
+## Predict the captures {prediction}
 
-## A lambda can capture a variable
-
-A **lambda** is an unnamed function expression. It can be a short expression such as `value => value * 2`, or a block such as `value => { int doubled = value * 2; return doubled; }`. It can read variables from the surrounding scope. A captured variable is shared with the lambda, so later changes are visible when the lambda runs. The callback runs when the caller invokes it. These examples are synchronous; a callback contract must say if it stores or invokes callbacks later. A returned lambda can keep a local variable alive after the method that created it has returned.
+Predict the output before you run it.
 
 ```csharp example capture
-int count = 2;
-Func<int> read = () => count;
-count = 5;
-Console.WriteLine(read());
+var actions = new List<Func<int>>();
+for (int i = 0; i < 3; i++) actions.Add(() => i);
+foreach (int item in new[] { 10, 20 }) actions.Add(() => item);
+Console.WriteLine(string.Join(" ", actions.Select(action => action())));
+int factor = 2;
+Func<int, int> scale = x => x * factor;
+factor = 5;
+Console.WriteLine(scale(3));
 ```
 
 ```output
-5
+3 3 3 10 20
+15
 ```
 
 :::question predict-capture example=capture
-What does `read()` return?
-- [ ] 2 :: The lambda captures the variable, not a copy of its value when it was created.
-- [x] 5 :: `read` refers to the captured `count` variable. The assignment changes that variable before the callback runs.
-- [ ] The code does not compile :: A lambda can capture a local variable from its surrounding scope.
+What are the two lines?
+- [x] `3 3 3 10 20`, then 15 :: The `for` loop shares one `i`, which is 3 when the lambdas run. Each `foreach` iteration has its own `item`. `scale` reads `factor` when it is called, after it became 5.
+- [ ] `0 1 2 10 20`, then 6 :: Lambdas capture the variable, not its value at the time. The for variable and factor both changed before the calls.
+- [ ] `3 3 3 20 20`, then 15 :: Since C# 5, every foreach iteration gets a fresh variable.
 :::
 
-## Transform items {modification}
+## Functions as values {independent}
 
-Apply the supplied function once to each item in order and return a new list. An empty input returns an empty list without invoking the function.
+Both tasks return functions, and what those functions capture decides the result.
 
-@task delegates-transform
-
-## Visit items {independent}
-
-Call the supplied action once for each item, in order. An empty input makes no calls.
-
-@task delegates-visit
-
-## Make a counter {independent}
-
-Return a function that increments its own captured count and then returns it. Each call to `Counter` must create an independent counter. Do not use static state.
-
-@task delegates-counter
+@tasks delegates-compose delegates-counter

@@ -1,142 +1,68 @@
 ---
 id: course:cs-foundations/module/collections
-title: Arrays and lists
-requires: ["method","parameter-return","variable","number-types","branch","comparison"]
-outcomes: [{"id":"trace","can":"Trace a loop that builds a running total.","assessment":["predict-total","course:cs-foundations/task/collections-total-minutes"]},{"id":"build","can":"Build a new list from the items that pass a test, keeping their order.","assessment":["predict-loop","course:cs-foundations/task/collections-over"]},{"id":"transfer","can":"Combine a loop with a division that keeps its fraction, and handle an empty list.","assessment":["course:cs-foundations/task/collections-average"]},{"id":"stop","can":"Trace while, break and continue without an infinite loop.","assessment":["predict-stop"]}]
-tasks: [{"id":"course:cs-foundations/task/collections-total-minutes","path":"tasks/total-minutes/task.json"},{"id":"course:cs-foundations/task/collections-over","path":"tasks/over/task.json"},{"id":"course:cs-foundations/task/collections-average","path":"tasks/average/task.json"}]
-review: {"task":"course:cs-foundations/task/collections-average","afterModule":"course:cs-foundations/module/records","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
-drills: ["arrays/initializer","arrays/read","arrays/length","collections/new-list","collections/add","loops/foreach","loops/for"]
-drillGap: These drills practise one array, list or loop form each. They do not check a method against empty, single and repeated inputs.
+title: Arrays, lists and dictionaries
+requires: ["null-operators","string-compare","ref-out"]
+outcomes: [{"id":"indexes","can":"Predict indexes from the end, ranges, and dictionary reads and writes.","assessment":["predict-collections","course:cs-foundations/task/collections-count-words"]},{"id":"change","can":"Remove items from a list without breaking the loop.","assessment":["course:cs-foundations/task/collections-remove-done"]}]
+tasks: [{"id":"course:cs-foundations/task/collections-count-words","path":"tasks/count-words/task.json"},{"id":"course:cs-foundations/task/collections-remove-done","path":"tasks/remove-done/task.json"}]
+review: {"task":"course:cs-foundations/task/collections-count-words","afterModule":"course:cs-foundations/module/linq","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["arrays/collection-expression","arrays/from-end","arrays/slice","collections/try-get","collections/dictionary-update","collections/contains-key","collections/remove-at","loops/dictionary"]
+drillGap: These drills practise one call each. They do not test a dictionary comparer or removing items during a loop.
 ---
 
-Most programs work on many values at once. This module covers **arrays**, which have a fixed length, `List<T>`, which can grow, and the **loops** that visit each item.
+The collections in `System.Collections.Generic` are generic and strongly typed. This module covers what behaves differently from what you might expect.
 
-## Arrays and loops
+## Arrays and lists
 
-An array holds a fixed number of values of one type.
+- `int[]` has a fixed length, read with `.Length`. `new int[3]` starts as `{ 0, 0, 0 }`.
+- `List<int>` grows, and its size is `.Count`.
+- **Collection expressions** build either one: `int[] a = [1, 2];`, `List<int> b = [..a, 3];`. `..` spreads another collection into the new one.
+- `^1` is the last index: `a[^1]`. A range `a[1..3]` takes indexes 1 and 2, because the end is excluded. On arrays and strings a range makes a new copy.
+- Changing a `List<T>` or `Dictionary` while a `foreach` walks it throws `InvalidOperationException` on the next step.
 
-```csharp
-int[] workoutMinutes = { 30, 15, 45 };
-```
+## Dictionaries and sets
 
-- Positions (**indexes**) start at 0, so `workoutMinutes[0]` is 30 and `workoutMinutes[2]` is 45.
-- `workoutMinutes.Length` is the number of items.
-- Reading a position that does not exist, such as `workoutMinutes[3]`, stops the program with an `IndexOutOfRangeException`.
+- `dict[key]` throws `KeyNotFoundException` when the key is missing. `dict[key] = value` adds or replaces. `Add` throws if the key already exists.
+- `dict.TryGetValue(key, out var value)` reads safely. `GetValueOrDefault(key)` returns the default value when the key is missing.
+- String keys are case-sensitive unless you pass a comparer: `new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)`. `HashSet<T>` takes a comparer the same way.
+- Do not rely on enumeration order. Use `SortedDictionary` or sort the keys.
+- `HashSet<T>.Add` returns false when the item is already there.
+- Keys and set items are compared with `Equals` and `GetHashCode`. Records and strings compare by value, and ordinary classes by reference.
 
-A `foreach` loop runs its block once for each item, in order. A variable declared before the loop can collect a result across the runs.
+## Predict the indexes {prediction}
 
+Predict the output before you run it.
 
-## Trace a running total {prediction}
-
-Follow `totalMinutes` through each run of the loop, then predict the three lines.
-
-```csharp example totals
-int[] workoutMinutes = { 30, 15, 45 };
-int totalMinutes = 0;
-foreach (int durationMinutes in workoutMinutes)
-{
-    totalMinutes = totalMinutes + durationMinutes;
-}
-Console.WriteLine(totalMinutes);
-Console.WriteLine(workoutMinutes.Length);
-Console.WriteLine(workoutMinutes[0]);
-```
-
-```output
-90
-3
-30
-```
-
-:::question predict-total example=totals
-What are the three output lines?
-- [ ] 45, 3, 30 :: The loop adds all three items: 30, then 15, then 45.
-- [x] 90, 3, 30 :: `totalMinutes` starts at 0 before the loop, then becomes 30, 45 and 90. Declared inside the loop, it would start again on every run. `Length` is 3, and position 0 holds the first item, 30.
-- [ ] 90, 3, 15 :: Positions start at 0, so `workoutMinutes[0]` is the first item, 30.
-:::
-
-## Lists that grow
-
-A `List<T>` holds items of type `T` and can change size.
-
-- `new List<string>()` creates an empty list of strings. `new List<int> { 4, 9 }` creates one with two items.
-- `Add` appends an item. `Count` is the number of items (an array uses `Length`).
-
-A `for` loop counts with a variable:
-
-```csharp
-for (int i = 0; i < songs.Count; i++) { ... }
-```
-
-It runs with `i` equal to 0, 1 and so on, and stops when `i` reaches `Count`. `i++` adds 1 to `i`. Use `for` when you need the position, and `foreach` when you only need the item.
-
-
-## Predict a counted loop {prediction}
-
-Read the loop condition carefully, then predict the last line.
-
-```csharp example grow
-List<string> songs = new List<string>();
-songs.Add("Intro");
-songs.Add("Finale");
-Console.WriteLine(songs.Count);
-for (int i = 0; i < songs.Count; i++)
-{
-    Console.WriteLine($"{i}: {songs[i]}");
-}
+```csharp example collections
+int[] scores = [4, 8, 15, 16];
+Console.WriteLine(scores[^1]);
+int[] middle = scores[1..3];
+middle[0] = 0;
+Console.WriteLine(scores[1]);
+Console.WriteLine(string.Join(",", middle));
+var counts = new Dictionary<string, int>();
+counts["a"] = 1;
+counts["a"] = 2;
+Console.WriteLine(counts.Count + " " + counts["a"]);
+Console.WriteLine(counts.ContainsKey("A"));
 ```
 
 ```output
-2
-0: Intro
-1: Finale
+16
+8
+0,15
+1 2
+False
 ```
 
-:::question predict-loop example=grow
-What is the last line of output?
-- [x] 1: Finale :: After two `Add` calls, `Count` is 2. The loop runs with `i` as 0, then 1. At 2, `i < songs.Count` is false and the loop ends. Writing `<=` would read position 2, which does not exist, and stop the program.
-- [ ] 2: Finale :: Positions start at 0. The second item is at position 1.
-- [ ] The program stops with an error :: The condition is `i < songs.Count`, so position 2 is never read.
+:::question predict-collections example=collections
+What are the five lines?
+- [x] 16, 8, `0,15`, `1 2`, False :: `^1` is the last item. A range on an array is a copy, so changing `middle` leaves `scores` alone, and `1..3` stops before index 3. Setting an existing key replaces its value, and keys are case-sensitive by default.
+- [ ] 15, 0, `0,15,16`, `2 2`, True :: `^1` means one from the end, which is the last item. The range excludes its end, and it is a copy.
+- [ ] 16, 8, `0,15`, then a duplicate-key exception :: The indexer replaces an existing value. Only Add throws on a duplicate key.
 :::
 
-## Repeat until a condition changes {prediction}
+## Count and remove {independent}
 
-Use `while` when the number of repetitions is not known in advance. It tests its condition before each run. `break` exits the nearest loop immediately. `continue` skips the rest of the current run and moves to the next condition test. Make sure a while loop changes something its condition uses, or it can run forever.
+One task counts with a dictionary that ignores case. The other removes items from a list without breaking the loop.
 
-```csharp example stop
-int[] readings = { 2, -1, 5, 0, 9 };
-int i = 0;
-int readingTotal = 0;
-while (i < readings.Length)
-{
-    int reading = readings[i];
-    i++;
-    if (reading == 0) break;
-    if (reading < 0) continue;
-    readingTotal += reading;
-}
-Console.WriteLine(readingTotal);
-```
-
-```output
-7
-```
-
-:::question predict-stop example=stop
-Why does the total stop at 7?
-- [x] The loop skips -1 and exits at 0, before reading 9. :: continue skips adding the negative value. break exits the loop. i is advanced before either branch, so continue cannot leave the loop stuck on -1. += adds to the existing total.
-- [ ] continue exits the loop at -1. :: continue starts the next run. break is the statement that exits.
-- [ ] 0 is added and the loop continues to 9. :: The break runs before the addition and prevents another run.
-:::
-
-## Total the workout minutes {modification}
-
-The starter visits every item but ends with the wrong total. Repair the loop.
-
-@task collections-total-minutes
-
-## Collect the long workouts {independent}
-
-Work from the prompt. Build a new list and keep the order of the input.
-
-@task collections-over
+@tasks collections-count-words collections-remove-done

@@ -1,0 +1,59 @@
+{
+  "id": "course:cs-foundations/task/strings-initials",
+  "role": "independent",
+  "title": "Build initials",
+  "concepts": [
+    "char",
+    "string-builder"
+  ],
+  "prompt": "Write `public static string Initials(string fullName)`. Return the first letter of each word, upper-cased and followed by a dot: `\"ada lovelace\"` gives `\"A.L.\"`. Words are separated by one or more spaces, and there may be spaces at either end. Empty text returns `\"\"`.",
+  "hints": [
+    "What does `fullName.Split(' ')` return for two spaces in a row?",
+    "`word[0]` is a `char`. Adding a `char` to a `char` adds their numeric codes.",
+    "Split with `StringSplitOptions.RemoveEmptyEntries`, then append `char.ToUpper(word[0])` and `'.'` to a `StringBuilder`."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "checks": [
+    "Practice.Initials(\"ada lovelace\") == \"A.L.\"",
+    "Practice.Initials(\"  grace   brewster hopper \") == \"G.B.H.\"",
+    "Practice.Initials(\"x\") == \"X.\"",
+    "Practice.Initials(\"\") == \"\""
+  ],
+  "checkLabels": [
+    "\"ada lovelace\" must give \"A.L.\".",
+    "Extra spaces must be skipped: \"  grace   brewster hopper \" gives \"G.B.H.\".",
+    "One word must give one initial.",
+    "Empty text must give empty text."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-char-sum.cs",
+      "misconception": "Adds a char to a char, which adds their codes instead of joining text.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    },
+    {
+      "source": "wrong-empty-words.cs",
+      "misconception": "Splits on single spaces, so repeated spaces produce empty words.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "IndexOutOfRangeException"
+      }
+    }
+  ],
+  "feedback": "A char is a number underneath, so `'A' + '.'` is 111. Join chars through a string, interpolation or a StringBuilder. Split keeps empty entries unless you ask it not to."
+}

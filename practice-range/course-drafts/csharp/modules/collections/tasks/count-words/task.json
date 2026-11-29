@@ -1,0 +1,60 @@
+{
+  "id": "course:cs-foundations/task/collections-count-words",
+  "role": "independent",
+  "title": "Count words ignoring case",
+  "concepts": [
+    "dictionary"
+  ],
+  "prompt": "Write `public static Dictionary<string, int> CountWords(string[] words)`. Count each word ignoring case, so `\"Go\"` and `\"go\"` share one key. The key keeps the spelling seen first, and lookups on the returned dictionary also ignore case.",
+  "hints": [
+    "What does `counts[word]` do when the key is not there yet?",
+    "A Dictionary compares string keys case-sensitively unless you give it a comparer.",
+    "Create it with `new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)`, then use `TryGetValue` before adding 1."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "checks": [
+    "Practice.CountWords(new[] { \"a\", \"A\", \"b\" })[\"a\"] == 2",
+    "Practice.CountWords(new[] { \"a\", \"A\", \"b\" })[\"B\"] == 1",
+    "Practice.CountWords(new[] { \"a\", \"A\", \"b\" }).Count == 2",
+    "Practice.CountWords(new[] { \"Go\", \"go\" }).Keys.Single() == \"Go\"",
+    "Practice.CountWords(new string[0]).Count == 0"
+  ],
+  "checkLabels": [
+    "\"a\" and \"A\" must count as one word, 2 times.",
+    "Lookups on the result must ignore case.",
+    "Three words in two spellings must give two keys.",
+    "The key must keep the first spelling.",
+    "No words must give an empty dictionary."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-missing-key.cs",
+      "misconception": "Increments a key that has not been added yet.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "KeyNotFoundException"
+      }
+    },
+    {
+      "source": "wrong-case-sensitive.cs",
+      "misconception": "Uses the default comparer, which treats \"a\" and \"A\" as different keys.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    }
+  ],
+  "feedback": "Reading a missing key with the indexer throws. Setting one adds it. Key comparison comes from the comparer you pass when you create the dictionary."
+}

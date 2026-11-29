@@ -1,137 +1,106 @@
 ---
 id: course:cs-foundations/module/async
 title: async and await
-requires: ["method","parameter-return","throw-catch","list","loop","variable"]
-outcomes: [{"id":"await","can":"Await a task and use its result.","assessment":["predict-order","course:cs-foundations/task/async-total"]},{"id":"missing","can":"Read the error from using a task as if it were its result.","assessment":["predict-await"]},{"id":"failure","can":"Handle a failed task and keep a successful zero.","assessment":["predict-failure","course:cs-foundations/task/async-count-or"]},{"id":"transfer","can":"Await several reads in order and keep going after one fails.","assessment":["course:cs-foundations/task/async-counts"]},{"id":"concurrent","can":"Start independent operations before awaiting and preserve cancellation and failure.","assessment":["course:cs-foundations/task/async-parallel"]}]
-tasks: [{"id":"course:cs-foundations/task/async-total","path":"tasks/total/task.json"},{"id":"course:cs-foundations/task/async-count-or","path":"tasks/count-or/task.json"},{"id":"course:cs-foundations/task/async-counts","path":"tasks/counts/task.json"},{"id":"course:cs-foundations/task/async-parallel","path":"tasks/parallel/task.json"}]
-review: {"task":"course:cs-foundations/task/async-counts","afterModule":"course:cs-foundations/module/checks","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
-drills: ["async/await","async/sequential","async/faulted","methods/async"]
-drillGap: These drills practise one async form each. They do not check a failed read next to a successful zero.
+requires: ["throw-catch","func-action","generic"]
+outcomes: [{"id":"order","can":"Predict when an async method runs and which exception type reaches the caller.","assessment":["predict-order","predict-exceptions","course:cs-foundations/task/async-count-or"]},{"id":"together","can":"Run independent work concurrently and pass cancellation through.","assessment":["course:cs-foundations/task/async-parallel"]}]
+tasks: [{"id":"course:cs-foundations/task/async-count-or","path":"tasks/count-or/task.json"},{"id":"course:cs-foundations/task/async-parallel","path":"tasks/parallel/task.json"}]
+review: {"task":"course:cs-foundations/task/async-parallel","afterCompletion":true,"evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["async/await","async/sequential","async/when-all","async/faulted","async/canceled","async/token-parameter","async/throw-canceled","async/value-task","async/configure-await","async/async-lambda"]
+drillGap: These drills practise one call each. They do not test starting two reads before awaiting them.
 ---
 
-Reading a file, a database or a network takes time. C# represents work that finishes later as a Task. This module covers `async` methods, `await`, choosing sequential or concurrent reads, cancellation, and failures. Every source here is local, so nothing depends on network access or measured delays.
+`Task` and `Task<T>` represent work that finishes later. `async` and `await` let you write code that waits for them without blocking a thread.
 
-## A Task is a result that comes later
+## How an async method runs
 
-A `Task<int>` represents an operation that may be pending, already finished, canceled, or failed. `await` gives you its int on success. Awaiting an incomplete task suspends this async method without blocking the current thread. Awaiting an already completed task can continue immediately.
+- An `async Task<int>` method runs synchronously until its first `await` on unfinished work. Then it returns a task to its caller, and the rest of the method runs when the awaited work completes.
+- The task is already running when you get it. Not awaiting it does not cancel it. The work continues, and any exception stays inside the task unobserved.
+- `await task` gives the result, or rethrows the task's exception with its original type.
+- `.Result` and `.Wait()` block the calling thread and wrap failures in `AggregateException`. In UI apps and older ASP.NET apps, blocking on a task that needs the same thread deadlocks. Prefer `await` all the way up, and use `async Task Main` or top-level `await`.
+- `async void` is for event handlers only. Nobody can await it, and an exception it throws can crash the process.
+- Library code often writes `await task.ConfigureAwait(false)` so the rest of the method does not need to return to the caller's context. `ValueTask<T>` avoids an allocation when a result is often ready at once.
 
-- The methods here use `async Task` for no result and `async Task<T>` for a result. Inside an async Task<T> method, return a plain T. C# completes the task with that value. Avoid async void except for event handlers: callers cannot await it or handle its failures through a returned task.
-- By convention the names of such methods end in `Async`.
-- While a method waits at an `await`, the program is free to do other work, which is the point of writing code this way.
-- A task's `Result` also waits, but it blocks the whole thread until the task is done. Prefer `await`.
+## Concurrency and cancellation
 
+- Awaiting in a loop runs the work one item after another. To run independent work together, start every task first and then `await Task.WhenAll(tasks)`, which returns the results as an array in order.
+- If several tasks fail, `await Task.WhenAll(...)` throws the first exception. The task's `Exception` property holds them all.
+- Cancellation is cooperative. Accept a `CancellationToken`, pass it to every call that takes one, and call `token.ThrowIfCancellationRequested()` in long loops. Cancellation surfaces as `OperationCanceledException`. Let it reach the caller rather than turning it into a normal result.
 
-## Predict the order {prediction}
+## When does each line run? {prediction}
 
-Read the two methods and the statements below them. Predict the first three lines of output.
+Predict the output before you run it.
 
-```csharp example trace
-async Task<int> ReadCountAsync()
+```csharp example order
+var log = new List<string>();
+Task<int> work = Work(log);
+log.Add("after call");
+int value = await work;
+log.Add("got " + value);
+Console.WriteLine(string.Join(", ", log));
+
+async Task<int> Work(List<string> log)
 {
-    Console.WriteLine("reading");
-    await Task.Yield();
-    return 3;
+    log.Add("start");
+    await Task.Delay(50);
+    log.Add("end");
+    return 7;
 }
-
-async Task<int> ReadBrokenAsync()
-{
-    await Task.Yield();
-    throw new InvalidOperationException("Source is offline.");
-}
-
-Console.WriteLine("start");
-int count = await ReadCountAsync();
-Console.WriteLine(count);
-
-try
-{
-    await ReadBrokenAsync();
-}
-catch (InvalidOperationException error)
-{
-    Console.WriteLine(error.Message);
-}
-
 ```
 
 ```output
-start
-reading
-3
-Source is offline.
+start, after call, end, got 7
 ```
 
-:::question predict-order example=trace
-What are the first three lines of output?
-- [x] start, reading, 3 :: `start` prints first. Calling `ReadCountAsync` runs its body synchronously until an await needs to suspend it, so `reading` prints next. The caller's `await` then waits for the task and receives 3. Code after an `await` runs only when the awaited task is done, so awaits in a row run in order.
-- [ ] reading, start, 3 :: Nothing in `ReadCountAsync` runs until it is called, and `start` prints before the call.
-- [ ] start, 3, reading :: `"reading"` prints inside the method, before it returns its result.
+:::question predict-order example=order
+What is printed?
+- [x] `start, after call, end, got 7` :: Work runs up to its first await, then hands back a task. The caller continues, and the rest of Work runs when the delay finishes.
+- [ ] `after call, start, end, got 7` :: Calling an async method starts it at once. It runs synchronously until the first await.
+- [ ] `start, end, after call, got 7` :: The await on Task.Delay returns control to the caller before "end" is added.
 :::
 
-## When a task fails {prediction}
+## Await or block? {prediction}
 
-`ReadBrokenAsync` throws after its `await`. Predict the last line of output.
+Predict the output before you run it.
 
-@example trace
-
-:::question predict-failure example=trace
-What is the last line of output?
-- [ ] Nothing, because the program stops with an error :: The `await` is inside a `try`, and the `catch` names the exception's type.
-- [x] Source is offline. :: An exception thrown inside an `async` method is stored in its task and thrown again at the `await`, so a `try` and `catch` around the `await` handles it like any other. Observe failures by awaiting the task, directly or through a combined task such as Task.WhenAll. Discarding a task can leave its failure unnoticed.
-- [ ] 3 :: That was printed earlier. The last statement is the `try` and `catch`.
-:::
-
-## Find the error {prediction}
-
-This example does not compile. Find the line the compiler stops at, and why.
-
-```csharp example bad-await diagnostics=[{"code":29,"line":7}]
-async Task<int> ReadCountAsync()
+```csharp example exceptions
+try
 {
-    await Task.Yield();
-    return 3;
+    Fail().Wait();
+}
+catch (Exception error)
+{
+    Console.WriteLine(error.GetType().Name);
+}
+try
+{
+    await Fail();
+}
+catch (Exception error)
+{
+    Console.WriteLine(error.GetType().Name);
 }
 
-int count = ReadCountAsync();
-Console.WriteLine(count);
-
+async Task Fail()
+{
+    await Task.Yield();
+    throw new InvalidOperationException();
+}
 ```
 
-:::question predict-await example=bad-await
-Which error does the compiler report?
-- [ ] Line 4: an `async` method cannot return a plain `int`. :: Inside an `async` method you return the plain value, and C# wraps it in the task. Line 4 is fine.
-- [x] Line 7, CS0029: the call gives a `Task<int>`, which cannot be stored in an `int`. :: Without `await`, the call gives you the task, not the number. Write `int count = await ReadCountAsync();`
-- [ ] Line 8: `count` has no value yet, because the task has not finished. :: The compiler checks types, not timing, and it stops at line 7.
+```output
+AggregateException
+InvalidOperationException
+```
+
+:::question predict-exceptions example=exceptions
+What are the two lines?
+- [x] AggregateException, then InvalidOperationException :: Wait and Result wrap the failure. await unwraps it and rethrows the original exception.
+- [ ] InvalidOperationException twice :: Blocking with Wait wraps the exception in an AggregateException.
+- [ ] Nothing. The first exception crashes the program :: Both calls are inside try blocks, and an async Task method stores its exception in the task.
 :::
 
-## Add two counts {modification}
+## Await and run together {independent}
 
-The case box supplies a local source. The starter reads only the first shop.
+One task catches a failure from an awaited call. The other starts two reads before awaiting either one.
 
-@task async-total
-
-## Fall back when a shop is offline {independent}
-
-Work from the prompt. One shop throws, and one shop has a real count of 0.
-
-@task async-count-or
-
-## Choose sequential or concurrent work
-
-Await calls one at a time when the second needs the first result or the operation requires that order. For independent reads, start both calls before awaiting:
-
-```csharp
-Task<int> first = source.ReadAsync("north", cancellationToken);
-Task<int> second = source.ReadAsync("south", cancellationToken);
-int[] counts = await Task.WhenAll(first, second);
-```
-
-The operations can overlap (**concurrency**). This does not promise two CPU threads. Task.WhenAll completes after every supplied task completes. Its results follow task input order, even if the operations finish in a different order. A failed operation makes the combined task fail. If none failed but one was canceled, the combined task is canceled. Awaiting it throws.
-
-A **CancellationToken** passes a request to stop. The operation must cooperate by observing it, often with `cancellationToken.ThrowIfCancellationRequested()`, or by passing it to an API that accepts it. `CancellationTokenSource.Cancel()` requests cancellation. It does not forcibly stop code. Pass the caller's token through every operation that supports it. Let OperationCanceledException propagate when cancellation belongs to the caller rather than turning it into an ordinary success.
-
-## Start both reads before waiting {independent}
-
-Write the method from its contract. The local source keeps reads pending until the checks supply their results, so a sequential answer fails without timing assumptions.
-
-@task async-parallel
+@tasks async-count-or async-parallel

@@ -3,10 +3,7 @@
   "role": "independent",
   "title": "Total the minutes per genre",
   "concepts": [
-    "linq-query",
-    "lambda",
-    "dictionary",
-    "record"
+    "linq"
   ],
   "prompt": "`Movie` and `Sample` are supplied. Write `public static Dictionary<string, int> MinutesByGenre(List<Movie> movies)`. For the movies that are not watched, return each genre with the total of their `Minutes`. A genre whose movies are all watched does not appear as a key. Use LINQ GroupBy to form the genre groups.",
   "hints": [

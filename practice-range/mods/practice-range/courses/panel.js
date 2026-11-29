@@ -40,6 +40,11 @@ const courseName = course => course.id === "course:sql-foundations" ? "SQL" : co
 /** @param {string} path */
 const normalized = path => appWindow()?.platform === "windows" ? path.replaceAll("\\", "/").toLowerCase() : path.replaceAll("\\", "/");
 
+/** The AI chat column beside a lesson: its narrowest and widest. */
+const CHAT_WIDTH = 320, CHAT_MAX = 400;
+/** The lesson step's widest column, before reading margins. Wider when the chat sits beside it. */
+const STEP_WIDTH = 680, STEP_WIDTH_WITH_CHAT = 820;
+
 export class CoursePanel {
   /** @param {import("../main.js").default} host */
   constructor(host) {
@@ -314,9 +319,18 @@ export class CoursePanel {
     return { courseId: this.data.course.id, contentVersion: this.data.course.contentVersion, moduleId: lesson.id, step: lesson.id === position.moduleId ? position.step : 0, taskId };
   }
 
+  /** The AI tutor conversation for the current step or exercise. @param {Theme} t */
+  chat(t) {
+    return tutorChat(t, {
+      messages: this.host.tutorThreads[this.helpKey()] ?? [], busy: this.host.tutorBusy, error: this.host.tutorError,
+      input: this.host.tutorInput, typing: this.host.typing, send: cx => this.host.askTutor(cx),
+    });
+  }
+
   helpKey() {
     const request = this.helpRequest();
-    return request ? `${request.courseId}/${request.moduleId}/${request.taskId ?? request.step}` : "";
+    // Reading steps share one conversation per module, so it carries across steps. Each exercise has its own.
+    return request ? `${request.courseId}/${request.moduleId}/${request.taskId ?? "lesson"}` : "";
   }
 
   /** @param {string} id @param {Context} cx */
@@ -443,7 +457,7 @@ export class CoursePanel {
     const prefs = readingPreferences(shared(READING_KEY));
     const body = v_flex().id("course-body").flex_1().min_h(0).overflow_y_scroll().p(16);
     // Content sits in a centred column instead of the full window. The lesson is wider because it has a step list.
-    const width = this.page === "catalog" ? 1400 : this.page === "lesson" ? 220 + 24 + readingWidth(680, prefs.margins)
+    const width = this.page === "catalog" ? 1400 : this.page === "lesson" ? 220 + 24 + (this.host.tutor.enabled ? readingWidth(STEP_WIDTH_WITH_CHAT, prefs.margins) + 24 + CHAT_MAX : readingWidth(STEP_WIDTH, prefs.margins))
       : ["task", "repo-lesson"].includes(this.page) ? readingWidth(760, prefs.margins) : 760;
     const column = v_flex().w_full().max_w(width).mx_auto().gap(12);
     if (this.generatingRepoLesson || this.generatingExtras) column.child(keyButton(t,"cancel-repo-lesson","","Cancel generation",Boolean(this.host.tutorRequestId),cx=>this.host.cancelTutor(cx)));
@@ -456,11 +470,8 @@ export class CoursePanel {
       else if (this.page === "repo-lesson") this.repoLessonView(column, t);
       else if (this.page === "source") this.sourceView(column, t);
       else if (this.page === "task") this.taskView(column, t);
-      // The AI box belongs to exercises. On reading steps it looked like the place to write code.
-      if (this.page === "task" && this.host.tutor.enabled) column.child(sectionLabel(t, "ASK THE AI TUTOR")).child(tutorChat(t, {
-        messages: this.host.tutorThreads[this.helpKey()] ?? [], busy: this.host.tutorBusy, error: this.host.tutorError,
-        input: this.host.tutorInput, typing: this.host.typing, send: cx => this.host.askTutor(cx),
-      }));
+      // Lessons show the chat in their own column. Exercises show it below the task.
+      if (this.page === "task" && this.host.tutor.enabled) column.child(sectionLabel(t, "ASK THE AI TUTOR")).child(this.chat(t));
     }
     const backLabel = this.page === "catalog" ? `Back to ${this.returnScreen === "setup" ? "setup" : this.returnScreen === "languages" ? "languages" : this.returnScreen === "start" ? "start" : "practice"}`
       : this.page === "settings" ? "Back"
@@ -636,11 +647,16 @@ export class CoursePanel {
           .child(h_flex().text_size(11).text_color(t.dim).child(div().flex_1().child("Modules completed")).child(`${done} / ${total}`))
           .child(meter(t, total ? done / total : 0, color))))
         .child(div().flex_1())
+        .when(behind && !latestStarted && course.updateCompatible === false, el => el.child(div().text_size(11).text_color(t.muted)
+          .child(`Version ${course.contentVersion} is a new course and can't keep this progress. Restart to try it. Your current progress stays under Settings.`)))
         .child(h_flex().gap(8).flex_wrap()
           .child(primaryButton(t, `course-open-${course.id}`, started ? "Continue" : "Start", enabled, true, press(open)))
           // A newer version is offered here. Updating carries reading and answers over and opens the course.
-          .when(behind && !latestStarted, el => el.child(
-            keyButton(t, `course-update-${course.id}`, "", `Update to ${course.contentVersion}`, !this.busy, press(cx =>
+          // A version that cannot take this progress starts on its own, and the earlier one stays in Settings.
+          .when(behind && !latestStarted, el => el.child(course.updateCompatible === false
+            ? keyButton(t, `course-start-latest-${course.id}`, "", `Restart on ${course.contentVersion}`, !this.busy, press(cx =>
+              this.run("enroll", { courseId: course.id, entryPath: "beginner", contentVersion: course.contentVersion }, cx)))
+            : keyButton(t, `course-update-${course.id}`, "", `Update to ${course.contentVersion}`, !this.busy, press(cx =>
               this.run("update-version", { courseId: course.id, contentVersion: course.enrolledVersion, to: course.contentVersion }, cx))))))));
     }
     // Cards grow to fill their row, so a short last row would stretch. Empty, flat slots fill it,
@@ -845,10 +861,17 @@ export class CoursePanel {
     rail.child(div().px(8).pt(12).text_size(11).text_color(t.dim).child(`${lesson.steps.filter((_item, index) => seen.has(index)).length} of ${lesson.steps.length} done`));
     // The step, in a column about 70 characters wide.
     const prefs = readingPreferences(shared(READING_KEY));
-    const main = v_flex().flex_1().min_w(0).max_w(readingWidth(680, prefs.margins)).gap(12)
+    // Beside the chat the step keeps a readable minimum, so a narrow window wraps the chat below instead of squeezing the text.
+    const main = v_flex().flex_1().min_w(this.host.tutor.enabled ? 420 : 0).max_w(readingWidth(this.host.tutor.enabled ? STEP_WIDTH_WITH_CHAT : STEP_WIDTH, prefs.margins)).gap(12)
       .p(20).rounded(10).border_1().border_color(t.border).bg(t.popover);
     // An element takes no children once it has a parent, so the panes are attached after they are filled.
-    const attach = () => { body.child(h_flex().gap(24).items_start().child(rail).child(main)); };
+    // With AI on, a third column holds the chat. It wraps below the lesson when the window is too narrow.
+    const attach = () => {
+      const row = h_flex().gap(24).items_start().when(this.host.tutor.enabled, el => el.flex_wrap()).child(rail).child(main);
+      if (this.host.tutor.enabled) row.child(v_flex().flex_1().min_w(CHAT_WIDTH).max_w(CHAT_MAX).gap(8)
+        .child(sectionLabel(t, "ASK ABOUT THIS LESSON")).child(this.chat(t)));
+      body.child(row);
+    };
     if (!this.data.course.reading && this.data.attachment?.available && this.host.tutor.enabled) main.child(h_flex().child(keyButton(t,"course-repo-module","","Explain this topic using my repo",!this.busy,cx=>this.generateRepoLesson(lesson.id,cx))));
     main.child(div().text_size(11).font_semibold().text_color(t.accent).child(`STEP ${position.step + 1} OF ${lesson.steps.length} \u00b7 ${KIND[step.kind] ?? "READING"}`))
       .child(div().text_size(18).font_semibold().child(step.title));

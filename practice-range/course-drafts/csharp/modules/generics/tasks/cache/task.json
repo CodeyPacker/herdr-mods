@@ -1,0 +1,58 @@
+{
+  "id": "course:cs-foundations/task/generics-cache",
+  "role": "independent",
+  "title": "A generic cache",
+  "concepts": [
+    "generic",
+    "constraint"
+  ],
+  "prompt": "Write `public class Cache<TKey, TValue> where TKey : notnull`. `TValue GetOrAdd(TKey key, Func<TKey, TValue> create)` returns the stored value for `key`, calling `create` only the first time a key is seen. `int Count` is how many keys this cache holds. Each cache keeps its own values.",
+  "hints": [
+    "Where do the values live, and is that storage per object or shared?",
+    "A static field in a generic class is shared by every instance with the same type arguments.",
+    "Keep a private instance `Dictionary<TKey, TValue>`, use TryGetValue, and call create only on a miss."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static int calls;\n\nstatic string Make(int key)\n{\n    calls++;\n    return \"v\" + key;\n}\n\nstatic bool OnceEach()\n{\n    calls = 0;\n    var cache = new Cache<int, string>();\n    cache.GetOrAdd(1, Make);\n    cache.GetOrAdd(1, Make);\n    cache.GetOrAdd(2, Make);\n    return calls == 2 && cache.Count == 2;\n}\n\nstatic bool Separate()\n{\n    var first = new Cache<int, string>();\n    var second = new Cache<int, string>();\n    first.GetOrAdd(7, key => \"first\");\n    return second.GetOrAdd(7, key => \"second\") == \"second\" && second.Count == 1;\n}\n",
+  "checks": [
+    "OnceEach()",
+    "new Cache<string, int>().GetOrAdd(\"abc\", text => text.Length) == 3",
+    "Separate()"
+  ],
+  "checkLabels": [
+    "create must run once per key, and Count must be 2 after keys 1, 1 and 2.",
+    "GetOrAdd must return the created value.",
+    "Two caches must not share values."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-shared-static.cs",
+      "misconception": "Stores values in a static field, which every Cache<int, string> shares.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 3 failed"
+      }
+    },
+    {
+      "source": "wrong-equals-operator.cs",
+      "misconception": "Compares two values of a type parameter with ==, which an unconstrained type does not support.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "compile",
+        "detail": "CS0019"
+      }
+    }
+  ],
+  "feedback": "Static state in a generic class exists once per set of type arguments, not once per object. To compare type parameters, use EqualityComparer<T>.Default or a constraint."
+}

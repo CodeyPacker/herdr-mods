@@ -1,0 +1,61 @@
+{
+  "id": "course:cs-foundations/task/methods-bounds",
+  "role": "independent",
+  "title": "Return two values as a tuple",
+  "concepts": [
+    "tuples",
+    "optional-named"
+  ],
+  "prompt": "Write `public static (int Low, int High) Bounds(int[] values, int fallback = 0)`. Return the smallest and largest values. An empty array returns `(fallback, fallback)`. Callers may pass `fallback` by name.",
+  "hints": [
+    "What should `low` and `high` start as, so that every value in the array can beat them?",
+    "Starting at 0 breaks an array of only negative numbers.",
+    "Return `(fallback, fallback)` for an empty array. Otherwise start both at `values[0]`, loop, and return `(low, high)`."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "checks": [
+    "Practice.Bounds(new[] { 3, -1, 7 }) == (-1, 7)",
+    "Practice.Bounds(new[] { -5, -2 }) == (-5, -2)",
+    "Practice.Bounds(new[] { 4 }).High == 4",
+    "Practice.Bounds(new int[0]) == (0, 0)",
+    "Practice.Bounds(new int[0], fallback: 5) == (5, 5)"
+  ],
+  "checkLabels": [
+    "3, -1 and 7 must give (-1, 7).",
+    "Only negative values must give (-5, -2).",
+    "The High element must hold the largest value.",
+    "An empty array with no fallback must give (0, 0).",
+    "An empty array must use the fallback passed by name."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-zero-start.cs",
+      "misconception": "Starts low and high at 0, which can beat every value.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    },
+    {
+      "source": "wrong-ignores-fallback.cs",
+      "misconception": "Declares the optional parameter but never uses it.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    }
+  ],
+  "feedback": "Tuples compare element by element with ==. Start a running minimum and maximum from a real element, not from 0."
+}

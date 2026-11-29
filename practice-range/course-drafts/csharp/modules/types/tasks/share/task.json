@@ -1,0 +1,63 @@
+{
+  "id": "course:cs-foundations/task/types-share",
+  "role": "independent",
+  "title": "Split the bill evenly",
+  "concepts": [
+    "integer-division",
+    "numeric-types"
+  ],
+  "prompt": "`billDollars` and `personCount` are supplied ints, and `personCount` is at least 1. Declare `double shareDollars` as each person's share, keeping the fraction: 7 and 2 give 3.5.",
+  "hints": [
+    "What type does `billDollars / personCount` have?",
+    "Converting the result to double after an int division is too late. The fraction is already gone.",
+    "Make one operand a double before dividing: `(double)billDollars / personCount`."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "statements",
+  "rules": [],
+  "checks": [
+    "shareDollars == (double)billDollars / personCount",
+    "((object)shareDollars) is double"
+  ],
+  "checkLabels": [
+    "`shareDollars` must be bill divided by people, with the fraction kept.",
+    "`shareDollars` must be a double."
+  ],
+  "fixtures": [
+    {
+      "id": "odd",
+      "declarations": "fixture-odd.cs"
+    },
+    {
+      "id": "even",
+      "declarations": "fixture-even.cs"
+    },
+    {
+      "id": "small",
+      "declarations": "fixture-small.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-int-division.cs",
+      "misconception": "Expects a double variable to make the division fractional.",
+      "witness": {
+        "fixture": "odd",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    },
+    {
+      "source": "wrong-late-cast.cs",
+      "misconception": "Converts to double after the whole-number division has already dropped the fraction.",
+      "witness": {
+        "fixture": "odd",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    }
+  ],
+  "feedback": "Work the case with a bill of 7 and 2 people by hand. If your answer gives 3, the division happened between two ints."
+}

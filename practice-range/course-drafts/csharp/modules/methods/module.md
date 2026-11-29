@@ -1,94 +1,99 @@
 ---
 id: course:cs-foundations/module/methods
-title: Methods
-requires: ["variable","number-types","text","interpolation","branch","comparison"]
-outcomes: [{"id":"trace","can":"Trace separate calls and say which names are local to a method.","assessment":["outputs","scope","course:cs-foundations/task/methods-after-arrivals"]},{"id":"branching","can":"Write a method that returns different results on different paths.","assessment":["course:cs-foundations/task/methods-extra-hours"]},{"id":"compose","can":"Return a value and use one method from another.","assessment":["course:cs-foundations/task/methods-summary"]},{"id":"transfer","can":"Write a method from a description and keep the sign of its result.","assessment":["course:cs-foundations/task/methods-movement"]}]
-tasks: [{"id":"course:cs-foundations/task/methods-after-arrivals","path":"tasks/after-arrivals/task.json"},{"id":"course:cs-foundations/task/methods-extra-hours","path":"tasks/extra-hours/task.json"},{"id":"course:cs-foundations/task/methods-summary","path":"tasks/summary/task.json"},{"id":"course:cs-foundations/task/methods-movement","path":"tasks/movement/task.json"}]
-review: {"task":"course:cs-foundations/task/methods-movement","afterModule":"course:cs-foundations/module/classes","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
-drills: ["methods/return","methods/parameter","methods/two-parameters","methods/void","methods/expression"]
-drillGap: These drills practise one method form each. They do not check several calls with different inputs.
+title: Methods and parameters
+requires: ["numeric-types","string-compare"]
+outcomes: [{"id":"passing","can":"Predict what a method can change through value, ref and out parameters.","assessment":["predict-passing","predict-ref-call","course:cs-foundations/task/methods-try-minutes"]},{"id":"shape","can":"Return several values as a tuple and use optional and named arguments.","assessment":["course:cs-foundations/task/methods-bounds"]}]
+tasks: [{"id":"course:cs-foundations/task/methods-try-minutes","path":"tasks/try-minutes/task.json"},{"id":"course:cs-foundations/task/methods-bounds","path":"tasks/bounds/task.json"}]
+review: {"task":"course:cs-foundations/task/methods-bounds","afterModule":"course:cs-foundations/module/records","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["methods/out","methods/ref","methods/in","methods/optional","methods/named-call","methods/params","methods/tuple-return","methods/local","methods/expression","variables/deconstruct","conversions/try-parse"]
+drillGap: These drills practise one parameter form each. They do not test a Try method's failure path.
 ---
 
-A **method** packages steps under a name so they can be used again with different values. This module covers parameters, return values and **scope**: which names exist where.
+Methods are declared inside a type, or as local functions inside another method. This module covers how C# passes arguments and the shapes a method can take.
 
-## Parts of a method
+## Passing arguments
+
+- Every argument is passed by value. A reference type passes a copy of the reference, so the method can change the object but cannot make the caller's variable point elsewhere.
+- `ref` passes the variable itself. The caller writes `ref` too: `Bump(ref count)`.
+- `out` is a `ref` that the method must assign before it returns. The caller can declare the variable inline: `int.TryParse(text, out int value)`.
+- `in` passes by reference but read-only, which avoids copying a large struct.
+- The **Try pattern**: `bool TryX(input, out T result)` returns false for expected failures instead of throwing, and leaves `result` at its default.
+
+## Method shapes
+
+- Optional parameters need compile-time default values: `void Log(string text, int level = 1)`. Named arguments can skip or reorder them: `Log("x", level: 3)`.
+- `params int[] values` accepts any number of arguments: `Sum(1, 2, 3)`.
+- Tuples return several values: `(int Low, int High) Bounds(...)` returns `(low, high)`. The caller reads `.Low` or deconstructs: `var (low, high) = Bounds(data);`. Tuples are value types, and `==` compares each element.
+- `int Square(int x) => x * x;` is an expression-bodied method.
+- Methods can be overloaded by parameter types. A `static` method belongs to the type and has no `this`.
+- An **extension method** is a static method in a static class with `this` on its first parameter. It is called as if it were an instance method: `"a b".WordCount()`. LINQ is built this way.
 
 ```csharp
-int AddHours(int bookedHours, int extraHours)
+public static class TextExtensions
 {
-    int totalHours = bookedHours + extraHours;
-    return totalHours;
+    public static int WordCount(this string text) =>
+        text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
 }
 ```
 
-- `int` before the name is the **return type**: the kind of value the method gives back.
-- `bookedHours` and `extraHours` are **parameters**: names for the values a caller passes in.
-- `return` sends a value back to the caller and ends the call.
-- A method that gives nothing back has the return type `void`.
-- A conditional expression chooses one of two values: `condition ? whenTrue : whenFalse`. For example, `bookedHours > includedHours ? bookedHours - includedHours : 0` can be returned directly.
-- When the body is a single expression you can write it with `=>`: `int Twice(int number) => number * 2;`
-- A name declared inside a method's braces, such as `totalHours`, exists only there. That region is the name's **scope**. Each call gets its own fresh parameters and local variables.
+## What can a method change? {prediction}
 
-In exercises your methods go inside a class the checker supplies, so each one starts with `public static`. `public` lets other code call it. `static` means it is called by name, without an object. The Classes module explains both.
+Predict the output before you run it.
 
+```csharp example passing
+int count = 1;
+Bump(count);
+BumpRef(ref count);
+Console.WriteLine(count);
+int[] numbers = new[] { 1 };
+Fill(numbers);
+Console.WriteLine(numbers[0]);
+Console.WriteLine(int.TryParse("12x", out int parsed));
+Console.WriteLine(parsed);
 
-## Predict two calls {prediction}
-
-Read the method and both calls before running.
-
-```csharp example calls
-int AddHours(int bookedHours, int extraHours)
+void Bump(int value) => value++;
+void BumpRef(ref int value) => value++;
+void Fill(int[] values)
 {
-    int totalHours = bookedHours + extraHours;
-    return totalHours;
+    values[0] = 9;
+    values = new[] { 0 };
 }
-
-Console.WriteLine(AddHours(2, 3));
-Console.WriteLine(AddHours(1, 0));
 ```
 
 ```output
-5
-1
+2
+9
+False
+0
 ```
 
-:::question outputs example=calls
-Which two values print?
-- [x] 5 then 1 :: The first call gets `bookedHours` 2 and `extraHours` 3, so `totalHours` is 5. The second call starts fresh with 1 and 0. The method returns its result without printing it: the caller decides what to do with it, and here it prints.
-- [ ] 5 then 6 :: `totalHours` is local to one call. It does not carry over to the next.
-- [ ] 2 then 1 :: The method returns the sum of both parameters, not the first one.
+:::question predict-passing example=passing
+What are the four lines?
+- [x] 2, 9, False, 0 :: Bump changes its own copy. BumpRef changes the caller's variable. Fill changes the shared array, then points its own copy of the reference at a new array, which the caller never sees. A failed TryParse sets its out value to 0.
+- [ ] 3, 0, False, 12 :: Bump gets a copy of count. Reassigning `values` inside Fill does not change the caller's variable. TryParse does not keep a partial number.
+- [ ] 1, 1, False, 0 :: BumpRef receives the variable itself, and Fill writes into the same array object the caller holds.
 :::
 
-## Find the error {prediction}
+## Calling with ref {prediction}
 
-This example does not compile. Find the line the compiler stops at, and why.
+This does not compile. Predict the error before you run it.
 
-```csharp example bad-scope diagnostics=[{"code":103,"line":8}]
-int AddHours(int bookedHours, int extraHours)
-{
-    int totalHours = bookedHours + extraHours;
-    return totalHours;
-}
+```csharp example ref-call diagnostics=[{"code":1620,"line":2}]
+int count = 1;
+BumpRef(count);
 
-Console.WriteLine(AddHours(2, 3));
-Console.WriteLine(totalHours);
+void BumpRef(ref int value) => value++;
 ```
 
-:::question scope example=bad-scope
-Which error does the compiler report?
-- [ ] Line 3: `totalHours` is used before it has a value. :: Line 3 declares `totalHours` and gives it `bookedHours + extraHours` in one statement. That is fine.
-- [ ] Line 7: a method's result must be stored before it is printed. :: A call can go straight into `Console.WriteLine`. Line 7 compiles.
-- [x] Line 8, CS0103: the name `totalHours` does not exist there. :: `totalHours` is declared inside `AddHours`, so its scope ends at the method's closing brace, even after a call. Use the value the method returns instead: `int combinedHours = AddHours(2, 3);`
+:::question predict-ref-call example=ref-call
+What does the compiler report?
+- [x] Line 2, CS1620: the argument must be passed with the ref keyword :: The call site has to say `ref` too, so a reader can see that the method may change the variable.
+- [ ] Nothing. count becomes 2 :: C# does not add ref for you.
+- [ ] Line 4: an expression-bodied method cannot take ref :: Any method can take ref parameters. The problem is the call.
 :::
 
-## Return the right total {modification}
+## Out parameters and tuples {independent}
 
-The starter compiles but returns the wrong name. Change it so the checks pass.
+One task writes a Try method with an out parameter. The other returns a tuple and takes an optional argument.
 
-@task methods-after-arrivals
-
-## Write two methods from their contracts {independent}
-
-Work from each prompt. The first needs two paths. The second asks for two methods, where one uses the other.
-
-@tasks methods-extra-hours methods-summary
+@tasks methods-try-minutes methods-bounds

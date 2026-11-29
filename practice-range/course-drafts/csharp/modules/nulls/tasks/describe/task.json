@@ -1,0 +1,63 @@
+{
+  "id": "course:cs-foundations/task/nulls-describe",
+  "role": "independent",
+  "title": "Follow a chain that may be null",
+  "concepts": [
+    "null-operators",
+    "nullable-reference"
+  ],
+  "prompt": "`Profile` and `Address` are supplied, and any object or property may be null. Write `public static string Describe(Profile? profile)`. Return the nickname, or `\"Guest\"` when it is null or empty. When the home city is known, add ` from ` and the city, as in `\"Ada from Oslo\"`.",
+  "hints": [
+    "Which values in `profile.Home.City` can be null? There are three.",
+    "`a?.B.C` stops at `a` when `a` is null, but still reads `.C` when `B` is null.",
+    "Use `profile?.Home?.City` for the city and `string.IsNullOrEmpty(profile?.Nickname)` for the name."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "members",
+  "rules": [],
+  "checks": [
+    "Practice.Describe(null) == \"Guest\"",
+    "Practice.Describe(new Profile { Nickname = \"Ada\" }) == \"Ada\"",
+    "Practice.Describe(new Profile { Nickname = \"Ada\", Home = new Address { City = \"Oslo\" } }) == \"Ada from Oslo\"",
+    "Practice.Describe(new Profile { Home = new Address() }) == \"Guest\"",
+    "Practice.Describe(new Profile { Nickname = \"\" }) == \"Guest\"",
+    "Practice.Describe(new Profile { Home = new Address { City = \"Rome\" } }) == \"Guest from Rome\""
+  ],
+  "checkLabels": [
+    "A null profile must give \"Guest\".",
+    "A profile with no home must give just the nickname.",
+    "A known city must be added after \" from \".",
+    "No nickname and no city must give \"Guest\".",
+    "An empty nickname must give \"Guest\".",
+    "A city with no nickname must give \"Guest from Rome\"."
+  ],
+  "fixtures": [
+    {
+      "id": "profiles",
+      "declarations": "fixture-profiles.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-half-chain.cs",
+      "misconception": "Puts ?. after the profile only, so a null Home still throws.",
+      "witness": {
+        "fixture": "profiles",
+        "kind": "result",
+        "detail": "NullReferenceException"
+      }
+    },
+    {
+      "source": "wrong-coalesce-empty.cs",
+      "misconception": "Uses ??, which replaces null but keeps an empty nickname.",
+      "witness": {
+        "fixture": "profiles",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    }
+  ],
+  "feedback": "Each ?. protects only the member access right after it. ?? replaces null only, so empty text needs its own test."
+}

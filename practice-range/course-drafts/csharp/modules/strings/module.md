@@ -1,83 +1,75 @@
 ---
 id: course:cs-foundations/module/strings
-title: Working with text
-requires: ["method","parameter-return","text","array","list","loop","branch"]
-outcomes: [{"id":"clean","can":"Clean a comma-separated tag list without changing tag order.","assessment":["predict-trim","course:cs-foundations/task/strings-clean-tags"]},{"id":"match","can":"Match exact identifiers without depending on letter case.","assessment":["predict-split","course:cs-foundations/task/strings-has-code"]},{"id":"join","can":"Build a clean display string without changing the input list.","assessment":["course:cs-foundations/task/strings-join-names"]}]
-tasks: [{"id":"course:cs-foundations/task/strings-clean-tags","path":"tasks/clean-tags/task.json"},{"id":"course:cs-foundations/task/strings-has-code","path":"tasks/has-code/task.json"},{"id":"course:cs-foundations/task/strings-join-names","path":"tasks/join-names/task.json"}]
-review: {"task":"course:cs-foundations/task/strings-join-names","afterModule":"course:cs-foundations/module/nulls","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
-drills: ["strings/interpolate"]
-drillGap: This drill practises interpolation. It does not check trimming, splitting or exact text comparison.
+title: Strings and chars
+requires: ["numeric-types"]
+outcomes: [{"id":"semantics","can":"Predict string equality, char arithmetic and string literal forms.","assessment":["predict-strings","course:cs-foundations/task/strings-initials"]},{"id":"compare","can":"Compare text with an explicit StringComparison.","assessment":["course:cs-foundations/task/strings-has-code"]}]
+tasks: [{"id":"course:cs-foundations/task/strings-initials","path":"tasks/initials/task.json"},{"id":"course:cs-foundations/task/strings-has-code","path":"tasks/has-code/task.json"}]
+review: {"task":"course:cs-foundations/task/strings-has-code","afterModule":"course:cs-foundations/module/classes","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["strings/interpolate","strings/verbatim","strings/split","strings/join","strings/trim","variables/character"]
+drillGap: These drills practise one string method each. They do not test char arithmetic or comparison options.
 ---
 
-Text processing often means making a new string or list from existing text. A `string` is immutable: a method such as `Trim()` returns a cleaned string and leaves the original alone. If you ignore its return value, nothing changes.
+`string` is an immutable reference type that compares by value. `char` is a separate 16-bit numeric type. This module covers literals, comparison and building text.
 
-## Trim returns a string
+## Literals
 
-`Trim()` removes whitespace at the beginning and end. It does not change the string it was called on. A `char` uses single quotes, as in `char separator = ','`; a `string` uses double quotes, as in `string label = "x"`. A `char` is one UTF-16 code unit, while `string.Length` counts UTF-16 code units, not user-perceived characters. Some visible symbols use more than one code unit.
+- `"text"` is a string and `'t'` is a char. They are different types: `"a" == 'a'` does not compile.
+- `$"Total: {total}"` is interpolation. `{price:F2}` formats a value, and number formats follow the machine's culture.
+- `@"C:\temp\new"` is a verbatim string: backslashes are literal, and `""` writes one quote.
+- A raw string literal starts and ends with three or more quotes and can span lines. Quotes inside need no escaping, and the common indentation is removed:
 
-```csharp example trim
-string raw = "  red ";
-raw.Trim();
-Console.WriteLine($"[{raw}]");
-Console.WriteLine(raw.Trim());
-Console.WriteLine("A,B".Length);
+```csharp
+string json = """
+    { "name": "Ada" }
+    """;
+```
+
+## Strings behave like values
+
+- Strings never change. `name.Trim()`, `ToUpper()` and `Replace()` return a new string, and calling one without using the result does nothing.
+- `==` on two strings compares their characters, ordinal and case-sensitive. Cast both to `object` and `==` compares references instead.
+- `s[0]` is a `char`, and `s.Length` counts UTF-16 code units.
+- `char` is numeric. `'a' + 1` is the int 98, and `'A' + '.'` is 111, not `"A."`. Adding a char to a string concatenates.
+- `string.IsNullOrEmpty(s)` and `string.IsNullOrWhiteSpace(s)` test for null and blank in one call.
+
+## Compare on purpose
+
+- `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)` ignores case. Prefer it to `a.ToLower() == b.ToLower()`.
+- `StartsWith`, `EndsWith`, `IndexOf` and `CompareTo` with a string argument use the current culture by default. Pass `StringComparison.Ordinal` for codes, keys and file names.
+- `Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)` drops blanks and trims each part.
+- Building text in a loop with `+=` copies the string each time. Use `StringBuilder` or `string.Join` for many pieces.
+
+## Predict the comparisons {prediction}
+
+Predict the output before you run it.
+
+```csharp example strings
+string word = "hello";
+string built = "HEL".ToLower() + "lo";
+Console.WriteLine(word == built);
+Console.WriteLine((object)word == (object)built);
+Console.WriteLine("Hello".Equals("hello", StringComparison.OrdinalIgnoreCase));
+Console.WriteLine(word[0] + 1);
+Console.WriteLine(word[0] + "!");
 ```
 
 ```output
-[  red ]
-red
-3
+True
+False
+True
+105
+h!
 ```
 
-:::question predict-trim example=trim
-What are the first two output lines?
-- [x] `[  red ]`, then `red` :: `Trim()` returns a new string. The first call's result is ignored, so `raw` still has spaces. The second call is printed directly.
-- [ ] `red`, then `red` :: Calling `Trim()` does not update `raw`.
-- [ ] The first line is blank :: The original string still contains its spaces.
+:::question predict-strings example=strings
+What are the five lines?
+- [x] True, False, True, 105, h! :: == on strings compares characters. Through object it compares references, and `built` is a new object made at run time. A char plus an int is an int, while a char plus a string is a string.
+- [ ] True, True, True, i, h! :: Casting to object switches == to reference comparison. `'h' + 1` is the number 105, not the next letter.
+- [ ] False, False, False, 105, h! :: String == compares content, and OrdinalIgnoreCase ignores case.
 :::
 
-## Split keeps empty fields
+## Build and compare text {independent}
 
-`Split(',')` separates at each comma and keeps empty fields by default. In `"a,,b,".Split(',')`, the fields are `"a"`, `""`, `"b"` and `""`. `string.Join(", ", fields)` places the separator between items. It does not trim items or remove empty ones for you.
+One task builds text from chars, and the other compares text without caring about case.
 
-An exact identifier match should use a clear comparison rule. `StringComparison.Ordinal` compares code units. `OrdinalIgnoreCase` compares identifiers without case differences. Linguistic comparisons are for language-aware text sorting and searching, not machine identifiers. Do not use substring matching when the whole identifier must match.
-
-```csharp example split
-string[] fields = "A,,b,".Split(',');
-Console.WriteLine(fields.Length);
-Console.WriteLine(string.Join("|", fields));
-Console.WriteLine("Ab".Equals("aB", StringComparison.OrdinalIgnoreCase));
-Console.WriteLine("Ab".Contains("b", StringComparison.OrdinalIgnoreCase));
-```
-
-```output
-4
-A||b|
-True
-True
-```
-
-:::question predict-split example=split
-How many fields does `Split` return, and does the case-insensitive exact comparison succeed?
-- [ ] Three, True :: Empty fields before, between or after separators are kept.
-- [x] Four, True :: There are four fields, including the empty one between the two commas and the empty one after the final comma. OrdinalIgnoreCase allows the case difference while still comparing the whole two-character string.
-- [ ] Four, False :: OrdinalIgnoreCase ignores letter case, so `Ab` equals `aB`.
-:::
-
-## Clean a tag list {modification}
-
-Split a comma-separated string, trim each field, discard empty fields and keep the order and duplicates.
-
-@task strings-clean-tags
-
-## Match an identifier {independent}
-
-Return true only when one complete array item matches the wanted code, ignoring case. Do not trim or match only part of an item.
-
-@task strings-has-code
-
-## Join names for display {independent}
-
-Trim names, omit names that contain only whitespace, and join the rest with comma and space. Preserve order and duplicates. Do not change the input list.
-
-@task strings-join-names
+@tasks strings-initials strings-has-code

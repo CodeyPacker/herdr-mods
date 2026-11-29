@@ -19,7 +19,7 @@ async function folder(t) {
 }
 
 test("all course and readiness exercises retain the learner's code when adding visible setup", () => {
-  assert.equal(tasks.length, 67);
+  assert.equal(tasks.length, 33);
   for (const task of tasks) {
     assert.ok(task.starter.split("\n").some(line => line.trim() && !line.trim().startsWith("//")), `${task.id} needs a code starter`);
     for (const answer of [task.starter, task.solution, "// My unsaved approach\nint customValue = 42;\n"]) {
@@ -29,17 +29,16 @@ test("all course and readiness exercises retain the learner's code when adding v
       assert.equal(courseSource(exercise(task), source), source, `${task.id} must not duplicate setup`);
     }
   }
-  const weather = taskFor(pack, "course:cs-foundations/task/values-shelf-label").task;
-  const source = courseSource(exercise(weather), weather.starter);
-  assert.match(source, /string cityName = "Oslo";/);
-  assert.match(source, /int temperature = 3;/);
+  const order = taskFor(pack, "course:cs-foundations/task/shape-order").task;
+  const source = courseSource(exercise(order), order.starter);
+  assert.match(source, /int items = 3;/);
   assert.doesNotMatch(source, /using static Given|class Given/);
-  assert.match(source, /string weatherLabel = "";/);
+  assert.match(source, /int total = items \* 2;/);
 });
 
 test("opening an existing answer adds the inputs without losing edits or leaving duplicate definitions", async t => {
   const root = await folder(t), file = join(root, "Exercise.cs");
-  const task = taskFor(pack, "course:cs-foundations/task/values-share-hours").task;
+  const task = taskFor(pack, "course:cs-foundations/task/types-share").task;
   const answer = "// My calculation\ndouble shareDollars = billDollars * 1.0 / personCount;\n";
   await writeFile(file, answer);
   await writeFile(join(root, "Supplied.cs"), task.fixtures[0].declarations);
@@ -52,7 +51,7 @@ test("opening an existing answer adds the inputs without losing edits or leaving
   assert.equal(await readFile(file, "utf8"), first);
 });
 
-test("the complete visible files for all 67 reference answers compile together", { timeout: 120000 }, async t => {
+test("the complete visible files for all 33 reference answers compile together", { timeout: 120000 }, async t => {
   const root = await folder(t);
   const code = tasks.map((task, index) => {
     let source = courseSource(exercise(task), task.solution);
@@ -65,7 +64,7 @@ test("the complete visible files for all 67 reference answers compile together",
 
 test("checks replace visible sample values with every test case and still reject incorrect division", { timeout: 120000 }, async t => {
   const root = await folder(t);
-  const task = taskFor(pack, "course:cs-foundations/task/values-share-hours").task;
+  const task = taskFor(pack, "course:cs-foundations/task/types-share").task;
   const source = courseSource(exercise(task), task.solution).replace("int billDollars = 7;", "int billDollars = 999;");
   const result = await checkTask(root, pack, task, source);
   assert.equal(result.passed, true, JSON.stringify(result));
@@ -75,7 +74,7 @@ test("checks replace visible sample values with every test case and still reject
 });
 
 test("compiler line numbers continue to match the visible answer file", () => {
-  const task = taskFor(pack, "course:cs-foundations/task/values-share-hours").task;
+  const task = taskFor(pack, "course:cs-foundations/task/types-share").task;
   const source = courseSource(exercise(task), "double shareDollars = missing;\n");
   const { source: generated } = checkingSource(exercise(task), source);
   const answer = generated.split('#line 1 "Exercise.cs"\n')[1].split("\n#line default")[0];
@@ -85,7 +84,7 @@ test("compiler line numbers continue to match the visible answer file", () => {
 
 test("reopening a marked answer removes generated comments and keeps the learner's calculation", async t => {
   const root = await folder(t), file = join(root, "Exercise.cs");
-  const task = taskFor(pack, "course:cs-foundations/task/values-share-hours").task;
+  const task = taskFor(pack, "course:cs-foundations/task/types-share").task;
   const old = "// <supplied>\n// Example inputs. Checks also use different values.\nint billDollars = 7;\nint personCount = 2;\n// </supplied>\n// Replace 0 with the calculation using billDollars and personCount.\ndouble shareDollars = billDollars * 1.0 / personCount;\n";
   await writeFile(file, old);
   await prepareWorkspace(file, { major: 8 }, exercise(task));
@@ -99,13 +98,13 @@ test("formatting, changed sample values, and comments do not require visible mar
     assert.equal(answerSource(formatted, task), task.solution.replaceAll("{\n", "{  \n").replaceAll("\n", "\r\n"), task.id);
     assert.equal(courseSource(exercise(task), formatted), formatted, task.id);
   }
-  const task = taskFor(pack, "course:cs-foundations/task/values-shelf-label").task;
-  const source = courseSource(exercise(task), task.solution).replace('string cityName = "Oslo";', 'string cityName = "A; // B";');
+  const task = taskFor(pack, "course:cs-foundations/task/types-share").task;
+  const source = courseSource(exercise(task), task.solution).replace("int billDollars = 7;", "int billDollars = 7; // B; C");
   assert.equal(answerSource(source, task), task.solution);
 });
 
 test("removing old generated comments does not record another attempt or clear the result", async t => {
-  const root = await folder(t), taskId = "course:cs-foundations/task/values-share-hours";
+  const root = await folder(t), taskId = "course:cs-foundations/task/types-share";
   const request = { courseId: pack.id, taskId };
   await courseCommand(root, "enroll", request);
   const state = await courseCommand(root, "task", request);

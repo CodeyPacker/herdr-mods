@@ -1,84 +1,53 @@
 ---
 id: course:cs-foundations/module/patterns
 title: Pattern matching
-requires: ["method","parameter-return","branch","comparison","interpolation","record","property","inheritance"]
-outcomes: [{"id":"trace","can":"Trace which arm of a switch expression matches a value.","assessment":["predict-output","predict-arm","course:cs-foundations/task/patterns-describe-update"]},{"id":"order","can":"Order property and relational patterns so the specific case wins.","assessment":["course:cs-foundations/task/patterns-lane"]},{"id":"compute","can":"Compute a result for each record type, including zero and negative values.","assessment":["course:cs-foundations/task/patterns-apply-edit"]},{"id":"debug","can":"Repair an arm that can never run and add a missing case.","assessment":["predict-unreachable","course:cs-foundations/task/patterns-repair-caption"]},{"id":"transfer","can":"Apply property patterns to fresh data and keep zero as a real value.","assessment":["course:cs-foundations/task/patterns-sensor-display"]}]
-tasks: [{"id":"course:cs-foundations/task/patterns-describe-update","path":"tasks/describe-update/task.json"},{"id":"course:cs-foundations/task/patterns-lane","path":"tasks/lane/task.json"},{"id":"course:cs-foundations/task/patterns-apply-edit","path":"tasks/apply-edit/task.json"},{"id":"course:cs-foundations/task/patterns-repair-caption","path":"tasks/repair-caption/task.json"},{"id":"course:cs-foundations/task/patterns-sensor-display","path":"tasks/sensor-display/task.json"}]
-review: {"task":"course:cs-foundations/task/patterns-sensor-display","afterModule":"course:cs-foundations/module/exceptions","evidence":"Open a fresh starter after Exceptions, with the earlier answer closed. A first unaided pass on every reading is later evidence of ordering patterns. A hinted pass stays recorded as assisted."}
-drills: ["conditionals/switch-expression","conditionals/type-binding","conditionals/property-pattern","conditionals/relational","patterns/property-relational"]
-drillGap: These drills practise one pattern form each. They do not check arm order across several record types.
+requires: ["record","type-test","virtual-override"]
+outcomes: [{"id":"order","can":"Order switch arms so the specific case wins, and predict list patterns.","assessment":["predict-arm","predict-list","course:cs-foundations/task/patterns-lane"]},{"id":"repair","can":"Repair an arm the compiler says can never run.","assessment":["predict-unreachable","course:cs-foundations/task/patterns-repair-caption"]}]
+tasks: [{"id":"course:cs-foundations/task/patterns-lane","path":"tasks/lane/task.json"},{"id":"course:cs-foundations/task/patterns-repair-caption","path":"tasks/repair-caption/task.json"}]
+review: {"task":"course:cs-foundations/task/patterns-lane","afterModule":"course:cs-foundations/module/generics","evidence":"Open a fresh starter on a later visit, with the earlier answer closed. A first unaided pass on every case is later evidence of the skill. A hinted pass stays recorded as assisted."}
+drills: ["conditionals/switch-expression","conditionals/property-pattern","conditionals/relational","conditionals/and-pattern","conditionals/list-pattern","conditionals/when","patterns/extended-property","patterns/positional","patterns/tuple","patterns/list-ends"]
+drillGap: These drills practise one pattern form each. They do not check arm order across several cases.
 ---
 
-Code often has to ask two questions at once: what kind of value is this, and what is inside it? Pattern matching answers both in one step. This module covers the is test, switch expressions, type patterns and property patterns, using kitchen orders as data.
+A pattern tests the shape of a value and can name parts of it. Patterns work in `is`, in `switch` statements, and in **switch expressions**, which return a value.
 
-## Test a type and name the result
+## Pattern forms
 
-A **pattern** is a test that a value either matches or does not. The simplest is a type pattern: `update is Finished finishedUpdate` asks whether `update` is a `Finished` record. When it is, `finishedUpdate` is that same object seen as a `Finished`, so `finishedUpdate.Title` is available.
+| Pattern | Example | Matches |
+| --- | --- | --- |
+| Type | `Ready ready` | a `Ready`, named `ready` |
+| Constant | `0`, `null`, `"done"` | that value |
+| Relational | `< 30`, `>= 100` | a comparison |
+| Logical | `>= 1 and <= 9`, `not null`, `"a" or "b"` | a combination |
+| Property | `{ Minutes: 0, Urgent: true }` | values inside an object |
+| Extended property | `{ Owner.Name: "Ada" }` | a nested property |
+| Positional | `Point(0, _)` | values in a deconstructed record or tuple |
+| List | `[first, .., last]`, `[]` | a sequence by its items |
+| Discard / var | `_`, `var x` | anything |
 
-A **switch expression** tries several patterns in order and produces a value:
+Patterns nest: `Order { Customer: { Country: "NO" }, Total: > 100 }`.
+
+## Switch expressions
 
 ```csharp
-string text = update switch
+string Lane(Order order) => order switch
 {
-    Waiting waitingNotice => $"Place {waitingNotice.Place}",
-    Finished finishedUpdate => finishedUpdate.Title,
-    _ => "Unknown"
+    { Minutes: 0 } => "skip",
+    { Urgent: true } => "now",
+    { Minutes: < 30 } => "quick",
+    _ => "plan",
 };
 ```
 
-- Each arm is `pattern => result`, with a comma between arms. The first arm that matches wins.
-- The discard `_` matches anything, so it goes last.
-- Without a last arm that catches the rest, the compiler warns that the switch does not handle every input (CS8509). A value that then matches no arm throws `SwitchExpressionException` when the program runs.
-
-
-## Follow two notices {prediction}
-
-Read the method and both calls before running. Choose the two output lines in order.
-
-```csharp example board
-string Describe(Notice notice) => notice switch
-{
-    Waiting waitingNotice => $"Place {waitingNotice.Place}",
-    Finished finishedUpdate => finishedUpdate.Title,
-    _ => "Unknown"
-};
-
-Console.WriteLine(Describe(new Waiting(0)));
-Console.WriteLine(Describe(new Finished("Soup")));
-
-abstract record Notice;
-record Waiting(int Place) : Notice;
-record Finished(string Title) : Notice;
-
-```
-
-```output
-Place 0
-Soup
-```
-
-:::question predict-output example=board
-What does the kitchen screen example print?
-- [ ] Waiting then Finished :: Each arm returns a value built from the record's data, not the name of its type.
-- [x] Place 0 then Soup :: `new Waiting(0)` matches the first arm. The arm tests the type, so a `Place` of 0 is handled like any other number. `new Finished("Soup")` fails the first arm, matches the second and returns its `Title`.
-- [ ] Unknown then Soup :: A place of 0 is still a Waiting record. The type pattern does not look at the number.
-:::
-
-## Test what is inside
-
-A **property pattern** tests values inside an object.
-
-- `{ Minutes: 0 }` matches when the `Minutes` property equals 0.
-- A **relational pattern** compares: `{ Minutes: < 30 }` matches any value below 30.
-- One pattern can test several properties: `{ Urgent: true, Minutes: > 60 }`.
-- A property pattern can follow a type: `Finished { Minutes: 0 } finishedUpdate`.
-
-Order matters, because the first match wins. Put the most specific arm first.
-
+- Arms are tried from the top, and the first match wins. Put specific arms first.
+- An arm that an earlier arm fully covers is a compile **error** (CS8510).
+- Missing cases give a warning (CS8509). An unmatched value throws `SwitchExpressionException` at run time.
+- `when` adds a condition: `Ready r when r.Minutes > 60 => "long"`.
+- Switching on a tuple tests several values at once: `(state, input) switch { ("idle", "start") => ... }`.
 
 ## Which arm wins? {prediction}
 
-More than one arm can match the same order. Read the arms from the top for each call, and predict all four lines.
+Predict the output before you run it.
 
 ```csharp example sizes
 string Size(Order order) => order switch
@@ -95,7 +64,6 @@ Console.WriteLine(Size(new Order(45, true)));
 Console.WriteLine(Size(new Order(45, false)));
 
 record Order(int Minutes, bool Urgent);
-
 ```
 
 ```output
@@ -106,15 +74,50 @@ long
 ```
 
 :::question predict-arm example=sizes
-What are the four lines of output?
-- [x] empty, short, long and urgent, long :: `Order(0, true)` matches the first arm, so it is empty even though it is urgent. 10 is not 0 but is below 30. `Order(45, true)` fails both `Minutes` tests and reaches the `Urgent` arm, and `Order(45, false)` falls through to the discard.
-- [ ] long and urgent, short, long and urgent, long :: The `Urgent` arm is third. For `Order(0, true)` the first arm already matched `Minutes: 0`, and no later arm is tried.
-- [ ] empty, short, long, long :: `Order(45, true)` fails both `Minutes` tests, and the next arm is `{ Urgent: true }`, which it matches.
+What are the four lines?
+- [x] empty, short, long and urgent, long :: Each call takes the first arm that matches. `Order(0, true)` is empty even though it is urgent, and only 45-minute orders reach the Urgent arm.
+- [ ] long and urgent, short, long and urgent, long :: The first arm already matched `Minutes: 0`, so no later arm is tried.
+- [ ] empty, short, long, long :: `Order(45, true)` fails both Minutes tests and then matches `{ Urgent: true }`.
 :::
 
-## Find the error {prediction}
+## List patterns {prediction}
 
-This example does not compile. Find the line the compiler stops at, and why.
+Predict the output before you run it.
+
+```csharp example list
+string Shape(int[] values) => values switch
+{
+    [] => "empty",
+    [var only] => $"one: {only}",
+    [var first, .., var last] when first == last => "same ends",
+    _ => "many",
+};
+
+Console.WriteLine(Shape([]));
+Console.WriteLine(Shape([7]));
+Console.WriteLine(Shape([1, 2, 1]));
+Console.WriteLine(Shape([1, 1]));
+Console.WriteLine(Shape([1, 2]));
+```
+
+```output
+empty
+one: 7
+same ends
+same ends
+many
+```
+
+:::question predict-list example=list
+What are the five lines?
+- [x] empty, `one: 7`, same ends, same ends, many :: `..` matches any number of items, including none, so `[1, 1]` has first 1 and last 1.
+- [ ] empty, `one: 7`, same ends, many, many :: `..` can match zero items, so a two-item array fits `[var first, .., var last]`.
+- [ ] empty, many, same ends, same ends, many :: `[var only]` matches exactly one item.
+:::
+
+## An arm that never runs {prediction}
+
+This does not compile. Predict the error before you run it.
 
 ```csharp example bad-arm diagnostics=[{"code":8510,"line":4}]
 string Size(int minutes) => minutes switch
@@ -124,30 +127,17 @@ string Size(int minutes) => minutes switch
 };
 
 Console.WriteLine(Size(10));
-
 ```
 
 :::question predict-unreachable example=bad-arm
-Which error does the compiler report?
-- [ ] Line 1: a switch expression cannot test an `int`. :: A switch expression can test a value of any type, and `< 30` is a relational pattern on that number.
-- [ ] Line 3: `_` is not a valid pattern. :: `_` is the discard, and it matches anything. That is the problem with where it is.
-- [x] Line 4, CS8510: the `< 30` arm can never run, because `_` above it matches every number. :: C# treats an arm that can never run as an error, not a warning. Move the general arm below the specific one.
+What does the compiler report?
+- [x] Line 4, CS8510: the `< 30` arm can never run, because `_` above it matches every value :: C# treats an arm that can never run as an error. Move the general arm last.
+- [ ] Nothing. It prints short, because the more specific arm wins :: Arms are tried in order, so `_` would always win. The compiler rejects the dead arm.
+- [ ] Line 3: `_` is not allowed in a switch expression :: `_` is the discard, and it is the usual last arm.
 :::
 
-## Finish two arms {modification}
+## Order and repair {independent}
 
-The case box above the editor supplies the record types. Change the starter so each update shows its own details.
+One task depends on arm order. The other starts from a compiler error.
 
-@task patterns-describe-update
-
-## Sort orders and apply edits {independent}
-
-Work from each prompt. The first order depends on the order of property patterns. The second computes a number for each record type. Both run against several inputs.
-
-@tasks patterns-lane patterns-apply-edit
-
-## Repair the caption {debugging}
-
-Read the compiler error first, then compare the arms with the promised behavior.
-
-@task patterns-repair-caption
+@tasks patterns-lane patterns-repair-caption

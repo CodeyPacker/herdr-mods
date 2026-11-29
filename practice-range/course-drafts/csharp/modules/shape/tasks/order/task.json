@@ -1,0 +1,58 @@
+{
+  "id": "course:cs-foundations/task/shape-order",
+  "role": "debugging",
+  "title": "Fix the declaration order",
+  "concepts": [
+    "compile-error",
+    "declaration-order"
+  ],
+  "prompt": "`items` is supplied. The program should print `Total: ` followed by `items * 2`, but it does not compile. Read the error, then fix it without changing what prints.",
+  "hints": [
+    "The error names a line and a variable. Which line uses that variable?",
+    "A local function can be called before its declaration. A local variable cannot be used before its declaration.",
+    "Move `int total = items * 2;` above the line that prints it."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "statements",
+  "captureOutput": true,
+  "rules": [],
+  "checks": [
+    "__Output() == \"Total: \" + (items * 2)"
+  ],
+  "checkLabels": [
+    "The program must print Total: followed by items * 2."
+  ],
+  "fixtures": [
+    {
+      "id": "three",
+      "declarations": "fixture-three.cs"
+    },
+    {
+      "id": "none",
+      "declarations": "fixture-none.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-moves-function.cs",
+      "misconception": "Moves the local function above the call, but the variable is still used before its declaration.",
+      "witness": {
+        "fixture": "three",
+        "kind": "compile",
+        "detail": "CS0841"
+      }
+    },
+    {
+      "source": "wrong-placeholder.cs",
+      "misconception": "Declares the variable early with 0 and gives it its real value after printing.",
+      "witness": {
+        "fixture": "three",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    }
+  ],
+  "feedback": "CS0841 means a local variable is used above its declaration. Local functions are the exception: they can be declared anywhere in the block."
+}

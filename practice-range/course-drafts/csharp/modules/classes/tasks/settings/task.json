@@ -1,0 +1,61 @@
+{
+  "id": "course:cs-foundations/task/classes-settings",
+  "role": "independent",
+  "title": "Init-only settings",
+  "concepts": [
+    "property",
+    "init-only",
+    "object-initializer"
+  ],
+  "prompt": "Write `public class Settings` with `string Theme` (default `\"light\"`) and `int FontSize` (default 14). Both can be set only in an object initializer, as in `new Settings { FontSize = 18 }`. `string Summary` returns the current values in the form `\"light 14\"`.",
+  "hints": [
+    "Which accessor allows setting a property in an object initializer but not afterwards?",
+    "An object initializer runs after the constructor. A value the constructor computes cannot see it.",
+    "Use `{ get; init; }` with a default for both, and make Summary computed: `public string Summary => $\"{Theme} {FontSize}\";`."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static bool InitOnly(string name) =>\n    typeof(Settings).GetProperty(name)?.SetMethod?.ReturnParameter.GetRequiredCustomModifiers()\n        .Contains(typeof(System.Runtime.CompilerServices.IsExternalInit)) == true;\n",
+  "checks": [
+    "new Settings().Summary == \"light 14\"",
+    "new Settings { FontSize = 18 }.Summary == \"light 18\"",
+    "new Settings { Theme = \"dark\", FontSize = 9 }.Summary == \"dark 9\"",
+    "InitOnly(\"Theme\") && InitOnly(\"FontSize\")"
+  ],
+  "checkLabels": [
+    "A new Settings must summarize as \"light 14\".",
+    "Summary must show a FontSize set in an object initializer.",
+    "Summary must show both values set in an object initializer.",
+    "Theme and FontSize must use init, not set."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-constructor-summary.cs",
+      "misconception": "Builds Summary in the constructor, which runs before the object initializer sets the properties.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    },
+    {
+      "source": "wrong-public-set.cs",
+      "misconception": "Uses set, so any code can change the settings later.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    }
+  ],
+  "feedback": "Order of construction: field and property initializers, then the constructor body, then the object initializer. Compute derived values when they are read."
+}

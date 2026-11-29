@@ -3,11 +3,9 @@
   "role": "independent",
   "title": "Start independent reads and preserve cancellation",
   "concepts": [
-    "task",
-    "await",
-    "concurrent-await",
-    "cancellation",
-    "method"
+    "task-await",
+    "when-all",
+    "cancellation"
   ],
   "prompt": "`PairSource` is supplied. Its ReadAsync(string shop, System.Threading.CancellationToken cancellationToken) returns a Task<int>. Write `public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)`. Start both reads before awaiting either result. Pass the same cancellation token to both, await both with Task.WhenAll, and return their sum. Let cancellation and other failures reach the caller. The reads are independent. The checks complete them locally, without clocks or network calls.",
   "hints": [

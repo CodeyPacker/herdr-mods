@@ -3,11 +3,8 @@
   "role": "readiness",
   "title": "Values through collections",
   "concepts": [
-    "method",
-    "list",
-    "loop",
-    "branch",
-    "number-types"
+    "integer-division",
+    "numeric-types"
   ],
   "prompt": "Write two methods. public static int FinalCount(int startingCount, List<int> changes) starts from startingCount, adds every change that is 0 or more, and ignores negative changes. An empty list returns startingCount. public static double AverageChange(List<int> changes) returns the average of all the changes, negative ones included, keeping any fraction. An empty list returns 0.",
   "hints": [

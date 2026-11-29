@@ -3,10 +3,8 @@
   "role": "review",
   "title": "Take a snapshot of long movies",
   "concepts": [
-    "deferred",
-    "linq-query",
-    "lambda",
-    "comparison"
+    "linq",
+    "deferred"
   ],
   "prompt": "`Movie` and `Sample` are supplied. Write `public static IEnumerable<string> LongTitles(List<Movie> movies, int limitMinutes)`. Return the titles of the movies whose `Minutes` are greater than `limitMinutes`, in their original order. The result is a snapshot: it must not change when movies are added to the list afterwards.",
   "hints": [

@@ -4,12 +4,10 @@
   "title": "Records, nullable values and dictionaries",
   "concepts": [
     "record",
-    "equality",
-    "nullable",
-    "null-coalescing",
-    "dictionary",
-    "list",
-    "loop"
+    "with-expression",
+    "nullable-reference",
+    "null-operators",
+    "dictionary"
   ],
   "prompt": "Book is supplied. Its Author may be null. Write two methods. public static Book Renamed(Book book, string title) returns a copy with the new title and the same Id and Author. public static Dictionary<string, int> CountByAuthor(List<Book> books) returns the number of books for each author. Books whose Author is null are counted under the key \"Unknown\". An empty string is a real author name and gets its own key.",
   "hints": [

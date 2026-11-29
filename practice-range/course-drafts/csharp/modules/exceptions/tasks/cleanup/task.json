@@ -3,10 +3,8 @@
   "role": "independent",
   "title": "Close a reader even when reading fails",
   "concepts": [
-    "disposal",
-    "throw-catch",
-    "method",
-    "interface"
+    "using-dispose",
+    "throw-catch"
   ],
   "prompt": "`LocalReader` is supplied and implements IDisposable. `LocalReader.Open(key)` creates a reader. Its Read() returns text, including an empty string for \"blank\", and throws FormatException for \"broken\". Write `public static string ReadText(string key)`. Open one reader, return its text, and dispose it exactly once before the method returns or lets a failure reach its caller. Preserve the original exception when reading fails.",
   "hints": [
