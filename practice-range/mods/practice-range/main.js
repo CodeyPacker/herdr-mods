@@ -993,7 +993,8 @@ export default class Syntax extends View {
     const practice = ["practice", "scratch"].includes(this.screen);
     if (course) {
       const data = this.courses.data;
-      result = data?.enrollment?.tasks[data.enrollment.activeTask]?.result;
+      const progress = data?.enrollment?.tasks[data.enrollment.activeTask];
+      result = progress?.previewResult ?? progress?.result;
       stale = Boolean(data?.stale);
     } else if (practice) {
       result = this.state?.scratch ? this.state.scratchResult : this.state?.result;

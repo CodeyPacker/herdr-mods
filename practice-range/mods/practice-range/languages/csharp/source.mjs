@@ -39,6 +39,89 @@ export function exerciseSource(exercise, answer = exercise.starter.trimStart()) 
   return answer.endsWith("\n") ? answer : `${answer}\n`;
 }
 
+function courseLayout(exercise) {
+  const declarations = (exercise.editorDeclarations ?? exercise.fixtures?.[0]?.declarations ?? exercise.declarations ?? "")
+    .trim().replace(/^(?:\/\/[^\n]*\n)+/, "").trim();
+  if (exercise.mode === "members") return { before: `${declarations ? declarations + "\n\n" : ""}public static class Practice\n{\n`, after: "}\n" };
+  if (exercise.mode === "types") return { before: declarations ? `${declarations}\n\n` : "", after: "" };
+  if (!declarations) return { before: "", after: "" };
+  const given = /^using static Given;\s*public static class Given\s*\{([\s\S]*)\}$/.exec(declarations);
+  if (given) {
+    const inputs = given[1].trim().replace(/^\s*public static /gm, "");
+    const names = [...inputs.matchAll(/^(?:int|string|bool)\s+(\w+)\s*=/gm)].map(match => match[1]);
+    return { before: `${inputs}\n\n`, after: "", inputs: names };
+  }
+  return { before: `${declarations}\n\npublic static class Practice\n{\npublic static void Main()\n{\n`, after: "}\n}\n" };
+}
+
+// Match generated setup by its C# tokens, so formatting does not require visible delimiters.
+function codeTokens(source) {
+  return [...source.matchAll(/@"(?:""|[^"])*"|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|\w+|[^\s]/g)]
+    .filter(match => !match[0].startsWith("//") && !match[0].startsWith("/*"))
+    .map(match => ({ text: match[0], start: match.index, end: match.index + match[0].length }));
+}
+
+function suppliedRanges(source, exercise) {
+  if (!exercise || !(exercise.fixtures || exercise.editorDeclarations !== undefined)) return [];
+  const layout = courseLayout(exercise);
+  if (!layout.before) return [];
+  const actual = codeTokens(source), expected = codeTokens(layout.before);
+  let end = 0;
+  if (layout.inputs?.length) {
+    let at = 0;
+    for (const name of layout.inputs) {
+      if (!["int", "string", "bool"].includes(actual[at]?.text) || actual[at + 1]?.text !== name || actual[at + 2]?.text !== "=") return [];
+      at += 3;
+      let depth = 0;
+      while (at < actual.length && !(actual[at].text === ";" && depth === 0)) {
+        if (["(", "[", "{"].includes(actual[at].text)) depth++;
+        if ([")", "]", "}"].includes(actual[at].text)) depth--;
+        at++;
+      }
+      if (at === actual.length) return [];
+      end = actual[at++].end;
+    }
+  } else {
+    if (!expected.every((token, at) => token.text === actual[at]?.text)) return [];
+    end = actual[expected.length - 1].end;
+  }
+  // Consume only the separator we generated, retaining whitespace in the learner's answer.
+  const lines = layout.before.match(/\n+$/)?.[0].length ?? 0;
+  for (let line = 0; line < lines; line++) {
+    const newline = /^[ \t]*\r?\n/.exec(source.slice(end));
+    if (!newline) break;
+    end += newline[0].length;
+  }
+  const ranges = [[0, end]];
+  if (layout.after) {
+    const tail = codeTokens(layout.after), start = actual.length - tail.length;
+    if (start < expected.length || !tail.every((token, at) => token.text === actual[start + at]?.text)) return [];
+    ranges.push([actual[start].start, source.length]);
+  }
+  return ranges;
+}
+
+/** Keep supplied code visible in the editor, while checks replace it with each test's inputs. */
+export function courseSource(exercise, answer) {
+  if (/^\/\/ <supplied>\r?$/m.test(answer)) {
+    answer = answerSource(answer).replace(/^\/\/ (?:Replace 0 with the calculation using billDollars and personCount\.|Build the label using cityName and temperature\.|Work out whether the ride can start from the supplied inputs\.)\r?\n/gm, "");
+  } else if (suppliedRanges(answer, exercise).length) return answer;
+  const layout = courseLayout(exercise);
+  return layout.before + exerciseSource(exercise, answer) + layout.after;
+}
+
+/** Remove generated setup without exposing bookkeeping comments in the answer file. */
+export function answerSource(source, exercise = null, preserveLines = false) {
+  const blank = text => preserveLines ? text.replace(/[^\r\n]/g, "") : "";
+  if (/^\/\/ <supplied>\r?$/m.test(source)) {
+    return source.replace(/^\/\/ <supplied>\r?\n[\s\S]*?^\/\/ <\/supplied>(?:\r?\n|$)/gm, blank);
+  }
+  for (const [start, end] of suppliedRanges(source, exercise).reverse()) {
+    source = source.slice(0, start) + blank(source.slice(start, end)) + source.slice(end);
+  }
+  return source;
+}
+
 // Recognize only the exact old scaffold, so migration never discards edits to supplied setup.
 export function legacyAnswer(exercise, source) {
   const normalized = source.replaceAll("\r\n", "\n");
@@ -135,6 +218,7 @@ function assertion(check, index, report) {
 
 /** With `report`, failed checks also show the values the answer produced. */
 export function checkingSource(exercise, answer, { report = false } = {}) {
+  answer = answerSource(answer, exercise, true);
   const { before, after } = scaffold(exercise, { forwardOutput: true });
   const prefix = `${before}#line 1 "Exercise.cs"\n`;
   const start = prefix.length;

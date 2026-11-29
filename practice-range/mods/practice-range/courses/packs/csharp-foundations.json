@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "0.5.1-preview.1",
+  "contentVersion": "0.5.4-preview.1",
   "id": "course:cs-foundations",
   "languageId": "csharp",
   "runner": {
@@ -397,7 +397,10 @@
       "0.2.0-preview.2",
       "0.3.0-preview.1",
       "0.4.0-preview.1",
-      "0.5.0-preview.1"
+      "0.5.0-preview.1",
+      "0.5.1-preview.1",
+      "0.5.2-preview.1",
+      "0.5.3-preview.1"
     ],
     "replacements": [
       {
@@ -850,7 +853,7 @@
             "Each line needs its own Console.WriteLine statement with the text in double quotes.",
             "Add a statement that prints Latte: 4.50 and another that prints Total: 4.50. Keep the colon and the space."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "Console.WriteLine(\"\");\nConsole.WriteLine(\"\");\nConsole.WriteLine(\"\");\n",
           "solution": "Console.WriteLine(\"Corner Cafe\");\nConsole.WriteLine(\"Latte: 4.50\");\nConsole.WriteLine(\"Total: 4.50\");\n",
           "mode": "statements",
           "captureOutput": true,
@@ -883,7 +886,7 @@
             "Put each line's text in double quotes inside Console.WriteLine( ).",
             "Check the capital letters: Name, Ada, Lovelace and Role start with a capital. engineer does not."
           ],
-          "starter": "// Print the two lines here.\n",
+          "starter": "Console.WriteLine(\"\");\nConsole.WriteLine(\"\");\n",
           "solution": "Console.WriteLine(\"Name: Ada Lovelace\");\nConsole.WriteLine(\"Role: engineer\");\n",
           "mode": "statements",
           "captureOutput": true,
@@ -1215,13 +1218,13 @@
             "number-types",
             "variable"
           ],
-          "prompt": "`billDollars` is a supplied whole number of dollars. `personCount` is a supplied whole number of people, at least 1. Declare a `double` named `shareDollars` that holds the bill split evenly between the people, keeping any fraction. With a bill of 7 and 2 people, `shareDollars` is 3.5.",
+          "prompt": "The exercise provides two `int` inputs: `billDollars` (the bill in whole dollars) and `personCount` (the number of people, at least 1). Use these names directly in your code. You do not need to declare them. Write code that declares a `double` named `shareDollars` and calculates each person's share, keeping any fraction. For example, when `billDollars` is 7 and `personCount` is 2, `shareDollars` should be 3.5. Your code must also work when the inputs change.",
           "hints": [
             "What does / give when both sides are int?",
             "One side of the division must be a double before the division happens.",
             "Store bill in a double variable first, or write (double)bill, then divide by people."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "double shareDollars = 0;\n",
           "solution": "double billAsDouble = billDollars;\ndouble shareDollars = billAsDouble / personCount;\n",
           "mode": "statements",
           "rules": [],
@@ -1263,7 +1266,7 @@
             "An interpolated string starts with $ before the opening quote.",
             "Inside the $ string, put city and temp in braces, and type the colon, the spaces and the word degrees as plain text."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "string weatherLabel = \"\";\n",
           "solution": "string weatherLabel = $\"{cityName}: {temperature} degrees\";\n",
           "mode": "statements",
           "rules": [],
@@ -1631,7 +1634,7 @@
             "Join facts that must all hold with &&. Flip `rideClosed` with `!`.",
             "Combine `ticketsPaid`, `!rideClosed` and `riderCount > 0` with `&&` in one expression."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "bool canStartRide = false;\n",
           "solution": "bool canStartRide = ticketsPaid && !rideClosed && riderCount > 0;\n",
           "mode": "statements",
           "rules": [],
@@ -1923,7 +1926,7 @@
             "Decide what to return when all the time is covered.",
             "On the other path, return only the part beyond the included hours."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static double ExtraHours(double bookedHours, double includedHours)\n{\n    return 0;\n}\n",
           "solution": "public static double ExtraHours(double bookedHours, double includedHours)\n{\n    if (bookedHours <= includedHours)\n    {\n        return 0;\n    }\n    return bookedHours - includedHours;\n}\n",
           "mode": "members",
           "rules": [],
@@ -1962,7 +1965,7 @@
             "Summary can call Total(appleCount, pearCount) and use the result inside its text.",
             "Return an interpolated string with `appleCount`, `pearCount` and Total(appleCount, pearCount) in braces."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static int Total(int appleCount, int pearCount)\n{\n    return 0;\n}\n\npublic static string Summary(int appleCount, int pearCount)\n{\n    return \"\";\n}\n",
           "solution": "public static int Total(int appleCount, int pearCount)\n{\n    return appleCount + pearCount;\n}\n\npublic static string Summary(int appleCount, int pearCount)\n{\n    return $\"apples: {appleCount}, pears: {pearCount}, total: {Total(appleCount, pearCount)}\";\n}\n",
           "mode": "members",
           "rules": [
@@ -2287,7 +2290,7 @@
             "Add the value itself to the list, not its position.",
             "Create a new List<int>, loop over `workoutMinutes`, and add each `durationMinutes` that is greater than `limitMinutes`."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static List<int> Over(int[] workoutMinutes, int limitMinutes)\n{\n    return new List<int>();\n}\n",
           "solution": "public static List<int> Over(int[] workoutMinutes, int limitMinutes)\n{\n    List<int> longWorkouts = new List<int>();\n    foreach (int durationMinutes in workoutMinutes)\n    {\n        if (durationMinutes > limitMinutes)\n        {\n            longWorkouts.Add(durationMinutes);\n        }\n    }\n    return longWorkouts;\n}\n",
           "mode": "members",
           "rules": [],
@@ -2870,7 +2873,7 @@
             "Property names start with a capital letter and parameter names do not. Title = title; stores the parameter in the property.",
             "In Describe, test Finished. Return the title with \"(finished)\" when it is true, and with the pages when it is false."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public class Book\n{\n    public string Title { get; } = \"\";\n    public int Pages { get; }\n    public bool Finished { get; private set; }\n\n    public Book(string title, int pages)\n    {\n    }\n\n    public void MarkFinished()\n    {\n    }\n\n    public string Describe()\n    {\n        return \"\";\n    }\n}\n",
           "solution": "public class Book\n{\n    public string Title { get; }\n    public int Pages { get; }\n    public bool Finished { get; private set; }\n\n    public Book(string title, int pages)\n    {\n        Title = title;\n        Pages = pages;\n    }\n\n    public void MarkFinished()\n    {\n        Finished = true;\n    }\n\n    public string Describe()\n    {\n        if (Finished)\n        {\n            return $\"{Title} (finished)\";\n        }\n        return $\"{Title} ({Pages} pages)\";\n    }\n}\n",
           "mode": "types",
           "rules": [],
@@ -3240,7 +3243,7 @@
             "A record gives you the constructor, the properties and value equality in one line.",
             "Declare public record Slot(string Day, int Hour);. Clash can compare with ==, and NextHour can use with."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public class Slot\n{\n    public string Day { get; } = \"\";\n    public int Hour { get; }\n\n    public Slot(string day, int hour)\n    {\n    }\n}\n\npublic static class Slots\n{\n    public static bool Clash(Slot firstSlot, Slot secondSlot)\n    {\n        return false;\n    }\n\n    public static Slot NextHour(Slot slot)\n    {\n        return slot;\n    }\n}\n",
           "solution": "public record Slot(string Day, int Hour);\n\npublic static class Slots\n{\n    public static bool Clash(Slot firstSlot, Slot secondSlot)\n    {\n        return firstSlot == secondSlot;\n    }\n\n    public static Slot NextHour(Slot slot)\n    {\n        return slot with { Hour = slot.Hour + 1 };\n    }\n}\n",
           "mode": "types",
           "rules": [],
@@ -3558,7 +3561,7 @@
             "Test for null before you compare the number.",
             "Return early for null, then for 0, then for 1, and build the last text with the number."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static string DueText(int? daysUntilDue)\n{\n    return \"\";\n}\n",
           "solution": "public static string DueText(int? daysUntilDue)\n{\n    if (daysUntilDue == null)\n    {\n        return \"no due date\";\n    }\n    if (daysUntilDue == 0)\n    {\n        return \"due today\";\n    }\n    if (daysUntilDue == 1)\n    {\n        return \"due tomorrow\";\n    }\n    return $\"due in {daysUntilDue} days\";\n}\n",
           "mode": "members",
           "rules": [],
@@ -3862,7 +3865,7 @@
             "Find out whether the key exists before deciding what to return.",
             "Use TryGetValue. Return the value it found when it returns true, and -1 when it returns false."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static int StockFor(Dictionary<string, int> stock, string itemName)\n{\n    return 0;\n}\n",
           "solution": "public static int StockFor(Dictionary<string, int> stock, string itemName)\n{\n    if (stock.TryGetValue(itemName, out int stockCount))\n    {\n        return stockCount;\n    }\n    return -1;\n}\n",
           "mode": "members",
           "rules": [],
@@ -4472,7 +4475,7 @@
             "Each genre needs one total, built from the Minutes of that genre's unwatched movies.",
             "Filter with Where, group with GroupBy on Genre, then build the dictionary from each group's Key and its Sum of Minutes."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static Dictionary<string, int> MinutesByGenre(List<Movie> movies)\n{\n    return new Dictionary<string, int>();\n}\n",
           "solution": "public static Dictionary<string, int> MinutesByGenre(List<Movie> movies)\n{\n    return movies\n        .Where(movie => !movie.Watched)\n        .GroupBy(movie => movie.Genre)\n        .ToDictionary(group => group.Key, group => group.Sum(movie => movie.Minutes));\n}\n",
           "mode": "members",
           "rules": [
@@ -4762,7 +4765,7 @@
             "Pass title to the base constructor. Override Label rather than hiding it.",
             "Use : base(title), assign Hours, and override Label. In Notices.Labels, loop over notices and call each Label()."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public class UrgentNotice : Notice\n{\n    public int Hours { get; }\n\n    public UrgentNotice(string title, int hours) : base(title)\n    {\n    }\n\n    public override string Label()\n    {\n        return \"\";\n    }\n}\n\npublic static class Notices\n{\n    public static List<string> Labels(List<Notice> notices)\n    {\n        return new List<string>();\n    }\n}\n",
           "solution": "public class UrgentNotice : Notice\n{\n    public int Hours { get; }\n\n    public UrgentNotice(string title, int hours) : base(title)\n    {\n        Hours = hours;\n    }\n\n    public override string Label()\n    {\n        return $\"{Title} (within {Hours} h)\";\n    }\n}\n\npublic static class Notices\n{\n    public static List<string> Labels(List<Notice> notices)\n    {\n        List<string> labels = new List<string>();\n        foreach (Notice notice in notices)\n        {\n            labels.Add(notice.Label());\n        }\n        return labels;\n    }\n}\n",
           "mode": "types",
           "rules": [],
@@ -5112,7 +5115,7 @@
             "The first matching arm wins, so write the arms in the same order as the rules in the prompt.",
             "Use { Minutes: 0 }, then { Urgent: true }, then { Minutes: < 30 }, then _ for everything else."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static string Lane(Order order)\n{\n    return \"\";\n}\n",
           "solution": "public static string Lane(Order order) => order switch\n{\n    { Minutes: 0 } => \"skip\",\n    { Urgent: true } => \"now\",\n    { Minutes: < 30 } => \"quick\",\n    _ => \"plan\"\n};\n",
           "mode": "members",
           "rules": [],
@@ -5157,7 +5160,7 @@
             "Add needs the old count and its Amount. Set needs only its Value.",
             "Write one arm per type: `Add addEdit => ...`, `Set setEdit => ...`, and _ => count for Keep."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static int Next(int count, Edit edit)\n{\n    return 0;\n}\n",
           "solution": "public static int Next(int count, Edit edit) => edit switch\n{\n    Add addEdit => count + addEdit.Amount,\n    Set setEdit => setEdit.Value,\n    _ => count\n};\n",
           "mode": "members",
           "rules": [],
@@ -5489,7 +5492,7 @@
             "Use int.TryParse before testing whether the parsed number is negative.",
             "If TryParse returns false, return Parsed(false, 0, \"not a number\"). Otherwise reject negative minutes, keeping zero as a valid result."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static Parsed ParseMinutes(string text)\n{\n    return new Parsed(false, 0, \"\");\n}\n",
           "solution": "public static Parsed ParseMinutes(string text)\n{\n    if (!int.TryParse(text, out int minutes))\n    {\n        return new Parsed(false, 0, \"not a number\");\n    }\n    return minutes < 0 ? new Parsed(false, 0, \"negative\") : new Parsed(true, minutes, \"\");\n}\n",
           "mode": "members",
           "rules": [],
@@ -5585,7 +5588,7 @@
             "A failed read must keep its FormatException and dispose the reader."
           ],
           "feedback": "Check successful return and failure separately. Both paths must dispose the reader, and the failure must still reach the caller.",
-          "starter": "// Write ReadText from the prompt.\n",
+          "starter": "public static string ReadText(string key)\n{\n    return \"\";\n}\n",
           "solution": "public static string ReadText(string key)\n{\n    using var reader = LocalReader.Open(key);\n    return reader.Read();\n}\n",
           "mode": "members",
           "rules": [],
@@ -5815,7 +5818,7 @@
             "ValueOr should decide by Ok. A successful outcome can hold 0 or empty text as a real value.",
             "Success: new Outcome<T>(true, value, \"\"). Failure: new Outcome<T>(false, fallback, error). ValueOr: test outcome.Ok."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public record Outcome<T>(bool Ok, T Value, string Error);\n\npublic static class Outcomes\n{\n    public static Outcome<T> Success<T>(T value)\n    {\n        return new Outcome<T>(false, value, \"\");\n    }\n\n    public static Outcome<T> Failure<T>(T fallback, string error)\n    {\n        return new Outcome<T>(false, fallback, \"\");\n    }\n\n    public static T ValueOr<T>(Outcome<T> outcome, T fallback)\n    {\n        return fallback;\n    }\n}\n",
           "solution": "public record Outcome<T>(bool Ok, T Value, string Error);\n\npublic static class Outcomes\n{\n    public static Outcome<T> Success<T>(T value)\n    {\n        return new Outcome<T>(true, value, \"\");\n    }\n\n    public static Outcome<T> Failure<T>(T fallback, string error)\n    {\n        return new Outcome<T>(false, fallback, error);\n    }\n\n    public static T ValueOr<T>(Outcome<T> outcome, T fallback)\n    {\n        if (outcome.Ok)\n        {\n            return outcome.Value;\n        }\n        return fallback;\n    }\n}\n",
           "mode": "types",
           "rules": [],
@@ -6146,7 +6149,7 @@
             "Put the await inside a try block and catch the one exception type that means offline.",
             "Return the awaited count from the try. In catch (InvalidOperationException), return fallback. Do not test the count."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static async Task<int> CountOrAsync(string shop, int fallback)\n{\n    return 0;\n}\n",
           "solution": "public static async Task<int> CountOrAsync(string shop, int fallback)\n{\n    try\n    {\n        return await Source.CountAsync(shop);\n    }\n    catch (InvalidOperationException)\n    {\n        return fallback;\n    }\n}\n",
           "mode": "members",
           "rules": [],
@@ -6247,7 +6250,7 @@
             "A cancellation requested while reads are pending must reach both reads and cancel the returned task."
           ],
           "feedback": "Check when each read starts, which token it receives, and whether the returned task keeps cancellation and failure.",
-          "starter": "// Write TotalTogetherAsync from the prompt.\n",
+          "starter": "public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)\n{\n    return 0;\n}\n",
           "solution": "public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)\n{\n    Task<int> firstReadTask = PairSource.ReadAsync(firstShop, cancellationToken);\n    Task<int> secondReadTask = PairSource.ReadAsync(secondShop, cancellationToken);\n    int[] counts = await Task.WhenAll(firstReadTask, secondReadTask);\n    return counts[0] + counts[1];\n}\n",
           "mode": "members",
           "rules": [],
@@ -6488,7 +6491,7 @@
             "A list with only positive numbers gives the same answer for all three candidates. Include a 0 and a negative number.",
             "Call candidate with a list such as 3, 0, -2, 5 and compare the result with 2, the correct count."
           ],
-          "starter": "// Write the declarations and code described in the prompt.\n",
+          "starter": "public static bool CountCheck(Func<List<int>, int> candidate)\n{\n    return true;\n}\n",
           "solution": "public static bool CountCheck(Func<List<int>, int> candidate)\n{\n    return candidate(new List<int> { 3, 0, -2, 5 }) == 2\n        && candidate(new List<int>()) == 0;\n}\n",
           "mode": "members",
           "rules": [],

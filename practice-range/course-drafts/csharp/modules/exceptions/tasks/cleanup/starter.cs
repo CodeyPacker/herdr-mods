@@ -1,1 +1,4 @@
-// Write ReadText from the prompt.
+public static string ReadText(string key)
+{
+    return "";
+}

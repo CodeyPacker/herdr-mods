@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import { runProcess } from "../../process.mjs";
-import { exerciseSource, legacyAnswer, checkingSource, scratchSource, suppliedSource } from "./source.mjs";
+import { exerciseSource, legacyAnswer, checkingSource, scratchSource, suppliedSource, courseSource, answerSource } from "./source.mjs";
+
+export { answerSource } from "./source.mjs";
 
 const packDirectory = dirname(fileURLToPath(import.meta.url));
 const processEnvironment = { DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1" };
@@ -81,7 +83,7 @@ export function scratchStarter() {
  * type declarations, so members are wrapped in their Practice class and types get a statement to start from.
  */
 export function scratchFromAnswer(exercise, answer) {
-  const body = answer.trimEnd();
+  const body = answerSource(answer, exercise).trimEnd();
   const supplied = exercise.declarations ? `\n\n// Supplied by the exercise:\n${exercise.declarations.trimEnd()}` : "";
   if (exercise.mode === "members") {
     const indented = body.split("\n").map(line => line ? `    ${line}` : line).join("\n");
@@ -189,10 +191,14 @@ export async function checkAnswer(root, exercise, answer, checker, { timeout = 5
 export async function prepareWorkspace(file, sdk, exercise) {
   // Editor-only project. Validation is performed against a fresh generated harness, never
   // against editable project files or assertions inside the learner's workspace.
-  // A course task (it carries fixtures) has its own folder, so the editor can also be given the
-  // task's supplied code and, for statements, a program to put them in. Practice is unchanged.
+  // Course tasks show their supplied code in the answer file. Only standard imports remain
+  // in the companion file. Direct practice keeps its existing workspace format.
   const course = Array.isArray(exercise?.fixtures);
   const program = course && exercise.mode !== "members" && exercise.mode !== "types" ? "<OutputType>Exe</OutputType>" : "";
   await writeIfChanged(join(dirname(file), "Practice.csproj"), `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net${sdk.major}.0</TargetFramework><LangVersion>latest</LangVersion><Nullable>enable</Nullable>${program}</PropertyGroup></Project>`);
-  if (course) await writeIfChanged(join(dirname(file), "Supplied.cs"), suppliedSource(exercise));
+  if (course) {
+    const answer = await readFile(file, "utf8");
+    await writeIfChanged(file, courseSource(exercise, answer));
+    await writeIfChanged(join(dirname(file), "Supplied.cs"), suppliedSource({ declarations: "" }));
+  }
 }

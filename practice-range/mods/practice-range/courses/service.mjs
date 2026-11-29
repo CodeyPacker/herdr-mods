@@ -18,6 +18,10 @@ import { canMigrate, migrateEnrollment, readMigration } from "./migrate.mjs";
 import { sortCourses } from "./catalog.js";
 
 const hash = source => createHash("sha256").update(typeof source === "string" ? source : JSON.stringify(source)).digest("hex");
+async function hashAnswer(pack, task, source) {
+  const runner = await loadLanguageRunner(pack.languageId);
+  return hash(typeof source === "string" && runner.answerSource ? runner.answerSource(source, task) : source);
+}
 export const enrollmentDirectory = (root, pack) => join(root, "courses", courseFolderName(pack.id), pack.contentVersion);
 const answerPath = (directory, task, language, review) => join(directory, "answers", ...(review ? ["_review", review.id] : []), task.id.split("/").at(-1), task.workspace?.editable[0].file ?? language.answerFile);
 const newTaskProgress = () => ({ attempts: 0, passes: 0, independentPasses: 0, hintCount: 0, answerShown: false, aiHelp: false, history: [] });
@@ -118,7 +122,20 @@ async function prepareTask(directory, pack, task, state) {
   const file = answerPath(directory, task, language, state.review);
   await mkdir(dirname(file), { recursive: true });
   await writeStarters(file, task, true);
+  const before = pack.languageId === "csharp" ? await readFile(file, "utf8") : null;
   await runner.prepareWorkspace(file, runtime, { ...task, declarations: task.fixtures[0].declarations });
+  if (before !== null) {
+    const after = await readFile(file, "utf8");
+    if (before !== after) {
+      const oldHash = await hashAnswer(pack, task, before), newHash = await hashAnswer(pack, task, after);
+      const progress = taskProgress(state, task.id);
+      if (progress?.initialHash === oldHash) progress.initialHash = newHash;
+      if (progress?.checkedHash === oldHash) {
+        progress.checkedHash = newHash;
+        if (progress.result) progress.result.sourceHash = newHash;
+      }
+    }
+  }
   return file;
 }
 
@@ -142,6 +159,7 @@ export async function checkTask(root, pack, task, source, run) {
   for (const fixture of task.fixtures) {
     const { fixtures: _fixtures, ...exercise } = task;
     const result = await runner(root, { ...exercise, declarations: fixture.declarations,
+      ...(pack.languageId === "csharp" ? { editorDeclarations: task.fixtures[0].declarations } : {}),
       modules: { ...task.modules, ...(task.workspace ? source : {}) } }, task.workspace ? task.workspace.entry : source);
     fixtures.push({ id: fixture.id, ...result, details: result.details.map(detail => {
       const match = detail.match(/^Check (\d+) failed:/);
@@ -294,18 +312,28 @@ export async function courseCommand(root, action, request = {}, options = {}) {
           for (const editable of task.workspace.editable) await copyFile(join(dirname(answer), editable.file), join(backup, stamp, editable.file));
         } else await copyFile(answer, join(backup, `${stamp}${language.fileExtension}`));
         await writeStarters(answer, task);
+        await prepareTask(directory, pack, task, state);
         progress.hintCount = 0; progress.answerShown = false; progress.aiHelp = false; progress.result = null; progress.checkedHash = null;
+        progress.previewResult = null;
         progress.initialHash = hash(starters(task));
       } else {
-        const source = await readAnswer(answer, task), sourceHash = hash(source);
+        const source = await readAnswer(answer, task), sourceHash = await hashAnswer(pack, task, source);
         const duplicate = progress.checkedHash === sourceHash;
-        if (!duplicate && !(action === "check-saved" && !progress.checkedHash && sourceHash === progress.initialHash)) {
+        const preview = action === "check-saved" && !progress.checkedHash && sourceHash === progress.initialHash;
+        const previewed = preview && progress.previewResult?.sourceHash === sourceHash;
+        if (!duplicate && !previewed) {
           const checks = join(directory, "checks");
           await mkdir(checks, { recursive: true });
           const result = await checkTask(checks, pack, task, source);
-          const currentHash = hash(await readAnswer(answer, task));
+          const currentHash = await hashAnswer(pack, task, await readAnswer(answer, task));
           // A newer save will be checked next. Never record a stale verdict as a current pass.
           if (currentHash !== sourceHash) return { ...await snapshot(root, pack, state, directory), pendingSave: true };
+          if (preview) {
+            progress.previewResult = { ...result, sourceHash, assisted: false };
+            await persist();
+            return snapshot(root, pack, state, directory, extras.error, await updateFor(root, shipped));
+          }
+          progress.previewResult = null;
           const assisted = progress.hintCount > 0 || progress.answerShown || Boolean(progress.aiHelp);
           const attempt = { at: Date.now(), sourceHash, passed: result.passed, assisted,
             hintCount: progress.hintCount, answerShown: progress.answerShown, aiHelp: Boolean(progress.aiHelp) };
@@ -377,7 +405,8 @@ async function snapshot(root, pack, state, directory, extrasError, update = null
   });
   const lessons = pack.lessons.map(lesson => ({ ...lesson, tasks: lesson.tasks.map(view), extraTasks: (lesson.extraTasks ?? []).map(view) }));
   const readiness = (pack.readiness ?? []).map(group => ({ ...group, task: view(group.task) }));
-  const sourceHash = file ? hash(await readAnswer(file, active)) : null;
+  const sourceHash = file ? await hashAnswer(pack, active, await readAnswer(file, active)) : null;
+  const visibleResult = progress?.previewResult ?? progress?.result;
   return { course: { id: pack.id, title: pack.title, contentVersion: pack.contentVersion, languageId: pack.languageId, codeFence: language?.codeFence ?? "text", reading: pack.kind === "reading",
     preview: pack.preview === true, modules: pack.modules, lessons, readiness,
     project: pack.project && typeof pack.project === "object" ? pack.project : null },
@@ -389,7 +418,7 @@ async function snapshot(root, pack, state, directory, extrasError, update = null
     profile: await readLearningProfile(root),
     repoLessons: await readRepoLessons(directory),
     file, folder: file ? dirname(file) : null, sourceHash,
-    stale: Boolean(progress?.result && progress.result.sourceHash !== sourceHash) };
+    stale: Boolean(visibleResult && visibleResult.sourceHash !== sourceHash) };
 }
 
 export { fresh as createEnrollment, newTaskProgress, validateState };

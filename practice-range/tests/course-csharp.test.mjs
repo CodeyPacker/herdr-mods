@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { courseCommand } from "../mods/practice-range/courses/service.mjs";
 import { loadCourse, listCourses, taskFor } from "../mods/practice-range/courses/loader.mjs";
 import { canMigrate, migrateState } from "../mods/practice-range/courses/migrate.mjs";
+import { courseSource } from "../mods/practice-range/languages/csharp/source.mjs";
 
 const courseId = "course:cs-foundations", moduleId = `${courseId}/module/values`;
 /** Compiler errors from building the editor project in a folder, or "" when it builds. */
@@ -160,16 +161,19 @@ test("a C# course runs examples and checks a saved answer against every case", {
   await run("open", { moduleId, step: stepWith(moduleId, taskId) });
   state = await run("task", { taskId });
   assert.match(state.file, /Exercise\.cs$/);
+  assert.match(await readFile(state.file, "utf8"), /int morningSteps = 6000;[\s\S]*int afternoonSteps = 2500;/);
   assert.doesNotMatch(state.file, /%/, "MSBuild misreads % in a path, which would break the C# editor project beside the answer");
   state = await run("check-saved", { taskId });
   assert.equal(state.enrollment.tasks[taskId].attempts, 0, "An unchanged starter is not an attempt");
+  assert.match(JSON.stringify(state.enrollment.tasks[taskId].previewResult), /6000/);
+  assert.equal(state.enrollment.tasks[taskId].previewResult.fixtures.length, 3);
   await writeFile(state.file, "int totalSteps = morningSteps;\nConsole.WriteLine(totalSteps);\ntotalSteps = afternoonSteps;\nConsole.WriteLine(totalSteps);\n");
   state = await run("check", { taskId });
   let progress = state.enrollment.tasks[taskId];
   assert.equal(progress.result.passed, false);
   assert.match(JSON.stringify(progress.result), /Case morning/);
   assert.match(JSON.stringify(progress.result), /Check 1 failed: The output must be the morning steps/, "A failed check shows its plain label");
-  await writeFile(state.file, task.solution);
+  await writeFile(state.file, courseSource({ ...task, declarations: task.fixtures[0].declarations }, task.solution));
   state = await run("check", { taskId });
   progress = state.enrollment.tasks[taskId];
   assert.equal(progress.result.passed, true);
@@ -182,16 +186,20 @@ test("a C# course runs examples and checks a saved answer against every case", {
   const laneId = `${courseId}/task/patterns-lane`;
   await run("open", { moduleId: `${courseId}/module/patterns`, step: stepWith(`${courseId}/module/patterns`, laneId) });
   state = await run("task", { taskId: laneId });
-  await writeFile(state.file, taskFor(pack, laneId).task.solution);
+  assert.match(await readFile(state.file, "utf8"), /public record Order[\s\S]*public static class Practice/);
+  const lane = taskFor(pack, laneId).task;
+  await writeFile(state.file, courseSource({ ...lane, declarations: lane.fixtures[0].declarations }, lane.solution));
   state = await run("check", { taskId: laneId });
   assert.equal(state.enrollment.tasks[laneId].result.passed, true);
   assert.equal(state.enrollment.tasks[laneId].independentPasses, 1);
+  assert.equal(editorBuild(dirname(state.file)), "", "A correct members answer must build with its visible types and class wrapper");
 
   // A types task: the answer and the supplied interface build together in the editor project.
   const sourceId = `${courseId}/task/interfaces-fixed-source`;
   await run("open", { moduleId: `${courseId}/module/interfaces`, step: stepWith(`${courseId}/module/interfaces`, sourceId) });
   state = await run("task", { taskId: sourceId });
-  assert.match(await readFile(join(dirname(state.file), "Supplied.cs"), "utf8"), /global using System\.Linq;[\s\S]*public interface ISongSource/);
+  assert.match(await readFile(state.file, "utf8"), /public interface ISongSource/);
+  assert.doesNotMatch(await readFile(join(dirname(state.file), "Supplied.cs"), "utf8"), /ISongSource/);
   assert.equal(editorBuild(dirname(state.file)), "", "A types starter must build in the editor project with its supplied interface");
 
   // The last module's task: a learner-written check run against faulty and correct candidates.

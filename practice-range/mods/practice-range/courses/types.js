@@ -14,7 +14,7 @@
  * @typedef {{ choice: number, correct: boolean, attempts: number, at: number }} QuestionProgress
  * @typedef {{ passed: boolean, title: string, details: string[], assisted: boolean }} CourseResult
  * @typedef {{ attempts: number, passes: number, independentPasses: number, hintCount: number,
- *   answerShown: boolean, result?: CourseResult }} TaskProgress
+ *   answerShown: boolean, result?: CourseResult, previewResult?: CourseResult | null }} TaskProgress
  * @typedef {{ course: { id: string, title: string, languageId: string, contentVersion: string, preview: boolean,
  *   modules: Module[], lessons: Lesson[], codeFence?: string, reading?: boolean,
  *   readiness?: {id: string, title: string, modules: string[], task: Task}[], project?: {id: string, title: string, checkpoints: {id: string, title: string, module: string, taskId: string | null}[]} | null },

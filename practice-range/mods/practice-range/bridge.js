@@ -166,7 +166,7 @@ async function tutorCommand(action, value) {
   const timeout = action === "generate-extra-practice" ? 360000 : 150000;
   const result = await exec("node", [`${appHome()}/mods/practice-range/tutor/service.mjs`, practiceDirectory(), `${appHome()}/practice-range.json`, action, value], { timeout });
   let data;
-  try { data = JSON.parse(result.stdout); } catch { throw new Error("The tutor could not respond. Check your CLI installation and sign-in."); }
+  try { data = JSON.parse(result.stdout); } catch { throw new Error(result.stderr?.trim() || "The tutor runner did not return a response. Try again."); }
   if (result.code !== 0 || data.error) throw new Error(data.error || "The tutor request failed.");
   return data;
 }

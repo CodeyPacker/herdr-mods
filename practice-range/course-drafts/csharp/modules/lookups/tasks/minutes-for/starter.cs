@@ -1,1 +1,4 @@
-// Write the declarations and code described in the prompt.
+public static int StockFor(Dictionary<string, int> stock, string itemName)
+{
+    return 0;
+}

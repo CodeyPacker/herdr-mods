@@ -1,1 +1,4 @@
-// Write the declarations and code described in the prompt.
+public static async Task<int> CountOrAsync(string shop, int fallback)
+{
+    return 0;
+}

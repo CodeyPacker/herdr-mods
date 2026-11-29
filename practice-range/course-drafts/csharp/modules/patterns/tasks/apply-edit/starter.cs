@@ -1,1 +1,4 @@
-// Write the declarations and code described in the prompt.
+public static int Next(int count, Edit edit)
+{
+    return 0;
+}

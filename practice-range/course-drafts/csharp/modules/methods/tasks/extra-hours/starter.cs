@@ -1,1 +1,4 @@
-// Write the declarations and code described in the prompt.
+public static double ExtraHours(double bookedHours, double includedHours)
+{
+    return 0;
+}

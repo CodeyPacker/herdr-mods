@@ -1,1 +1,2 @@
-// Print the two lines here.
+Console.WriteLine("");
+Console.WriteLine("");

@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import vm from "node:vm";
+import { outputText } from "../mods/practice-range/output.js";
+import { courseCommand, enrollmentDirectory, newTaskProgress } from "../mods/practice-range/courses/service.mjs";
+import { loadCourse } from "../mods/practice-range/courses/loader.mjs";
 
 const viewSource = (await readFile(new URL("../mods/practice-range/main.js", import.meta.url), "utf8"))
   .replace(/^import .*;\r?\n/gm, "")
@@ -25,7 +30,9 @@ function harness(editor) {
     automaticEditorStarted: true, cancelTutor() {}, updateOutput: async () => {},
     openEditor() { opened.push(this.editorTarget().file); this.automaticEditorStarted = true; },
   });
-  Object.assign(courses, { host: view, page: "lesson", busy: "", error: "", data: null, startWatch() {}, pause() {} });
+  Object.assign(courses, { host: view, page: "lesson", busy: "", error: "", data: null,
+    profile: { configured: false, knownLanguages: [] }, knownInput: { value: () => "", set_value() {} },
+    startWatch() {}, pause() {} });
   return { view, courses, opened, context, cx: { notify() {} } };
 }
 
@@ -115,4 +122,135 @@ test("a successful course update refreshes catalog versions before returning to 
   courses.back(cx);
   assert.equal(courses.page, "catalog");
   assert.equal(courses.catalog[0], current, "Back must show the refreshed summary, without its update button");
+});
+
+test("the Neovim output pane displays an ungraded starter run", async () => {
+  const { view, courses, context } = harness("neovim");
+  const rendered = [];
+  Object.assign(context, {
+    outputText,
+    neovimOutputCommands: (_visible, text) => [text],
+    neovimCommands: async (_server, commands) => rendered.push(...commands),
+  });
+  Object.assign(view, { server: "editor-server", layout: { output: true } });
+  courses.page = "task";
+  courses.data = { enrollment: { activeTask: "steps", tasks: { steps: { previewResult: {
+    title: "Some cases need a correction", fixtures: [{ id: "morning", title: "Printed output", details: ["6000\n6000"] }],
+  } } } } };
+  await context.Syntax.prototype.updateOutput.call(view);
+  assert.match(rendered[0], /6000\n6000/);
+  assert.doesNotMatch(rendered[0], /Save your file/);
+});
+
+function lessonHarness(steps, tasks, current = 0) {
+  const h = harness("neovim"), calls = [], jobs = [];
+  const lesson = { id: "values", steps };
+  h.courses.page = "lesson";
+  h.courses.data = { course: { lessons: [lesson] }, enrollment: { position: { moduleId: "values", step: current }, tasks } };
+  h.courses.dispatch = async (action, request) => { calls.push({ action, ...request }); };
+  h.courses.run = (action, request) => calls.push({ action, ...request });
+  h.cx.spawn = callback => jobs.push(callback(h.cx));
+  return { ...h, calls, jobs };
+}
+
+test("Continue skips the completed two-exercise launch page and reaches the next unfinished exercise", async () => {
+  const h = lessonHarness([
+    { kind: "modification", task: "walk" },
+    { kind: "independent", tasks: ["bill", "weather"] },
+    { kind: "debugging", task: "money" },
+  ], { walk: { passes: 1 }, bill: { passes: 1 }, weather: { passes: 1 } });
+  h.courses.advance(1, h.cx);
+  await Promise.all(h.jobs);
+  assert.deepEqual(h.calls, [
+    { action: "seen", moduleId: "values", step: 0 },
+    { action: "seen", moduleId: "values", step: 1 },
+    { action: "open", moduleId: "values", step: 2 },
+  ]);
+});
+
+test("unfinished tasks and teaching steps remain in the lesson flow", async () => {
+  for (const step of [
+    { kind: "independent", tasks: ["bill", "unfinished"] },
+    { kind: "prediction", task: "bill" },
+    { kind: "independent", task: "bill", questions: ["prediction"] },
+    { kind: "modification", task: "bill", example: "new-example" },
+    { kind: "debugging", task: "bill", examples: ["new-example"] },
+  ]) {
+    const h = lessonHarness([{}, step, {}], { bill: { passes: 1 } });
+    h.courses.advance(1, h.cx);
+    await Promise.all(h.jobs);
+    assert.deepEqual(h.calls, [
+      { action: "seen", moduleId: "values", step: 0 },
+      { action: "open", moduleId: "values", step: 1 },
+    ]);
+  }
+});
+
+test("Previous skips a completed exercise page to reach earlier teaching material", async () => {
+  const h = lessonHarness([{}, { kind: "independent", task: "bill" }, {}], { bill: { passes: 1 } }, 2);
+  h.courses.advance(-1, h.cx);
+  await Promise.all(h.jobs);
+  assert.deepEqual(h.calls, [{ action: "open", moduleId: "values", step: 0 }]);
+});
+
+test("completed exercise pages at the end finish the module without reopening them", async () => {
+  const h = lessonHarness([{}, { kind: "independent", task: "bill" }], { bill: { passes: 1 } });
+  h.courses.advance(1, h.cx);
+  await Promise.all(h.jobs);
+  assert.deepEqual(h.calls, [
+    { action: "seen", moduleId: "values", step: 0 },
+    { action: "seen", moduleId: "values", step: 1 },
+  ]);
+  assert.equal(h.courses.page, "modules");
+});
+
+test("returning from the final passed exercise finishes the module without a redundant launch page", async () => {
+  const h = lessonHarness([{}, { kind: "debugging", task: "money" }], { money: { passes: 1 } }, 1);
+  h.courses.page = "task";
+  h.courses.back(h.cx);
+  await Promise.all(h.jobs);
+  assert.deepEqual(h.calls, [{ action: "seen", moduleId: "values", step: 1 }]);
+  assert.equal(h.courses.page, "modules");
+});
+
+test("returning from a passed exercise continues to unread teaching material", async () => {
+  const h = lessonHarness([{ kind: "modification", task: "walk" }, { kind: "explanation", text: "New material" }], { walk: { passes: 1 } });
+  h.courses.page = "task";
+  h.courses.back(h.cx);
+  await Promise.all(h.jobs);
+  assert.deepEqual(h.calls, [
+    { action: "seen", moduleId: "values", step: 0 },
+    { action: "open", moduleId: "values", step: 1 },
+  ]);
+});
+
+test("returning from an unfinished exercise still shows its launch page", async () => {
+  const h = lessonHarness([{ kind: "debugging", task: "money" }], { money: { passes: 0 } });
+  h.courses.page = "task";
+  h.courses.back(h.cx);
+  await Promise.all(h.jobs);
+  assert.deepEqual(h.calls, [{ action: "open", moduleId: "values", step: 0 }]);
+});
+
+for (const action of ["open", "status"]) test(`${action} skips the saved completed final C# step using the real course service`, async t => {
+  const root = await mkdtemp(join(tmpdir(), "practice-completed-lesson-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const courseId = "course:cs-foundations", moduleId = `${courseId}/module/values`;
+  const pack = await loadCourse(courseId);
+  const lesson = pack.lessons.find(lesson => lesson.id === moduleId), step = lesson.steps.length - 1;
+  const state = await courseCommand(root, "enroll", { courseId });
+  state.enrollment.position = { moduleId, step };
+  state.enrollment.modules[moduleId] = { seen: Array.from({ length: step }, (_, index) => index), questions: {} };
+  for (const task of lesson.tasks) state.enrollment.tasks[task.id] = { ...newTaskProgress(), attempts: 1, passes: 1, independentPasses: 1 };
+  await writeFile(join(enrollmentDirectory(root, pack), "enrollment.json"), JSON.stringify(state.enrollment));
+  const h = harness("neovim");
+  h.context.courseCommand = (next, request) => courseCommand(root, next, request);
+  h.courses.page = "lesson";
+  h.courses.data = state;
+  await h.courses.dispatch(action, { moduleId, step }, h.cx);
+  assert.equal(h.courses.error, "");
+  assert.equal(h.courses.page, "modules", "A completed final task must not open its launch page again");
+  const saved = await courseCommand(root, "status", { courseId });
+  assert.ok(saved.enrollment.modules[moduleId].seen.includes(step));
+  assert.equal(saved.enrollment.tasks[lesson.tasks[0].id].passes, 1);
 });

@@ -473,7 +473,10 @@
       "0.2.0-preview.2",
       "0.3.0-preview.1",
       "0.4.0-preview.1",
-      "0.5.0-preview.1"
+      "0.5.0-preview.1",
+      "0.5.1-preview.1",
+      "0.5.2-preview.1",
+      "0.5.3-preview.1"
     ],
     "replacements": [
       {
@@ -518,7 +521,7 @@
       }
     ]
   },
-  "runtimeContentVersion": "0.5.1-preview.1",
+  "runtimeContentVersion": "0.5.4-preview.1",
   "readiness": [
     {
       "id": "R1",

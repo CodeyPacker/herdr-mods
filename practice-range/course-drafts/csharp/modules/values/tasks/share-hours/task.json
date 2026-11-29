@@ -6,7 +6,7 @@
     "number-types",
     "variable"
   ],
-  "prompt": "`billDollars` is a supplied whole number of dollars. `personCount` is a supplied whole number of people, at least 1. Declare a `double` named `shareDollars` that holds the bill split evenly between the people, keeping any fraction. With a bill of 7 and 2 people, `shareDollars` is 3.5.",
+  "prompt": "The exercise provides two `int` inputs: `billDollars` (the bill in whole dollars) and `personCount` (the number of people, at least 1). Use these names directly in your code. You do not need to declare them. Write code that declares a `double` named `shareDollars` and calculates each person's share, keeping any fraction. For example, when `billDollars` is 7 and `personCount` is 2, `shareDollars` should be 3.5. Your code must also work when the inputs change.",
   "hints": [
     "What does / give when both sides are int?",
     "One side of the division must be a double before the division happens.",

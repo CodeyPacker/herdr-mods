@@ -1,1 +1,3 @@
-// Write the declarations and code described in the prompt.
+Console.WriteLine("");
+Console.WriteLine("");
+Console.WriteLine("");

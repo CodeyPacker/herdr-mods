@@ -1,1 +1,4 @@
-// Write the declarations and code described in the prompt.
+public static Parsed ParseMinutes(string text)
+{
+    return new Parsed(false, 0, "");
+}

@@ -247,6 +247,10 @@ export class CoursePanel {
       if (action === "enroll" && this.host.settingsOpen) { this.host.closeSettings(cx); this.host.screen = "courses"; }
     } catch (error) { this.error = error instanceof Error ? error.message : String(error); }
     finally { this.busy = ""; await this.host.updateOutput(); cx.notify(); }
+    if (!this.error && this.page === "lesson" && ["open", "status"].includes(action) && this.data?.enrollment.position &&
+      this.completedExerciseStep(this.lesson()?.steps[this.data.enrollment.position.step])) {
+      await this.advanceLesson(1, cx);
+    }
     if (!this.error && this.page === "task") this.host.startAutomaticEditor(cx);
     if (this.openAfterList) {
       const courseId = this.openAfterList;
@@ -340,17 +344,34 @@ export class CoursePanel {
     this.host.perform("language", languageId, cx);
   }
 
+  /** @param {any} step */
+  completedExerciseStep(step) {
+    if (!step) return false;
+    const tasks = [...(step.tasks ?? []), ...(step.task ? [step.task] : [])];
+    return ["modification", "independent", "debugging"].includes(step.kind) && tasks.length > 0 &&
+      !step.example && !step.examples?.length && !step.questions?.length &&
+      tasks.every(id => this.data.enrollment.tasks[id]?.passes > 0);
+  }
+
   /** @param {number} by @param {Context} cx */
   advance(by, cx) {
+    cx.spawn(cx => this.advanceLesson(by, cx));
+  }
+
+  /** @param {number} by @param {Context} cx */
+  async advanceLesson(by, cx) {
     const position = this.data?.enrollment.position, lesson = this.lesson();
     if (!position || !lesson || this.busy) return;
-    cx.spawn(async cx => {
-      if (by > 0) await this.dispatch("seen", { moduleId: lesson.id, step: position.step }, cx);
+    if (by > 0) await this.dispatch("seen", { moduleId: lesson.id, step: position.step }, cx);
+    if (this.error) return;
+    let step = position.step + by;
+    while (this.completedExerciseStep(lesson.steps[step])) {
+      if (by > 0) await this.dispatch("seen", { moduleId: lesson.id, step }, cx);
       if (this.error) return;
-      const step = position.step + by;
-      if (!lesson.steps[step]) { this.page = "modules"; this.pause(); cx.notify(); }
-      else await this.dispatch("open", { moduleId: lesson.id, step }, cx);
-    });
+      step += by > 0 ? 1 : -1;
+    }
+    if (!lesson.steps[step]) { this.page = "modules"; this.pause(); cx.notify(); }
+    else await this.dispatch("open", { moduleId: lesson.id, step }, cx);
   }
 
   /** @param {import("gpui-kit").KeyEvent} event @param {Context} cx */
@@ -398,7 +419,13 @@ export class CoursePanel {
     else if (this.page === "source") this.page = this.sourceReturnPage;
     else if (this.page !== "catalog" && this.data?.enrollment.review) this.run("review-end", {}, cx);
     else if (this.page === "task" && this.isReadiness(this.data?.enrollment.activeTask)) { this.page = "modules"; this.pause(); }
-    else if (this.page === "task" && this.data?.enrollment.position) this.run("open", this.data.enrollment.position, cx);
+    else if (this.page === "task" && this.data?.enrollment.position) {
+      if (this.completedExerciseStep(this.lesson()?.steps[this.data.enrollment.position.step])) {
+        this.page = "lesson";
+        this.pause();
+        this.advance(1, cx);
+      } else this.run("open", this.data.enrollment.position, cx);
+    }
     else if (this.page === "lesson" || this.page === "repo-lesson") { this.page = "modules"; this.pause(); }
     else if (this.page === "modules") { this.page = "catalog"; this.pause(); }
     else {
@@ -971,12 +998,13 @@ export class CoursePanel {
       .child(keyButton(t, "course-reset-cancel", "", "Cancel", true, cx => { this.confirmReset = false; cx.notify(); })));
     body.child(richText(t, "course-task-prompt", task.prompt, fence));
     if (task.workspace) body.child(div().text_color(t.muted).child(`Files: ${task.workspace.editable.map(entry => entry.file).join(", ")}. Saving any file checks the project.`));
-    if (progress.result) {
-      const passed = !this.data.stale && progress.result.passed;
+    const result = progress.previewResult ?? progress.result;
+    if (result) {
+      const passed = !this.data.stale && result.passed;
       const box = card(t, { id: "course-result" })
-        .child(div().font_semibold().text_color(passed ? t.done : t.foreground).child(`${this.data.stale ? "Saved code changed. " : ""}${progress.result.title}${progress.result.assisted ? " \u00b7 with help" : ""}`));
-      for (const [index, detail] of progress.result.details.entries()) box.child(richText(t, `course-result-${index}`, detail));
-      if (!progress.result.passed && task.feedback) box.child(richText(t, "course-feedback", task.feedback, fence));
+        .child(div().font_semibold().text_color(passed ? t.done : t.foreground).child(`${this.data.stale ? "Saved code changed. " : ""}${result.title}${result.assisted ? " \u00b7 with help" : ""}`));
+      for (const [index, detail] of result.details.entries()) box.child(richText(t, `course-result-${index}`, detail));
+      if (!result.passed && task.feedback) box.child(richText(t, "course-feedback", task.feedback, fence));
       body.child(box);
     }
     for (const [index, hint] of task.hints.entries()) body.child(card(t, { id: `course-hint-box-${index}` }).child(div().text_size(11).text_color(t.dim).child(`HINT ${index + 1}`)).child(richText(t, `course-hint-${index}`, hint, fence)));

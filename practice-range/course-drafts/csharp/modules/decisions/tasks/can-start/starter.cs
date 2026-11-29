@@ -1,1 +1,1 @@
-// Write the declarations and code described in the prompt.
+bool canStartRide = false;

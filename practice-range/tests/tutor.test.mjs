@@ -10,6 +10,7 @@ import { runTutorProcess, windowsCommand } from "../mods/practice-range/tutor/pr
 import { findLanguage } from "../mods/practice-range/languages/index.js";
 import { catalogFor } from "../mods/practice-range/catalog.js";
 import { exerciseFile } from "../mods/practice-range/runner.mjs";
+import vm from "node:vm";
 
 async function fixture(t, provider = "claude") {
   const root = await mkdtemp(join(tmpdir(), "syntax-tutor-test-"));
@@ -107,6 +108,16 @@ test("connecting checks CLI support and sign-in without sending a model request"
   });
   assert.deepEqual(calls, [["exec", "--help"], ["login", "status"]]);
   await assert.rejects(checkProvider("claude", async () => ({ code: 1, stdout: "", problem: "" })), /Update/);
+});
+
+test("tutor startup failures surface the runner error instead of blaming sign-in", async () => {
+  const source = (await readFile(new URL("../mods/practice-range/bridge.js", import.meta.url), "utf8"))
+    .replace(/^import .*;\r?\n/gm, "").replace(/^export /gm, "");
+  const context = vm.createContext({ appHome: () => "/app", props: () => ({}),
+    exec: async () => ({ code: 13, stdout: "", stderr: "Tutor runner failed to load its course module." }),
+  });
+  vm.runInContext(source, context);
+  await assert.rejects(context.askCourseQuestion({}), /failed to load its course module/);
 });
 
 test("cancellation stops the owned process instead of waiting for its timeout", async () => {

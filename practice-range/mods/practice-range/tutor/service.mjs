@@ -85,7 +85,7 @@ export async function askTutor(root, configPath, request, { run, pollMs = 150, b
   }
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+async function main() {
   const [root, configPath, action, value] = process.argv.slice(2);
   try {
     let result;
@@ -108,3 +108,6 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     console.log(JSON.stringify(result));
   } catch (error) { console.log(JSON.stringify({ error: error.message })); process.exitCode = 1; }
 }
+
+// Finish evaluating exports before course help imports this module again.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) void main();
