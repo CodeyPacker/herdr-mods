@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0-preview.1",
+  "contentVersion": "1.0.1-preview.1",
   "id": "course:cs-foundations",
   "languageId": "csharp",
   "runner": {
@@ -317,7 +317,9 @@
     }
   ],
   "compatibility": {
-    "fromVersions": [],
+    "fromVersions": [
+      "1.0.0-preview.1"
+    ],
     "replacements": []
   },
   "readiness": [
@@ -840,7 +842,7 @@
             "integer-division",
             "numeric-types"
           ],
-          "prompt": "`billDollars` and `personCount` are supplied ints, and `personCount` is at least 1. Declare `double shareDollars` as each person's share, keeping the fraction: 7 and 2 give 3.5.",
+          "prompt": "Replace the `0` so `shareDollars` is `billDollars` divided by `personCount`, keeping the fraction: 7 and 2 must give 3.5, not 3. The checks also run other values of `billDollars` and `personCount`.",
           "hints": [
             "What type does `billDollars / personCount` have?",
             "Converting the result to double after an int division is too late. The fraction is already gone.",

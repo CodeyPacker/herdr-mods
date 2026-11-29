@@ -46,10 +46,10 @@ test("the C# course pack is complete, registered and written for programmers new
   assert.deepEqual([summary.languageId, summary.available, summary.total], ["csharp", 15, 15]);
 });
 
-test("the 1.0 C# course starts fresh and keeps earlier versions loadable", async () => {
+test("the 1.x C# course starts fresh and keeps earlier versions loadable", async () => {
   const previous = await loadCourse(courseId, "0.5.4-preview.1");
   const current = await loadCourse(courseId);
-  assert.equal(current.contentVersion, "1.0.0-preview.1");
+  assert.equal(current.contentVersion, "1.0.1-preview.1");
   assert.equal(previous.modules.length, 19);
   assert.equal(canMigrate(previous, current), false, "The redesigned course has no progress mapping from earlier versions");
   assert.deepEqual(current.readiness.find(group => group.id === "R4").modules,
