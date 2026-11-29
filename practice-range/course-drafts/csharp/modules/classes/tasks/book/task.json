@@ -6,7 +6,7 @@
     "property",
     "constructor"
   ],
-  "prompt": "Write `public class Book`. Give it public get-only properties `string Title` and `int Pages`, and a public `bool Finished` property that only the class can change. Its public constructor `Book(string title, int pages)` stores the title and pages. `Finished` starts false. `public void MarkFinished()` sets it true. `public string Describe()` returns `\"Dune (400 pages)\"` for an unfinished book with that title and length, and `\"Dune (finished)\"` once finished.",
+  "prompt": "The starter declares `Book` with its properties. Fill in the rest. The constructor stores `title` and `pages`. `Finished` starts false, only the class can change it, and `MarkFinished()` sets it true. `Describe()` returns `\"Dune (400 pages)\"` for an unfinished book with that title and length, and `\"Dune (finished)\"` once finished. `Title` and `Pages` stay get-only.",
   "hints": [
     "Which members does the constructor have to fill in, and from which parameters?",
     "Property names start with a capital letter and parameter names do not. Title = title; stores the parameter in the property.",

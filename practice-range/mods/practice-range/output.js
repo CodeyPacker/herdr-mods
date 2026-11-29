@@ -1,14 +1,20 @@
+// The output pane is a terminal, so ANSI colours mark passing and failing cases at a glance.
+const GREEN = "\x1b[1;32m", RED = "\x1b[1;31m", RESET = "\x1b[0m";
+/** Program output is treated as text, including escape sequences that could control a terminal. @param {string} text */
+const plain = text => text.replace(/\r\n?/g, "\n").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
+/** @param {string} text @param {boolean | undefined} passed */
+const marked = (text, passed) => passed === undefined ? plain(text) : `${passed ? GREEN : RED}${plain(text)}${RESET}`;
+
 /** Format the existing run, including output from successful course cases. @param {any} result */
 export function outputText(result) {
   if (!result) return "Save your file to run it.\n";
-  const lines = [result.title];
+  const lines = [marked(result.title, result.fixtures?.length ? result.passed : undefined)];
   if (result.fixtures?.length) {
     for (const fixture of result.fixtures) {
-      lines.push(`\nCase ${fixture.id}: ${fixture.title}`, ...fixture.details);
+      lines.push("", `${marked(`${fixture.passed ? "\u2713" : "\u2717"} Case ${fixture.id}:`, fixture.passed)} ${plain(fixture.title)}`, ...fixture.details.map(plain));
     }
-  } else lines.push(...(result.details ?? []));
-  // Treat program output as text, including escape sequences that could control a terminal.
-  return lines.join("\n").replace(/\r\n?/g, "\n").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "") + "\n";
+  } else lines.push(...(result.details ?? []).map(plain));
+  return lines.join("\n") + "\n";
 }
 
 /** A Lua long string with a delimiter that cannot occur in its contents. @param {string} text */

@@ -7,7 +7,7 @@
     "init-only",
     "object-initializer"
   ],
-  "prompt": "Write `public class Settings` with `string Theme` (default `\"light\"`) and `int FontSize` (default 14). Both can be set only in an object initializer, as in `new Settings { FontSize = 18 }`. `string Summary` returns the current values in the form `\"light 14\"`.",
+  "prompt": "Fix the starter's `Settings` class. `Theme` (default `\"light\"`) and `FontSize` (default 14) must be settable only in an object initializer, as in `new Settings { FontSize = 18 }`, and not afterwards. `Summary` must show the values the object ends up with: `new Settings { FontSize = 18 }.Summary` is `\"light 18\"`, not `\"light 14\"`.",
   "hints": [
     "Which accessor allows setting a property in an object initializer but not afterwards?",
     "An object initializer runs after the constructor. A value the constructor computes cannot see it.",

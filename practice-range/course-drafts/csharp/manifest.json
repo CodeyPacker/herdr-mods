@@ -378,11 +378,12 @@
   ],
   "compatibility": {
     "fromVersions": [
-      "1.0.0-preview.1"
+      "1.0.0-preview.1",
+      "1.0.1-preview.1"
     ],
     "replacements": []
   },
-  "runtimeContentVersion": "1.0.1-preview.1",
+  "runtimeContentVersion": "1.0.2-preview.1",
   "readiness": [
     {
       "id": "R1",

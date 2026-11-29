@@ -5,7 +5,7 @@
   "concepts": [
     "virtual-override"
   ],
-  "prompt": "`Notice` is supplied. Write `public class UrgentNotice : Notice` with a public get-only `int Hours` property and a public constructor `UrgentNotice(string title, int hours)` that stores both values. Its `public override string Label()` returns the title and hours, as in `\"Storm (within 4 h)\"`. It must also run through a `Notice` variable. Write `public static class Notices` with `public static List<string> Labels(List<Notice> notices)` returning every notice's `Label()` in order.",
+  "prompt": "`Notice` is supplied. Fill in the starter's `UrgentNotice`: the constructor stores `hours` in `Hours`, and `Label()` returns the title and hours, as in `\"Storm (within 4 h)\"`. `Label()` must override `Notice.Label()`, so a `Notice` variable holding an `UrgentNotice` also returns the urgent text. Then fill in `Notices.Labels`, which returns each notice's `Label()` in list order.",
   "hints": [
     "Which constructor initializes the inherited Title, and which property belongs to UrgentNotice?",
     "Pass title to the base constructor. Override Label rather than hiding it.",

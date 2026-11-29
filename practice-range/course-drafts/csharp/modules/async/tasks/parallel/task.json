@@ -7,7 +7,7 @@
     "when-all",
     "cancellation"
   ],
-  "prompt": "`PairSource` is supplied. Its ReadAsync(string shop, System.Threading.CancellationToken cancellationToken) returns a Task<int>. Write `public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)`. Start both reads before awaiting either result. Pass the same cancellation token to both, await both with Task.WhenAll, and return their sum. Let cancellation and other failures reach the caller. The reads are independent. The checks complete them locally, without clocks or network calls.",
+  "prompt": "`PairSource` is supplied. `PairSource.ReadAsync(shop, cancellationToken)` returns a `Task<int>`. Write `public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)`. Start both reads before awaiting either one, pass `cancellationToken` to both, await them with `Task.WhenAll`, and return the sum. Do not catch anything: a failed or cancelled read must reach the caller.",
   "hints": [
     "If you await the first call immediately, when can the second call begin?",
     "Store both tasks first. Task.WhenAll returns a task whose result is the array of their results in input order.",

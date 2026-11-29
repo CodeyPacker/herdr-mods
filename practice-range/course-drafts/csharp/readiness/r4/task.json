@@ -8,7 +8,7 @@
     "throw-catch",
     "func-action"
   ],
-  "prompt": "IReader<T> and two readers are supplied. Write two methods. public static async Task<T> ReadOrAsync<T>(IReader<T> reader, T fallback) returns the value the reader reads. When the reader throws InvalidOperationException, it returns the fallback. A value of 0 or an empty string is a real result. public static bool LastOrCheck(Func<List<int>, int, int> candidate) is a check for a candidate that should return the last item of a list, or the given fallback for an empty list. Return true for a correct candidate. Return false for a faulty one that returns the first item, and for one that returns 0 for an empty list whatever the fallback is.",
+  "prompt": "`IReader<T>` and two readers are supplied. Write two methods. `public static async Task<T> ReadOrAsync<T>(IReader<T> reader, T fallback)` returns what the reader reads, or `fallback` when the reader throws `InvalidOperationException`. A value of 0 or an empty string is a real result. `public static bool LastOrCheck(Func<List<int>, int, int> candidate)` tests a function that should return a list's last item, or the fallback for an empty list. Call `candidate` on lists you choose and return true only when every result is right. It must return false for a candidate that returns the first item, and for one that returns 0 for an empty list instead of the fallback.",
   "hints": [
     "For ReadOrAsync, where does a failed read show up? For LastOrCheck, which inputs make each faulty candidate give a different answer?",
     "A list with two different items exposes first versus last. An empty list with a fallback other than 0 exposes the second bug.",

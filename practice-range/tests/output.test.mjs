@@ -9,6 +9,14 @@ test("output includes successful course cases, errors, and inert escape sequence
   assert.equal(outputText({ title: "Compile error", details: ["line 3: missing ;"] }), "Compile error\nline 3: missing ;\n");
   assert.equal(outputText({ title: "\x1b[2Jhello\r\nworld" }), "[2Jhello\nworld\n");
   assert.match(outputText(null), /Save your file/);
+  // Each case is marked green with a check or red with a cross. Program output inside a case stays inert.
+  const cases = outputText({ passed: false, title: "Some cases need a correction", fixtures: [
+    { id: "odd", passed: true, title: "Correct.", details: [] },
+    { id: "even", passed: false, title: "Needs a correction", details: ["Your code printed:\n\x1b[31mred"] }] });
+  assert.match(cases, /^\x1b\[1;31mSome cases need a correction\x1b\[0m/);
+  assert.match(cases, /\x1b\[1;32m\u2713 Case odd:\x1b\[0m Correct\./);
+  assert.match(cases, /\x1b\[1;31m\u2717 Case even:\x1b\[0m Needs a correction/);
+  assert.match(cases, /Your code printed:\n\[31mred/);
   assert.equal(parseLayoutConfig('{"layout":{"output":false}}').output, false);
   assert.throws(() => parseLayoutConfig('{"layout":{"output":"yes"}}'), /layout.output/);
 });

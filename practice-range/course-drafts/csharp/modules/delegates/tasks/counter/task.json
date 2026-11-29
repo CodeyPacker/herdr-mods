@@ -6,7 +6,7 @@
     "lambda",
     "closure"
   ],
-  "prompt": "Implement `public static Func<int> Counter(int start)`. Each call to the returned function must increment its own count and then return it. Separate calls to Counter must create independent counters. Do not use static state.",
+  "prompt": "Write `public static Func<int> Counter(int start)`. Each call to the returned function adds 1 to its count and returns the new value: `Counter(8)` returns a function that gives 9, then 10. Two calls to `Counter` must make counters that do not affect each other. Do not use static fields.",
   "hints": [
     "Does the first call return start, or the value after adding one?",
     "Create a local count for each Counter call, then return a function that changes and reads that local.",

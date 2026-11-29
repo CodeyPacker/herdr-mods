@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.1-preview.1",
+  "contentVersion": "1.0.2-preview.1",
   "id": "course:cs-foundations",
   "languageId": "csharp",
   "runner": {
@@ -318,7 +318,8 @@
   ],
   "compatibility": {
     "fromVersions": [
-      "1.0.0-preview.1"
+      "1.0.0-preview.1",
+      "1.0.1-preview.1"
     ],
     "replacements": []
   },
@@ -502,7 +503,7 @@
           "throw-catch",
           "func-action"
         ],
-        "prompt": "IReader<T> and two readers are supplied. Write two methods. public static async Task<T> ReadOrAsync<T>(IReader<T> reader, T fallback) returns the value the reader reads. When the reader throws InvalidOperationException, it returns the fallback. A value of 0 or an empty string is a real result. public static bool LastOrCheck(Func<List<int>, int, int> candidate) is a check for a candidate that should return the last item of a list, or the given fallback for an empty list. Return true for a correct candidate. Return false for a faulty one that returns the first item, and for one that returns 0 for an empty list whatever the fallback is.",
+        "prompt": "`IReader<T>` and two readers are supplied. Write two methods. `public static async Task<T> ReadOrAsync<T>(IReader<T> reader, T fallback)` returns what the reader reads, or `fallback` when the reader throws `InvalidOperationException`. A value of 0 or an empty string is a real result. `public static bool LastOrCheck(Func<List<int>, int, int> candidate)` tests a function that should return a list's last item, or the fallback for an empty list. Call `candidate` on lists you choose and return true only when every result is right. It must return false for a candidate that returns the first item, and for one that returns 0 for an empty list instead of the fallback.",
         "hints": [
           "For ReadOrAsync, where does a failed read show up? For LastOrCheck, which inputs make each faulty candidate give a different answer?",
           "A list with two different items exposes first versus last. An empty list with a fallback other than 0 exposes the second bug.",
@@ -663,7 +664,7 @@
             "compile-error",
             "declaration-order"
           ],
-          "prompt": "`items` is supplied. The program should print `Total: ` followed by `items * 2`, but it does not compile. Read the error, then fix it without changing what prints.",
+          "prompt": "`items` is set at the top of the file, and the checks also try other values. The program should print `Total: ` followed by `items * 2`, but it does not compile. Read the error, then fix the order without changing what prints.",
           "hints": [
             "The error names a line and a variable. Which line uses that variable?",
             "A local function can be called before its declaration. A local variable cannot be used before its declaration.",
@@ -1500,7 +1501,7 @@
             "init-only",
             "object-initializer"
           ],
-          "prompt": "Write `public class Settings` with `string Theme` (default `\"light\"`) and `int FontSize` (default 14). Both can be set only in an object initializer, as in `new Settings { FontSize = 18 }`. `string Summary` returns the current values in the form `\"light 14\"`.",
+          "prompt": "Fix the starter's `Settings` class. `Theme` (default `\"light\"`) and `FontSize` (default 14) must be settable only in an object initializer, as in `new Settings { FontSize = 18 }`, and not afterwards. `Summary` must show the values the object ends up with: `new Settings { FontSize = 18 }.Summary` is `\"light 18\"`, not `\"light 14\"`.",
           "hints": [
             "Which accessor allows setting a property in an object initializer but not afterwards?",
             "An object initializer runs after the constructor. A value the constructor computes cannot see it.",
@@ -1539,7 +1540,7 @@
             "property",
             "constructor"
           ],
-          "prompt": "Write `public class Book`. Give it public get-only properties `string Title` and `int Pages`, and a public `bool Finished` property that only the class can change. Its public constructor `Book(string title, int pages)` stores the title and pages. `Finished` starts false. `public void MarkFinished()` sets it true. `public string Describe()` returns `\"Dune (400 pages)\"` for an unfinished book with that title and length, and `\"Dune (finished)\"` once finished.",
+          "prompt": "The starter declares `Book` with its properties. Fill in the rest. The constructor stores `title` and `pages`. `Finished` starts false, only the class can change it, and `MarkFinished()` sets it true. `Describe()` returns `\"Dune (400 pages)\"` for an unfinished book with that title and length, and `\"Dune (finished)\"` once finished. `Title` and `Pages` stay get-only.",
           "hints": [
             "Which members does the constructor have to fill in, and from which parameters?",
             "Property names start with a capital letter and parameter names do not. Title = title; stores the parameter in the property.",
@@ -1776,7 +1777,7 @@
             "record",
             "value-equality"
           ],
-          "prompt": "Declare `Slot` so that it holds a `string Day` and an `int Hour`, and so that two slots with the same day and hour are equal with `==`. Give Slot a public constructor accepting day then hour. Write `public static class Slots` with public static methods `bool Clash(Slot firstSlot, Slot secondSlot)` and `Slot NextHour(Slot slot)`. `Clash(Slot firstSlot, Slot secondSlot)` returns true when the two slots are the same day and hour. `NextHour(Slot slot)` returns a slot on the same day, one hour later, and leaves the slot it was given unchanged.",
+          "prompt": "The starter declares `Slot` as a class. Change it so two slots with the same `Day` and `Hour` are equal with `==`, keeping a public constructor that takes day then hour. Then fill in `Slots.Clash`, which returns true when two slots have the same day and hour, and `Slots.NextHour`, which returns a slot one hour later on the same day and leaves the slot passed in unchanged.",
           "hints": [
             "Which kind of type compares its values with ==, and which compares references?",
             "A record gives you the constructor, the properties and value equality in one line.",
@@ -2387,7 +2388,7 @@
             "lambda",
             "closure"
           ],
-          "prompt": "Implement `public static Func<int> Counter(int start)`. Each call to the returned function must increment its own count and then return it. Separate calls to Counter must create independent counters. Do not use static state.",
+          "prompt": "Write `public static Func<int> Counter(int start)`. Each call to the returned function adds 1 to its count and returns the new value: `Counter(8)` returns a function that gives 9, then 10. Two calls to `Counter` must make counters that do not affect each other. Do not use static fields.",
           "hints": [
             "Does the first call return start, or the value after adding one?",
             "Create a local count for each Counter call, then return a function that changes and reads that local.",
@@ -2770,7 +2771,7 @@
           "concepts": [
             "virtual-override"
           ],
-          "prompt": "`Notice` is supplied. Write `public class UrgentNotice : Notice` with a public get-only `int Hours` property and a public constructor `UrgentNotice(string title, int hours)` that stores both values. Its `public override string Label()` returns the title and hours, as in `\"Storm (within 4 h)\"`. It must also run through a `Notice` variable. Write `public static class Notices` with `public static List<string> Labels(List<Notice> notices)` returning every notice's `Label()` in order.",
+          "prompt": "`Notice` is supplied. Fill in the starter's `UrgentNotice`: the constructor stores `hours` in `Hours`, and `Label()` returns the title and hours, as in `\"Storm (within 4 h)\"`. `Label()` must override `Notice.Label()`, so a `Notice` variable holding an `UrgentNotice` also returns the urgent text. Then fill in `Notices.Labels`, which returns each notice's `Label()` in list order.",
           "hints": [
             "Which constructor initializes the inherited Title, and which property belongs to UrgentNotice?",
             "Pass title to the base constructor. Override Label rather than hiding it.",
@@ -3316,7 +3317,7 @@
             "using-dispose",
             "throw-catch"
           ],
-          "prompt": "`LocalReader` is supplied and implements IDisposable. `LocalReader.Open(key)` creates a reader. Its Read() returns text, including an empty string for \"blank\", and throws FormatException for \"broken\". Write `public static string ReadText(string key)`. Open one reader, return its text, and dispose it exactly once before the method returns or lets a failure reach its caller. Preserve the original exception when reading fails.",
+          "prompt": "`LocalReader` is supplied and implements `IDisposable`. Write `public static string ReadText(string key)`. Open a reader with `LocalReader.Open(key)` and return what its `Read()` returns, which can be an empty string. `Read()` throws `FormatException` for the key `\"broken\"`. Dispose the reader exactly once, whether `Read()` returns or throws, and let the `FormatException` reach the caller unchanged.",
           "hints": [
             "What happens to cleanup placed after a return or after a call that throws?",
             "A using declaration disposes its value when the enclosing scope exits, including on return or failure.",
@@ -3547,7 +3548,7 @@
             "generic",
             "constraint"
           ],
-          "prompt": "Write the body of `Largest<T>(List<T> items, T fallback)`, where `T` is limited to types that implement `IComparable<T>`. Return the largest item in the list, or `fallback` when the list is empty. The fallback is used only for an empty list. It never competes with the items.",
+          "prompt": "Write the body of `Largest<T>(List<T> items, T fallback)`. `T` implements `IComparable<T>`. Return the largest item in the list. Return `fallback` only when the list is empty, and never compare it with the items: for `[-5, -2]` with fallback 0, the answer is -2.",
           "hints": [
             "With the items -5 and -2 and a fallback of 0, what must the result be?",
             "Start from the first item, not from the fallback, and compare the rest against the best so far.",
@@ -3770,7 +3771,7 @@
             "when-all",
             "cancellation"
           ],
-          "prompt": "`PairSource` is supplied. Its ReadAsync(string shop, System.Threading.CancellationToken cancellationToken) returns a Task<int>. Write `public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)`. Start both reads before awaiting either result. Pass the same cancellation token to both, await both with Task.WhenAll, and return their sum. Let cancellation and other failures reach the caller. The reads are independent. The checks complete them locally, without clocks or network calls.",
+          "prompt": "`PairSource` is supplied. `PairSource.ReadAsync(shop, cancellationToken)` returns a `Task<int>`. Write `public static async Task<int> TotalTogetherAsync(string firstShop, string secondShop, System.Threading.CancellationToken cancellationToken)`. Start both reads before awaiting either one, pass `cancellationToken` to both, await them with `Task.WhenAll`, and return the sum. Do not catch anything: a failed or cancelled read must reach the caller.",
           "hints": [
             "If you await the first call immediately, when can the second call begin?",
             "Store both tasks first. Task.WhenAll returns a task whose result is the array of their results in input order.",

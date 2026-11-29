@@ -6,7 +6,7 @@
     "using-dispose",
     "throw-catch"
   ],
-  "prompt": "`LocalReader` is supplied and implements IDisposable. `LocalReader.Open(key)` creates a reader. Its Read() returns text, including an empty string for \"blank\", and throws FormatException for \"broken\". Write `public static string ReadText(string key)`. Open one reader, return its text, and dispose it exactly once before the method returns or lets a failure reach its caller. Preserve the original exception when reading fails.",
+  "prompt": "`LocalReader` is supplied and implements `IDisposable`. Write `public static string ReadText(string key)`. Open a reader with `LocalReader.Open(key)` and return what its `Read()` returns, which can be an empty string. `Read()` throws `FormatException` for the key `\"broken\"`. Dispose the reader exactly once, whether `Read()` returns or throws, and let the `FormatException` reach the caller unchanged.",
   "hints": [
     "What happens to cleanup placed after a return or after a call that throws?",
     "A using declaration disposes its value when the enclosing scope exits, including on return or failure.",
