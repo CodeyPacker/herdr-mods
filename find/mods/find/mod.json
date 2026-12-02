@@ -1,0 +1,5 @@
+{
+  "place": "none",
+  "title": "Find",
+  "overlay": { "kind": "dialog", "width": 920, "height": 0.82, "frame": "none" }
+}
