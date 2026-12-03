@@ -7,6 +7,8 @@
 // boxes. ctrl-c, ctrl-w, ctrl-r, ctrl-p and ctrl-f switch the options. ctrl-enter replaces everything
 // (asked twice), ctrl-. replaces the selected file or line, ctrl-x takes the selected row off the
 // list, ctrl-z undoes the last replace. Each is also a command: `herdr-app do find.<command>`.
+// ctrl-, or the gear opens the settings, where the key hints can be hidden and each ctrl key above
+// can be turned off or moved to another key. The keys named here are the ones they start with.
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
@@ -16,7 +18,9 @@ import { frame, divider } from "./kit/frame.js";
 import { hint } from "./kit/legend.js";
 import { listNote } from "./kit/list.js";
 import { banner } from "./kit/pane.js";
-import { textInput, chip, keyButton, spinner } from "./kit/controls.js";
+import { textInput, chip, keyButton, hideKeys, spinner } from "./kit/controls.js";
+import { Shortcuts } from "./kit/shortcuts.js";
+import { sharedStorage } from "./kit/open-as.js";
 import { TOGGLES, loadOptions, saveOptions } from "./options.js";
 import { search, noResult, countHits } from "./search.js";
 import { replaceIn, undo } from "./replace.js";
@@ -45,6 +49,18 @@ const REFOCUS_MS = 600;
 const ROW_GAP = 1;
 /** The shared-state key that remembers "search without Neovim", so the setup screen is not shown each time. */
 const SKIP_NEOVIM = "find.setup.skipNeovim";
+
+/**
+ * The keys a user can turn off or change in the settings. Each id is the command its key runs.
+ * The keys that move, tab, enter, esc and ctrl-, always work.
+ * @type {import("./kit/shortcuts.js").Shortcut[]}
+ */
+const SHORTCUTS = [
+  ...TOGGLES.map((t) => ({ id: `toggle-${t.id}`, key: t.key, what: t.tip.toLowerCase() })),
+  { id: "replace-one", key: "ctrl-.", what: "replace this one" },
+  { id: "dismiss", key: "ctrl-x", what: "leave this one out" },
+  { id: "undo", key: "ctrl-z", what: "undo last replace" },
+];
 
 /**
  * The last replace, kept between dialogs so ctrl-z still works after closing and opening again.
@@ -81,6 +97,12 @@ export default class Find extends View {
     /** @type {string | null} the setup line copied last */
     this.copied = null;
     this.handle = cx.focus_handle();
+    /** The settings panel. A dialog is a new copy each time, so its choices are kept in shared storage. While it is open the frame has the keyboard, so j, k and space reach it. */
+    this.shortcuts = new Shortcuts({
+      mod: "find", keys: SHORTCUTS, rebind: true, openKey: "ctrl-,", storage: sharedStorage("find"),
+      onOpen: () => this.handle.focus(),
+      onClose: () => this.focusBack(),
+    });
     this.scroll = ScrollHandle.new();
     /** True after the selection moves, until the next render scrolls to it. */
     this.reveal = false;
@@ -97,10 +119,10 @@ export default class Find extends View {
       const input = this.inputs[field];
       input.on("change", (/** @type {unknown} */ _e, /** @type {Context} */ cx) => this.edited(cx));
       input.on("focus", (/** @type {unknown} */ _e, /** @type {Context} */ cx) => { this.field = field; cx.notify(); });
-      input.on("submit", (/** @type {any} */ e, /** @type {Context} */ cx) => this.command(e?.secondary ? "replace-all" : "open", cx));
+      input.on("submit", (/** @type {any} */ e, /** @type {Context} */ cx) => this.command(this.shortcuts.open ? "toggle" : e?.secondary ? "replace-all" : "open", cx));
     }
     this.inputs.search.focus();
-    cx.timer.after(REFOCUS_MS, () => { if (!this.inSetup()) this.inputs[this.field].focus(); });
+    cx.timer.after(REFOCUS_MS, () => { if (!this.shortcuts.open) this.focusBack(); });
     // A check loads the view once: it should not read the request or run ripgrep.
     if (checking()) return;
     cx.spawn(async (cx) => {
@@ -123,7 +145,7 @@ export default class Find extends View {
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
-        if (c === "focus") this.inputs[this.field].focus();
+        if (c === "focus") { if (this.shortcuts.open) this.handle.focus(); else this.focusBack(); }
         else if (c) this.command(c, cx);
         cx.notify();
       }
@@ -144,6 +166,12 @@ export default class Find extends View {
   /** The boxes are not on the setup screen, so the frame takes the keys there. Not called from render: focus can't move during one. */
   focusSetup() {
     if (this.inSetup()) this.handle.focus();
+  }
+
+  /** Puts the keyboard where it belongs when no panel is open: the frame on the setup screen, else the current box. */
+  focusBack() {
+    if (this.inSetup()) this.handle.focus();
+    else this.inputs[this.field].focus();
   }
 
   /** Looks for ripgrep again, after the person installed it. @param {Context} cx */
@@ -271,7 +299,8 @@ export default class Find extends View {
       const skipped = outcome.skipped.length
         ? ` Skipped ${count(outcome.skipped.length, "file")}: ${outcome.skipped.slice(0, 3).map((s) => `${s.path} (${s.why})`).join(", ")}${outcome.skipped.length > 3 ? ", …" : ""}.`
         : "";
-      this.message = { text: did + skipped + (outcome.changes.length ? " ctrl-z undoes it." : ""), bad: outcome.skipped.length > 0 };
+      const undoKey = this.shortcuts.shown("undo");
+      this.message = { text: did + skipped + (outcome.changes.length && undoKey ? ` ${undoKey} undoes it.` : ""), bad: outcome.skipped.length > 0 };
       this.busy = false;
       await this.runSearch();
       cx.notify();
@@ -307,6 +336,9 @@ export default class Find extends View {
 
   /** @param {string} c @param {Context} cx */
   command(c, cx) {
+    // Esc with the settings open closes them, not the dialog. The panel takes its own commands.
+    if (c === "cancel" && this.shortcuts.open) { this.shortcuts.back(); return; }
+    if (this.shortcuts.command(c)) return;
     if (c === "setup") { this.skipNeovim = false; setShared(SKIP_NEOVIM, false); this.copied = null; this.focusSetup(); return; }
     if (this.inSetup()) {
       // On the setup screen, enter does the screen's main button.
@@ -343,22 +375,21 @@ export default class Find extends View {
 
   /** @param {KeyEvent} e @param {Context} cx */
   key(e, cx) {
+    // The settings panel takes its opening key, and every key while it is open.
+    if (this.shortcuts.key(e, cx)) return;
     const k = e.keystroke;
     const m = e.modifiers;
     // Ctrl with a letter is read from the key and its modifiers, so it works however the app spells the keystroke.
     const ctrl = m.control && !m.shift && !m.alt && !m.platform ? e.key : "";
-    const toggle = TOGGLES.find((t) => t.key === k);
-    const c = toggle ? `toggle-${toggle.id}`
-      : k === "down" || ctrl === "j" ? "down"
+    // A shortcut's key comes first, since the user can change it. One that is turned off is none of them.
+    const c = this.shortcuts.idFor(k)
+      || (k === "down" || ctrl === "j" ? "down"
       : k === "up" || ctrl === "k" ? "up"
       : k === "escape" ? "cancel"
       : k === "enter" && this.inSetup() ? "open"
       : k === "tab" ? "next-field"
       : k === "shift-tab" ? "prev-field"
-      : k === "ctrl-." ? "replace-one"
-      : k === "ctrl-x" ? "dismiss"
-      : k === "ctrl-z" ? "undo"
-      : "";
+      : "");
     if (!c) return;
     this.command(c, cx);
     cx.notify();
@@ -377,13 +408,19 @@ export default class Find extends View {
     return el.child(div().truncate().child(found + (clipped ? `, first ${MAX_ROWS} rows shown` : "")));
   }
 
+  /** The line under the title, with the settings gear at its right. @param {any} line @param {import("./kit/theme.js").Theme} t */
+  withGear(line, t) {
+    return h_flex().flex_1().min_w(0).gap(8).items_center().child(line).child(this.shortcuts.button(t));
+  }
+
   /** The setup screen. @param {import("./kit/theme.js").Theme} t */
   renderSetup(t) {
     const missing = this.missing();
+    const hints = this.shortcuts.showHints;
     const steps = setupSteps(missing);
     const details = div().flex_1().min_w(0).truncate().text_size(SIZE.small).text_color(t.dim)
       .child(`Setup: ${count(steps.length, "step")} left`);
-    return frame(t, { id: "find", title: "Find", handle: this.handle, onKey: (e, cx) => this.key(e, cx), fill: true, details })
+    return frame(t, { id: "find", title: "Find", handle: this.handle, onKey: (e, cx) => this.key(e, cx), fill: true, details: this.withGear(details, t) })
       .child(setupView(t, {
         steps,
         mono: this.mono(),
@@ -395,12 +432,15 @@ export default class Find extends View {
         .when(missing.ripgrep, (el) => el.child(keyButton(t, "find-setup-check", "enter", "Check again", true, (cx) => { this.command("check", cx); cx.notify(); })))
         .when(!missing.ripgrep, (el) => el.child(keyButton(t, "find-setup-skip", "enter", "Search this folder without Neovim", true, (cx) => { this.command("skip", cx); cx.notify(); })))
         .child(div().flex_1())
-        .child(div().text_size(SIZE.small).child(hint(t, ["esc", "close"]))));
+        .when(hints, (el) => el.child(div().text_size(SIZE.small).child(hint(t, ["esc", "close"])))))
+      .when(this.shortcuts.open, (el) => this.shortcuts.guard(el).child(this.shortcuts.panel(t)));
   }
 
   /** @param {Context} _cx */
   render(_cx) {
     const t = colors();
+    // The "Show key hints" option: off, the buttons and the bottom line leave their keys out.
+    hideKeys(!this.shortcuts.showHints);
     if (this.inSetup()) return this.renderSetup(t);
     const { rows, clipped } = this.rows();
     this.at = Math.max(0, Math.min(this.at, rows.length - 1));
@@ -415,10 +455,16 @@ export default class Find extends View {
     const toggleChip = (id) => {
       const toggle = TOGGLES.find((x) => x.id === id) ?? TOGGLES[0];
       return chip(t, { id: `find-${id}`, label: toggle.label, on: this.options[id], click: (cx) => { this.toggle(id, cx); cx.notify(); } })
-        .tooltip(`${toggle.tip} (${toggle.key})`);
+        .tooltip(this.shortcuts.shown(`toggle-${id}`) ? `${toggle.tip} (${this.shortcuts.shown(`toggle-${id}`)})` : toggle.tip);
     };
     /** A key hint that also does its command when clicked. @param {string} key @param {string} what @param {string} c */
     const action = (key, what, c) => hint(t, [key, what], { id: `find-do-${c}`, click: (cx) => { this.command(c, cx); cx.notify(); } });
+    const hints = this.shortcuts.showHints;
+    /** The hints of the shortcuts that are on, with the key each is on now. */
+    const shortcutHints = ["replace-one", "dismiss", "undo"].filter((id) => this.shortcuts.shown(id))
+      .map((id) => action(this.shortcuts.shown(id), SHORTCUTS.find((s) => s.id === id)?.what ?? "", id));
+    /** Without Neovim connected, the way back to the setup screen. It stays when the key hints are hidden. */
+    const offerSetup = Boolean(this.ctx) && !this.ctx?.server;
 
     const list = v_flex().id("find-list").flex_1().min_h(0).overflow_y_scrollbar().track_scroll(this.scroll).gap(ROW_GAP);
     const note = this.result.error ? "The search failed"
@@ -426,7 +472,7 @@ export default class Find extends View {
       : this.searching ? "Searching"
       : "No matches";
 
-    return frame(t, { id: "find", title: "Find", handle: this.handle, onKey: (e, cx) => this.key(e, cx), fill: true, details: this.details(t, clipped) })
+    return frame(t, { id: "find", title: "Find", handle: this.handle, onKey: (e, cx) => this.key(e, cx), fill: true, details: this.withGear(this.details(t, clipped), t) })
       .child(h_flex().flex_none().gap(8).items_center()
         .child(box("search")).child(toggleChip("matchCase")).child(toggleChip("wholeWord")).child(toggleChip("regex")))
       .child(h_flex().flex_none().gap(8).items_center()
@@ -444,15 +490,15 @@ export default class Find extends View {
             : fileRow(t, { id: `find-row-${i}`, on: i === this.at, file: row.file, click });
         }))
         : list.child(listNote(t, note)))
-      .child(divider(t))
-      .child(h_flex().flex_none().flex_wrap().gap(12).text_size(SIZE.small)
-        .child(hint(t, ["↑/↓", "move"]))
-        .child(action("enter", "open in Neovim", "open"))
-        .child(hint(t, ["tab", "next box"]))
-        .child(action("ctrl-.", "replace this one", "replace-one"))
-        .child(action("ctrl-x", "leave this one out", "dismiss"))
-        .child(action("ctrl-z", "undo last replace", "undo"))
-        .when(Boolean(this.ctx) && !this.ctx?.server, (el) => el.child(hint(t, ["setup", "connect Neovim"], { id: "find-do-setup", click: (cx) => { this.command("setup", cx); cx.notify(); } })))
-        .child(hint(t, ["esc", "close"])));
+      .when(hints || offerSetup, (el) => el.child(divider(t)).child(h_flex().flex_none().flex_wrap().gap(12).text_size(SIZE.small)
+        .when(hints, (row) => row
+          .child(hint(t, ["↑/↓", "move"]))
+          .child(action("enter", "open in Neovim", "open"))
+          .child(hint(t, ["tab", "next box"]))
+          .children(shortcutHints)
+          .child(hint(t, ["ctrl-,", "settings"])))
+        .when(offerSetup, (row) => row.child(hint(t, ["setup", "connect Neovim"], { id: "find-do-setup", click: (cx) => { this.command("setup", cx); cx.notify(); } })))
+        .when(hints, (row) => row.child(hint(t, ["esc", "close"])))))
+      .when(this.shortcuts.open, (el) => this.shortcuts.guard(el).child(this.shortcuts.panel(t)));
   }
 }
