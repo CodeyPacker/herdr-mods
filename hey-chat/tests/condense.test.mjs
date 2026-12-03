@@ -79,3 +79,14 @@ test('useful activity follows running tools and disappears when they finish', ()
   assert.equal(describeActivity('WebSearch', { query: 'animation timing' }), 'Searching the web for animation timing');
   assert.equal(describeActivity('cua_repl.js', { title: 'Checking the chat layout' }), 'Checking the chat layout');
 });
+
+test('a long chat draws only its newest messages, in steps, plus the earlier ones asked for', async () => {
+  const { windowStart } = await import('../mods/hey-chat/messages.js');
+  assert.equal(windowStart(0), 0);
+  assert.equal(windowStart(149), 0);
+  assert.equal(windowStart(150), 50);
+  assert.equal(windowStart(199), 50);
+  assert.equal(windowStart(1044), 900);
+  assert.equal(windowStart(1044, 100), 800);
+  assert.equal(windowStart(1044, 5000), 0);
+});

@@ -545,8 +545,10 @@ export function chatView(v, t, width) {
   const status = needs ? "Waiting for you" : chat.connectionSlow ? "Reconnecting\u2026" : typingHere ? "Thinking\u2026" : chat.loading ? "Loading\u2026" : chat.disconnected ? "Disconnected" : "Ready";
   const max = Math.max(240, Math.round((width - 40) * 0.62));
   const list = v.visibleThread(chat);
+  const hidden = v.hiddenCount(chat);
   const searchMatches = v.chatSearchOpen ? v.chatMatches() : [];
-  const searchCurrent = searchMatches[v.chatSearchIndex];
+  // Matches index the whole history. The rows drawn start `hidden` messages in.
+  const searchCurrent = searchMatches.length ? searchMatches[v.chatSearchIndex] - hidden : undefined;
   const input = v.inputFor(chat.agent);
   const hasText = input.value().trim().length > 0 || (chat.attached ?? []).length > 0;
   const loading = v.starting || v.restoring?.id === chat.id;
@@ -595,6 +597,10 @@ export function chatView(v, t, width) {
         const dy = e.delta_lines ? e.delta_lines.y * 20 : e.delta.y;
         v.trackMessageScroll(dy);
       })
+      .when(hidden > 0, (el) => el.child(measured(v, "row-earlier", "earlier", h_flex().justify_center().pb(10)
+        .child(div().id("show-earlier").px(12).py(6).rounded(8).cursor_pointer().text_size(12).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
+          .on_click((_e, cx) => v.showEarlier(chat, cx))
+          .child(`Show earlier messages (${hidden} hidden)`)))))
       .children(list.map((m, i) => measured(v, `row-${m.id}`, m.id, messageRow(v, t, list, i, max, i === searchCurrent, palette))))
       .when(typingHere, (el) => el.child(measured(v, "row-typing", "typing", typingRow(v, t))))
       .child(div().id("chat-end").flex_none().h(1));

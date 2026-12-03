@@ -220,6 +220,20 @@ export function visibleMessages(chat, condensed) {
   });
 }
 
+/**
+ * A long chat draws only its newest messages, because Herdr stops a render that runs too long.
+ * Between WINDOW_BASE and WINDOW_BASE + WINDOW_STEP - 1 messages show, plus the earlier ones asked for.
+ */
+export const WINDOW_BASE = 100, WINDOW_STEP = 50;
+
+/**
+ * The index of the first message drawn. It moves in steps, so a new message does not shift the list each time.
+ * @param {number} length how many messages the chat has @param {number} extra earlier messages asked for
+ */
+export function windowStart(length, extra = 0) {
+  return Math.max(0, Math.floor((length - WINDOW_BASE - extra) / WINDOW_STEP) * WINDOW_STEP);
+}
+
 /** Clears what a chat built from its bridge before replaying its events. @param {any} chat */
 export function resetThread(chat) {
   chat.thread = [];
