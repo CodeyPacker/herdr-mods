@@ -10,7 +10,7 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
-import { props, closeOverlay, nextCommand, settings, checking, window } from "herdr";
+import { props, closeOverlay, nextCommand, settings, checking, window, shared, setShared } from "herdr";
 import { colors, SIZE } from "./kit/theme.js";
 import { frame, divider } from "./kit/frame.js";
 import { hint } from "./kit/legend.js";
@@ -22,6 +22,7 @@ import { search, noResult, countHits } from "./search.js";
 import { replaceIn, undo } from "./replace.js";
 import { readContext, jump, unsavedFiles, reload } from "./nvim.js";
 import { fileRow, lineRow } from "./rows.js";
+import { hasRipgrep, setupSteps, setupView } from "./setup.js";
 
 /** @typedef {import("gpui-kit").Context} Context */
 /** @typedef {import("gpui-kit").KeyEvent} KeyEvent */
@@ -42,6 +43,8 @@ const MAX_ROWS = 400;
 const REFOCUS_MS = 600;
 /** The space between two rows. */
 const ROW_GAP = 1;
+/** The shared-state key that remembers "search without Neovim", so the setup screen is not shown each time. */
+const SKIP_NEOVIM = "find.setup.skipNeovim";
 
 /**
  * The last replace, kept between dialogs so ctrl-z still works after closing and opening again.
@@ -71,6 +74,12 @@ export default class Find extends View {
     this.confirming = false;
     /** @type {{ text: string, bad: boolean } | null} what the last action did */
     this.message = null;
+    /** True when ripgrep can't be run. The setup screen shows how to install it. */
+    this.missingRipgrep = false;
+    /** True once the person chose to search without Neovim. */
+    this.skipNeovim = shared(SKIP_NEOVIM) === true;
+    /** @type {string | null} the setup line copied last */
+    this.copied = null;
     this.handle = cx.focus_handle();
     this.scroll = ScrollHandle.new();
     /** True after the selection moves, until the next render scrolls to it. */
@@ -91,7 +100,7 @@ export default class Find extends View {
       input.on("submit", (/** @type {any} */ e, /** @type {Context} */ cx) => this.command(e?.secondary ? "replace-all" : "open", cx));
     }
     this.inputs.search.focus();
-    cx.timer.after(REFOCUS_MS, () => this.inputs[this.field].focus());
+    cx.timer.after(REFOCUS_MS, () => { if (!this.inSetup()) this.inputs[this.field].focus(); });
     // A check loads the view once: it should not read the request or run ripgrep.
     if (checking()) return;
     cx.spawn(async (cx) => {
@@ -103,6 +112,12 @@ export default class Find extends View {
       }
       if (this.ctx.input === "replace") this.focusField("replace");
       await this.runSearch();
+      this.focusSetup();
+      cx.notify();
+    });
+    cx.spawn(async (cx) => {
+      this.missingRipgrep = !(await hasRipgrep());
+      this.focusSetup();
       cx.notify();
     });
     cx.spawn(async (cx) => {
@@ -112,6 +127,31 @@ export default class Find extends View {
         else if (c) this.command(c, cx);
         cx.notify();
       }
+    });
+  }
+
+  /** What is still missing before Find works. Nothing missing means the search shows. */
+  missing() {
+    return { ripgrep: this.missingRipgrep, neovim: Boolean(this.ctx) && !this.ctx?.server && !this.skipNeovim };
+  }
+
+  /** Whether the setup screen shows in place of the search. */
+  inSetup() {
+    const missing = this.missing();
+    return missing.ripgrep || missing.neovim;
+  }
+
+  /** The boxes are not on the setup screen, so the frame takes the keys there. Not called from render: focus can't move during one. */
+  focusSetup() {
+    if (this.inSetup()) this.handle.focus();
+  }
+
+  /** Looks for ripgrep again, after the person installed it. @param {Context} cx */
+  checkAgain(cx) {
+    cx.spawn(async (cx) => {
+      this.missingRipgrep = !(await hasRipgrep());
+      if (!this.inSetup()) { this.inputs[this.field].focus(); await this.runSearch(); }
+      cx.notify();
     });
   }
 
@@ -267,6 +307,14 @@ export default class Find extends View {
 
   /** @param {string} c @param {Context} cx */
   command(c, cx) {
+    if (c === "setup") { this.skipNeovim = false; setShared(SKIP_NEOVIM, false); this.copied = null; this.focusSetup(); return; }
+    if (this.inSetup()) {
+      // On the setup screen, enter does the screen's main button.
+      if (c === "cancel") this.close();
+      else if (c === "check" || (c === "open" && this.missingRipgrep)) this.checkAgain(cx);
+      else if (c === "skip" || c === "open") { this.skipNeovim = true; setShared(SKIP_NEOVIM, true); this.inputs[this.field].focus(); }
+      return;
+    }
     const rows = this.rows().rows;
     const wasConfirming = this.confirming;
     if (c !== "replace-all") this.confirming = false;
@@ -304,6 +352,7 @@ export default class Find extends View {
       : k === "down" || ctrl === "j" ? "down"
       : k === "up" || ctrl === "k" ? "up"
       : k === "escape" ? "cancel"
+      : k === "enter" && this.inSetup() ? "open"
       : k === "tab" ? "next-field"
       : k === "shift-tab" ? "prev-field"
       : k === "ctrl-." ? "replace-one"
@@ -328,9 +377,31 @@ export default class Find extends View {
     return el.child(div().truncate().child(found + (clipped ? `, first ${MAX_ROWS} rows shown` : "")));
   }
 
+  /** The setup screen. @param {import("./kit/theme.js").Theme} t */
+  renderSetup(t) {
+    const missing = this.missing();
+    const steps = setupSteps(missing);
+    const details = div().flex_1().min_w(0).truncate().text_size(SIZE.small).text_color(t.dim)
+      .child(`Setup: ${count(steps.length, "step")} left`);
+    return frame(t, { id: "find", title: "Find", handle: this.handle, onKey: (e, cx) => this.key(e, cx), fill: true, details })
+      .child(setupView(t, {
+        steps,
+        mono: this.mono(),
+        copied: this.copied,
+        onCopy: (id, text, cx) => { cx.write_to_clipboard(text); this.copied = id; cx.notify(); },
+      }))
+      .child(divider(t))
+      .child(h_flex().flex_none().gap(8).items_center()
+        .when(missing.ripgrep, (el) => el.child(keyButton(t, "find-setup-check", "enter", "Check again", true, (cx) => { this.command("check", cx); cx.notify(); })))
+        .when(!missing.ripgrep, (el) => el.child(keyButton(t, "find-setup-skip", "enter", "Search this folder without Neovim", true, (cx) => { this.command("skip", cx); cx.notify(); })))
+        .child(div().flex_1())
+        .child(div().text_size(SIZE.small).child(hint(t, ["esc", "close"]))));
+  }
+
   /** @param {Context} _cx */
   render(_cx) {
     const t = colors();
+    if (this.inSetup()) return this.renderSetup(t);
     const { rows, clipped } = this.rows();
     this.at = Math.max(0, Math.min(this.at, rows.length - 1));
     const replacing = this.inputs.replace.value() !== "" && !this.result.replaceBlocked;
@@ -381,6 +452,7 @@ export default class Find extends View {
         .child(action("ctrl-.", "replace this one", "replace-one"))
         .child(action("ctrl-x", "leave this one out", "dismiss"))
         .child(action("ctrl-z", "undo last replace", "undo"))
+        .when(Boolean(this.ctx) && !this.ctx?.server, (el) => el.child(hint(t, ["setup", "connect Neovim"], { id: "find-do-setup", click: (cx) => { this.command("setup", cx); cx.notify(); } })))
         .child(hint(t, ["esc", "close"])));
   }
 }

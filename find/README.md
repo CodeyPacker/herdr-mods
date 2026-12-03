@@ -42,30 +42,23 @@ Neovim writes `~/.local/state/herdr-find/request.json`, then runs `herdr-app do 
 
 `at` is `os.time()`. A request older than 15 seconds is ignored, and the mod then searches the focused pane's folder without a Neovim to jump to. `input` is `"search"` or `"replace"`: the box that gets the cursor. When the current buffer has unsaved edits, add `unsaved_copy`: the path of a file holding the buffer's text. "This file" then searches that text, so unsaved lines are found.
 
-A minimal version for your Neovim config:
-
-```lua
-local function find(input)
-  local request = vim.fs.joinpath(vim.uv.os_homedir(), ".local", "state", "herdr-find", "request.json")
-  local file = vim.api.nvim_buf_get_name(0)
-  vim.fn.mkdir(vim.fs.dirname(request), "p")
-  vim.fn.writefile({ vim.json.encode({
-    server = vim.v.servername,
-    root = vim.fs.normalize(vim.fs.root(0, ".git") or vim.fn.getcwd()),
-    file = file ~= "" and vim.fs.normalize(file) or nil,
-    search = vim.fn.expand("<cword>"),
-    input = input,
-    at = os.time(),
-  }) }, request)
-  vim.system({ "herdr-app", "do", "mod.open", "--name", "find" })
-end
-
-vim.keymap.set("n", "<M-F>", function() find("search") end, { desc = "Find in Files" })
-```
+`mods/find/neovim.lua` does all of this. It adds `:HerdrFind` and `:HerdrReplace`, and maps alt-shift-f and alt-shift-h to them. Set `vim.g.herdr_find_keys = false` before loading it to map the commands yourself. It needs Neovim 0.10 or newer.
 
 ## Install
 
-Copy `mods/find` (or link it) into `~/.config/herdr-app/mods/`, then add the Lua above to your Neovim config.
+1. Copy `mods/find` (or link it) into `~/.config/herdr-app/mods/`.
+2. Open the command palette in Herdr and run "Find: Find in files".
+
+The dialog then shows what is still missing, each step with a Copy button:
+
+- ripgrep, with the install command for your system (`winget`, `brew`, `apt`, `dnf` or `pacman`).
+- The one line for your Neovim config that loads `neovim.lua`:
+
+```lua
+pcall(dofile, vim.fn.expand("~/.config/herdr-app/mods/find/neovim.lua"))
+```
+
+Without Neovim connected, "Search this folder without Neovim" searches the focused pane's folder. Results then can't be opened in Neovim.
 
 ## Files
 
@@ -75,6 +68,8 @@ Copy `mods/find` (or link it) into `~/.config/herdr-app/mods/`, then add the Lua
 | `options.js` | The toggles, their keys, and where the choices are remembered |
 | `search.js` | ripgrep's arguments and reading its output |
 | `replace.js` | Writing replacements, undo, preserve case |
+| `setup.js` | The setup screen: the missing steps and their text to copy |
+| `neovim.lua` | Neovim's side: the commands, the keys, the request file |
 | `nvim.js` | The request file and the calls back into Neovim |
 | `programs.js` | Finding `rg` and `nvim` when Herdr's PATH is out of date |
 | `rows.js` | Drawing the file rows and the line rows |
