@@ -1,0 +1,78 @@
+{
+  "id": "course:cs-foundations/task/design-announcer",
+  "role": "independent",
+  "title": "Write an announcer with a part",
+  "concepts": [
+    "composition",
+    "interface-contract",
+    "encapsulation"
+  ],
+  "prompt": "`IFormatter`, `Plain` and `Loud` are supplied. Write `public class Announcer`. Its public constructor `Announcer(IFormatter formatter)` keeps the formatter in a private field. `public string Announce(string text)` returns the text as that formatter formats it. `public int Sent` is the number of times `Announce` has been called on this announcer. Any code can read it and only the class can change it. An announcer has a formatter. It must not inherit from one. Also write `public class Framed : IFormatter`, whose `Format` returns the text between square brackets, as in `\"[hi]\"`.",
+  "hints": [
+    "Announcer is given a formatter once and needs it on every later call. Where can an object keep something between calls?",
+    "Store the constructor parameter in a private field of type IFormatter. Announce calls Format on that field and never asks which class it is.",
+    "Declare private readonly IFormatter formatter; and assign it in the constructor with this.formatter = formatter;. In Announce, add 1 to Sent and return formatter.Format(text). Framed.Format returns \"[\" + text + \"]\"."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static IFormatter F(object formatter) => (IFormatter)formatter;\nstatic int SentAfter(int calls)\n{\n    var announcer = new Announcer(new Plain());\n    for (int i = 0; i < calls; i++) announcer.Announce(\"hi\");\n    return announcer.Sent;\n}\n",
+  "checks": [
+    "new Announcer(new Plain()).Announce(\"hi\") == \"hi\"",
+    "new Announcer(new Loud()).Announce(\"hi\") == \"HI!\"",
+    "F(new Framed()).Format(\"hi\") == \"[hi]\"",
+    "new Announcer(F(new Framed())).Announce(\"hi\") == \"[hi]\"",
+    "new Announcer(new Plain()).Sent == 0",
+    "SentAfter(3) == 3",
+    "typeof(Announcer).BaseType == typeof(object)",
+    "typeof(Announcer).GetFields().Length == 0"
+  ],
+  "checkLabels": [
+    "An announcer with a Plain formatter must return the text unchanged.",
+    "An announcer with a Loud formatter must return \"HI!\" for \"hi\".",
+    "Framed must put the text between square brackets and must name IFormatter.",
+    "An announcer with a Framed formatter must return \"[hi]\".",
+    "A new announcer must have sent 0.",
+    "After 3 calls to Announce, Sent must be 3.",
+    "Announcer must hold a formatter, not inherit from one.",
+    "The formatter field must be private."
+  ],
+  "fixtures": [
+    {
+      "id": "formatters",
+      "declarations": "fixture-formatters.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-inherits.cs",
+      "misconception": "Inherits from one formatter class, so the formatter it is given is never used.",
+      "witness": {
+        "fixture": "formatters",
+        "kind": "result",
+        "detail": "Check 1 failed"
+      }
+    },
+    {
+      "source": "wrong-ignores-part.cs",
+      "misconception": "Stores the formatter and returns the text without calling it.",
+      "witness": {
+        "fixture": "formatters",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    },
+    {
+      "source": "wrong-no-count.cs",
+      "misconception": "Formats the text and never counts the call.",
+      "witness": {
+        "fixture": "formatters",
+        "kind": "result",
+        "detail": "Check 6 failed"
+      }
+    }
+  ],
+  "feedback": "Create one announcer with each formatter and compare the results. If they are all the same, Announce is not calling the formatter it was given."
+}

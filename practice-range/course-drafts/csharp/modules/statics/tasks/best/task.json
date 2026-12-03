@@ -1,0 +1,75 @@
+{
+  "id": "course:cs-foundations/task/statics-best",
+  "role": "review",
+  "title": "Keep the best score",
+  "concepts": [
+    "static-member",
+    "encapsulation"
+  ],
+  "prompt": "Write `public class Player`. Give it a public get-only `string Name` set by the public constructor `Player(string name)`. `public int Points` belongs to each player, starts at 0, can be read by any code and changed only by the class. `public static int Best` belongs to the class, can be read by any code and changed only by the class. It is the highest `Points` any player has reached so far. `public void Add(int points)` adds to this player's `Points`, then raises `Best` when this player's `Points` is now higher than `Best`.",
+  "hints": [
+    "Two players each have their own Points. How many Best values are there?",
+    "Add changes the player's own Points first. After that it compares them with the shared Best.",
+    "Declare public static int Best { get; private set; } and public int Points { get; private set; }. In Add, add points to Points, then set Best to Points only when Points is greater than Best."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static int Twice()\n{\n    var player = new Player(\"Ana\");\n    player.Add(4);\n    player.Add(2);\n    return player.Points;\n}\nstatic int OtherPoints()\n{\n    var first = new Player(\"Ana\");\n    var second = new Player(\"Ben\");\n    first.Add(4);\n    second.Add(3);\n    return second.Points;\n}\nstatic bool BestFollowsLeader()\n{\n    var player = new Player(\"Ana\");\n    player.Add(Player.Best + 5);\n    return Player.Best == player.Points;\n}\nstatic bool BestKeptAfterLower()\n{\n    var leader = new Player(\"Ana\");\n    leader.Add(Player.Best + 5);\n    int best = Player.Best;\n    var other = new Player(\"Ben\");\n    other.Add(1);\n    return Player.Best == best;\n}\n",
+  "checks": [
+    "new Player(\"Ana\").Name == \"Ana\"",
+    "new Player(\"Ana\").Points == 0",
+    "Twice() == 6",
+    "OtherPoints() == 3",
+    "BestFollowsLeader()",
+    "BestKeptAfterLower()",
+    "typeof(Player).GetProperty(\"Best\").GetSetMethod() == null"
+  ],
+  "checkLabels": [
+    "Name must hold the name passed to the constructor.",
+    "A new player must have 0 points.",
+    "Adding 4 and then 2 must give that player 6 points.",
+    "Points added to one player must not count for another player.",
+    "When a player passes the best score, Best must become that player's points.",
+    "A player with a lower score must not lower Best.",
+    "Code outside the class must not be able to assign Best."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-shared-points.cs",
+      "misconception": "Keeps the points in a static field, so every player shares one total.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    },
+    {
+      "source": "wrong-best-never.cs",
+      "misconception": "Adds the points and never updates the shared best score.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    },
+    {
+      "source": "wrong-overwrite.cs",
+      "misconception": "Copies the points into Best on every call, so a lower score replaces a higher one.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 6 failed"
+      }
+    }
+  ],
+  "feedback": "Follow two players through the failing calls. Write down each player's Points and the one shared Best after every Add."
+}

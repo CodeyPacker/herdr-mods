@@ -1,0 +1,86 @@
+{
+  "id": "course:cs-foundations/task/encapsulation-parking",
+  "role": "independent",
+  "title": "Write a parking lot class",
+  "concepts": [
+    "encapsulation",
+    "invariant",
+    "property"
+  ],
+  "prompt": "Write `public class ParkingLot`. Its public constructor `ParkingLot(int spaces)` stores the number of spaces. Give it a public get-only `int Spaces`, a public `int Used` that any code can read and only the class can change, and a public `int Free` that is always the spaces not in use. A new lot has 0 used. `public bool Enter()` parks one car and returns true when a space is free. When the lot is full it changes nothing and returns false. `public void Leave()` lowers `Used` by 1, but never below 0. The rule to keep: `Used` is never below 0 and never above `Spaces`.",
+  "hints": [
+    "Which members change Used, and what has to be true before each one changes it?",
+    "Free does not need a stored value. It can be worked out from Spaces and Used each time it is read.",
+    "Declare Used with { get; private set; } and Free as Spaces - Used. In Enter, return false when Used equals Spaces. Otherwise add 1 and return true. In Leave, subtract 1 only when Used is greater than 0."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static ParkingLot With(int spaces, int enters, int leaves)\n{\n    var lot = new ParkingLot(spaces);\n    for (int i = 0; i < enters; i++) lot.Enter();\n    for (int i = 0; i < leaves; i++) lot.Leave();\n    return lot;\n}\nstatic bool LastEnter(int spaces, int enters)\n{\n    var lot = new ParkingLot(spaces);\n    bool result = false;\n    for (int i = 0; i < enters; i++) result = lot.Enter();\n    return result;\n}\n",
+  "checks": [
+    "new ParkingLot(3).Spaces == 3",
+    "new ParkingLot(3).Used == 0",
+    "new ParkingLot(3).Free == 3",
+    "With(3, 2, 0).Used == 2",
+    "With(3, 2, 0).Free == 1",
+    "LastEnter(3, 3) == true",
+    "LastEnter(3, 4) == false",
+    "With(3, 5, 0).Used == 3",
+    "With(3, 2, 1).Used == 1",
+    "With(3, 1, 4).Used == 0",
+    "typeof(ParkingLot).GetProperty(\"Used\").GetSetMethod() == null",
+    "typeof(ParkingLot).GetFields().Length == 0"
+  ],
+  "checkLabels": [
+    "Spaces must hold the number passed to the constructor.",
+    "A new lot must have 0 used.",
+    "A new lot with 3 spaces must have 3 free.",
+    "After 2 cars enter, Used must be 2.",
+    "After 2 cars enter a lot with 3 spaces, Free must be 1.",
+    "The third car entering a lot with 3 spaces must get true.",
+    "A fourth car entering a lot with 3 spaces must get false.",
+    "5 cars trying to enter a lot with 3 spaces must leave Used at 3.",
+    "After 2 enter and 1 leaves, Used must be 1.",
+    "More cars leaving than entered must leave Used at 0.",
+    "Code outside the class must not be able to assign Used.",
+    "The class must not have a public field."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-free-stored.cs",
+      "misconception": "Stores Free once in the constructor, so it goes out of date when cars enter.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    },
+    {
+      "source": "wrong-overfill.cs",
+      "misconception": "Parks a car without checking for a free space.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 7 failed"
+      }
+    },
+    {
+      "source": "wrong-public-set.cs",
+      "misconception": "Gets every count right but lets any code assign Used.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 11 failed"
+      }
+    }
+  ],
+  "feedback": "Check the rule after each method: Used is never below 0 and never above Spaces. Then check who is allowed to change Used."
+}

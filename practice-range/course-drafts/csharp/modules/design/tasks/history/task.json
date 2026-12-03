@@ -1,0 +1,88 @@
+{
+  "id": "course:cs-foundations/task/design-history",
+  "role": "review",
+  "title": "Keep a page history",
+  "concepts": [
+    "composition",
+    "encapsulation",
+    "list"
+  ],
+  "prompt": "Write `public class History` for the pages visited in one window. `public void Visit(string page)` makes that page the current one. `public string Current` is the page visited last, and `\"\"` when nothing has been visited. `public int Count` is the number of pages in the history. `public bool Back()` goes back one page: when the history has more than one page, it removes the current page, so the one before it becomes current, and returns true. Otherwise it changes nothing and returns false. The rule to keep: pages are added and removed only at the end, and a history that has pages never becomes empty. Decide whether `History` should inherit from `List<string>` or hold one.",
+  "hints": [
+    "If History were a List<string>, which list members could other code call that would break the rule?",
+    "Hold a private List<string>. The current page is its last item. Back removes the last item only when at least two pages are there.",
+    "Declare private readonly List<string> pages = new List<string>();. Visit calls pages.Add(page). Current returns \"\" for an empty list, otherwise pages[pages.Count - 1]. Back returns false when pages.Count is less than 2, otherwise calls pages.RemoveAt(pages.Count - 1) and returns true."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static History After(params string[] pages)\n{\n    var history = new History();\n    foreach (string page in pages) history.Visit(page);\n    return history;\n}\nstatic string CurrentAfterBack(int backs, params string[] pages)\n{\n    var history = After(pages);\n    for (int i = 0; i < backs; i++) history.Back();\n    return history.Current;\n}\nstatic bool LastBack(int backs, params string[] pages)\n{\n    var history = After(pages);\n    bool result = false;\n    for (int i = 0; i < backs; i++) result = history.Back();\n    return result;\n}\n",
+  "checks": [
+    "new History().Current == \"\"",
+    "new History().Count == 0",
+    "After(\"home\").Current == \"home\"",
+    "After(\"home\", \"news\").Current == \"news\"",
+    "After(\"home\", \"news\").Count == 2",
+    "CurrentAfterBack(1, \"home\", \"news\") == \"home\"",
+    "LastBack(1, \"home\", \"news\")",
+    "LastBack(1, \"home\") == false",
+    "CurrentAfterBack(1, \"home\") == \"home\"",
+    "CurrentAfterBack(3, \"home\", \"news\", \"map\") == \"home\"",
+    "new History().Back() == false",
+    "typeof(History).BaseType == typeof(object)",
+    "typeof(History).GetFields().Length == 0"
+  ],
+  "checkLabels": [
+    "A new history must have \"\" as its current page.",
+    "A new history must have a count of 0.",
+    "After visiting home, the current page must be home.",
+    "After visiting home and then news, the current page must be news.",
+    "After two visits, Count must be 2.",
+    "Going back from news must make home the current page.",
+    "Going back with two pages in the history must return true.",
+    "Going back with one page in the history must return false.",
+    "Going back with one page in the history must keep that page.",
+    "Going back 3 times from three pages must stop at the first page.",
+    "Going back in an empty history must return false.",
+    "History must hold its list, not inherit from it, so other code cannot clear or reorder the pages.",
+    "The list field must be private."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-current-first.cs",
+      "misconception": "Returns the first page visited instead of the last.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    },
+    {
+      "source": "wrong-back-empties.cs",
+      "misconception": "Removes the only page, leaving the history empty.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 8 failed"
+      }
+    },
+    {
+      "source": "wrong-inherits.cs",
+      "misconception": "Inherits from the list, so every list member is public and the rule cannot be kept.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 12 failed"
+      }
+    }
+  ],
+  "feedback": "Write down the pages in the history after each failing call. Then ask who can change that list: only History's own members, or any code that holds a History?"
+}

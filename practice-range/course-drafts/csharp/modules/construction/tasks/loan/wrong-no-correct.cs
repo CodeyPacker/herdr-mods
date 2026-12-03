@@ -1,0 +1,21 @@
+public class Loan
+{
+    public string Item { get; }
+    public int Days { get; }
+    public bool Long => Days > 21;
+
+    public Loan(string item, int days)
+    {
+        Item = item;
+        Days = days;
+    }
+
+    public Loan(string item) : this(item, 14)
+    {
+    }
+
+    public Loan Extended(int extra)
+    {
+        return new Loan(Item, Days + extra);
+    }
+}

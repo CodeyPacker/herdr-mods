@@ -1,0 +1,82 @@
+{
+  "id": "course:cs-foundations/task/statics-duration",
+  "role": "independent",
+  "title": "Write a duration class",
+  "concepts": [
+    "static-member",
+    "property",
+    "constructor"
+  ],
+  "prompt": "Write `public class Duration` for a length of time in whole minutes. Declare `public const int MinutesPerHour = 60;`. Give the class a public get-only `int Minutes` and a public constructor `Duration(int minutes)`. The instance method `public string Text()` returns the hours and the minutes left over, as in `\"1 h 30 min\"` for 90 minutes and `\"0 h 45 min\"` for 45. The static method `public static Duration FromHours(int hours)` returns a duration of that many hours. The static method `public static Duration Longer(Duration first, Duration second)` returns whichever has more minutes, and `first` when they are equal.",
+  "hints": [
+    "Text describes one duration, so it reads that duration's Minutes. What do FromHours and Longer have to work with?",
+    "Dividing two int values gives whole hours. The minutes left over are what remains after taking those hours away.",
+    "In Text, hours is Minutes / MinutesPerHour and the rest is Minutes - hours * MinutesPerHour. FromHours returns new Duration(hours * MinutesPerHour). Longer returns second only when second.Minutes is greater than first.Minutes."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static bool LongerIsFirst(int a, int b)\n{\n    var first = new Duration(a);\n    var second = new Duration(b);\n    return ReferenceEquals(Duration.Longer(first, second), first);\n}\n",
+  "checks": [
+    "new Duration(90).Minutes == 90",
+    "new Duration(90).Text() == \"1 h 30 min\"",
+    "new Duration(45).Text() == \"0 h 45 min\"",
+    "new Duration(120).Text() == \"2 h 0 min\"",
+    "Duration.FromHours(2).Minutes == 120",
+    "Duration.FromHours(0).Minutes == 0",
+    "LongerIsFirst(50, 20)",
+    "LongerIsFirst(20, 50) == false",
+    "LongerIsFirst(30, 30)",
+    "Duration.MinutesPerHour == 60"
+  ],
+  "checkLabels": [
+    "Minutes must hold the value passed to the constructor.",
+    "90 minutes must read \"1 h 30 min\".",
+    "45 minutes must read \"0 h 45 min\".",
+    "120 minutes must read \"2 h 0 min\".",
+    "FromHours(2) must be 120 minutes.",
+    "FromHours(0) must be 0 minutes.",
+    "Longer must return the first duration when it has more minutes.",
+    "Longer must return the second duration when it has more minutes.",
+    "Longer must return the first duration when both are equal.",
+    "MinutesPerHour must be 60."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-all-minutes.cs",
+      "misconception": "Shows all the minutes after the hours instead of the minutes left over.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    },
+    {
+      "source": "wrong-hours-as-minutes.cs",
+      "misconception": "Passes the hours straight to the constructor, which expects minutes.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    },
+    {
+      "source": "wrong-tie.cs",
+      "misconception": "Returns the second duration when the two are equal.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 9 failed"
+      }
+    }
+  ],
+  "feedback": "Check Text on its own first with 90, 45 and 120 minutes. Then check what each static method does with the values it is given, including two equal durations."
+}

@@ -6,7 +6,7 @@ import { join, dirname } from "node:path";
 import { spawnSync } from "node:child_process";
 import { courseCommand } from "../mods/practice-range/courses/service.mjs";
 import { loadCourse, listCourses, taskFor } from "../mods/practice-range/courses/loader.mjs";
-import { canMigrate } from "../mods/practice-range/courses/migrate.mjs";
+import { canMigrate, migrateState } from "../mods/practice-range/courses/migrate.mjs";
 import { courseSource } from "../mods/practice-range/languages/csharp/source.mjs";
 
 const courseId = "course:cs-foundations", moduleId = `${courseId}/module/types`;
@@ -16,17 +16,17 @@ function editorBuild(folder) {
   return result.status === 0 ? "" : [...new Set((result.stdout + result.stderr).match(/error \w+: [^\[\r\n]*/g) ?? ["build failed"])].join("\n");
 }
 
-test("the C# course pack is complete, registered and written for programmers new to C#", async () => {
+test("the C# course pack is complete, registered and written for programmers new to object-oriented programming", async () => {
   const pack = await loadCourse(courseId);
   assert.equal(pack.languageId, "csharp");
   assert.equal(pack.preview, true);
   assert.equal(pack.title, "C#");
-  assert.deepEqual(pack.audience, ["Already programs, new to C#"]);
-  assert.equal(pack.modules.length, 15);
+  assert.deepEqual(pack.audience, ["Already programs, new to object-oriented programming"]);
+  assert.equal(pack.modules.length, 22);
   assert.ok(pack.modules.every(entry => entry.status === "available"));
-  assert.equal(pack.lessons.length, 15);
+  assert.equal(pack.lessons.length, 22);
   const tasks = pack.lessons.flatMap(lesson => lesson.tasks);
-  assert.equal(tasks.length, 29);
+  assert.equal(tasks.length, 48);
   assert.equal(pack.readiness.length, 4);
   // D11: no project and no capstone.
   assert.equal(pack.project, undefined);
@@ -43,13 +43,13 @@ test("the C# course pack is complete, registered and written for programmers new
   assert.doesNotMatch(text, /TypeScript|JavaScript|Python|\bJava\b|another language|other languages/i);
   assert.doesNotMatch(text, /tracker|task board/i, "D11: no task tracker theme");
   const summary = (await listCourses()).find(course => course.id === courseId);
-  assert.deepEqual([summary.languageId, summary.available, summary.total], ["csharp", 15, 15]);
+  assert.deepEqual([summary.languageId, summary.available, summary.total], ["csharp", 22, 22]);
 });
 
 test("the 1.x C# course starts fresh and keeps earlier versions loadable", async () => {
   const previous = await loadCourse(courseId, "0.5.4-preview.1");
   const current = await loadCourse(courseId);
-  assert.equal(current.contentVersion, "1.0.2-preview.1");
+  assert.equal(current.contentVersion, "1.1.0-preview.1");
   assert.equal(previous.modules.length, 19);
   assert.equal(canMigrate(previous, current), false, "The redesigned course has no progress mapping from earlier versions");
   assert.deepEqual(current.readiness.find(group => group.id === "R4").modules,
@@ -105,6 +105,34 @@ test("the C# course keeps prerequisites, task placement and assessments connecte
   assert.ok(position("records") < position("nulls"));
   assert.equal(position("shape"), 0);
   assert.equal(position("async"), order.length - 1);
+  // The object-oriented concept modules come before the C# detail they prepare for.
+  assert.ok(position("objects") < position("classes"));
+  assert.ok(position("classes") < position("encapsulation"));
+  assert.ok(position("encapsulation") < position("construction"));
+  assert.ok(position("construction") < position("statics"));
+  assert.ok(position("interfaces") < position("base-classes"));
+  assert.ok(position("base-classes") < position("inheritance"));
+  assert.ok(position("inheritance") < position("design"));
+});
+
+test("the 1.1 C# course accepts 1.0 progress and adds object-oriented modules no test can skip", async () => {
+  const previous = await loadCourse(courseId, "1.0.2-preview.1");
+  const current = await loadCourse(courseId);
+  assert.equal(previous.modules.length, 15);
+  assert.equal(canMigrate(previous, current), true);
+  const kept = `${courseId}/task/classes-book`;
+  const passed = { attempts: 2, passes: 1, independentPasses: 1, history: [{ passed: true }], result: { passed: true } };
+  const state = { contentVersion: previous.contentVersion, tasks: { [kept]: structuredClone(passed) }, modules: {} };
+  const next = migrateState(state, previous, current, 45);
+  assert.deepEqual(next.tasks[kept], passed);
+  const added = ["objects", "encapsulation", "construction", "statics", "interfaces", "base-classes", "design"];
+  const addedTasks = current.lessons.filter(lesson => added.some(key => lesson.id.endsWith(`/module/${key}`))).flatMap(lesson => lesson.tasks.map(task => task.id));
+  assert.equal(addedTasks.length, 19);
+  for (const id of addedTasks) assert.equal(next.tasks[id], undefined, `${id} starts without completion evidence`);
+  const skippable = new Set(current.readiness.flatMap(group => group.modules));
+  for (const key of added) assert.equal(skippable.has(`${courseId}/module/${key}`), false, key);
+  // Every 1.0 lesson is unchanged, so saved positions and answers stay valid.
+  for (const lesson of previous.lessons) assert.deepEqual(current.lessons.find(item => item.id === lesson.id), lesson, lesson.id);
 });
 
 test("a C# course runs examples and checks a saved answer against every case", { timeout: 240000 }, async t => {

@@ -1,0 +1,71 @@
+{
+  "id": "course:cs-foundations/task/design-shelf",
+  "role": "guided",
+  "title": "Finish a shelf built from a list",
+  "concepts": [
+    "composition",
+    "encapsulation",
+    "list"
+  ],
+  "prompt": "A `Shelf` keeps its titles in the private list `titles` and has a fixed `Capacity`. Finish three members. `Count` is the number of titles on the shelf. `Add(string title)` puts the title on the shelf and returns true when there is room. When the shelf is full it changes nothing and returns false. `Newest()` returns the title that was added last, and `\"\"` for an empty shelf.",
+  "hints": [
+    "The list already knows how many titles it holds and what the last one is. Which of its members give you each?",
+    "Count passes on titles.Count. Add compares titles.Count with Capacity before it adds. The last item of a list is at position Count - 1.",
+    "Count returns titles.Count. In Add, return false when titles.Count equals Capacity, otherwise call titles.Add(title) and return true. In Newest, return \"\" when the list is empty, otherwise titles[titles.Count - 1]."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static Shelf With(int capacity, params string[] titles)\n{\n    var shelf = new Shelf(capacity);\n    foreach (string title in titles) shelf.Add(title);\n    return shelf;\n}\n",
+  "checks": [
+    "new Shelf(2).Count == 0",
+    "new Shelf(2).Newest() == \"\"",
+    "new Shelf(2).Add(\"Dune\")",
+    "With(2, \"Dune\").Count == 1",
+    "With(2, \"Dune\", \"Emma\").Newest() == \"Emma\"",
+    "With(2, \"Dune\", \"Emma\").Add(\"Ulysses\") == false",
+    "With(2, \"Dune\", \"Emma\", \"Ulysses\").Count == 2",
+    "With(2, \"Dune\", \"Emma\", \"Ulysses\").Newest() == \"Emma\"",
+    "typeof(Shelf).BaseType == typeof(object)"
+  ],
+  "checkLabels": [
+    "A new shelf must have a count of 0.",
+    "An empty shelf must give \"\" as its newest title.",
+    "Adding to a shelf with room must return true.",
+    "After one title is added, Count must be 1.",
+    "After Dune and then Emma, the newest title must be Emma.",
+    "Adding a third title to a shelf of capacity 2 must return false.",
+    "A refused title must not change Count.",
+    "A refused title must not become the newest title.",
+    "Shelf must hold its list, not inherit from it."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-first.cs",
+      "misconception": "Returns the first title on the shelf instead of the last one added.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    },
+    {
+      "source": "wrong-no-limit.cs",
+      "misconception": "Adds every title without comparing the count with the capacity.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 6 failed"
+      }
+    }
+  ],
+  "feedback": "Follow the failing calls and write down what the private list holds after each one. Every public member should answer from that list."
+}

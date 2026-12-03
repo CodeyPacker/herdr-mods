@@ -16,7 +16,7 @@
 //   :::
 //   @task <id>  or  @tasks <id> <id>      place tasks (ids as in module.json, or the key after /task/)
 import { readFile, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
@@ -169,8 +169,10 @@ export function moduleToMarkdown(module) {
  */
 export async function readModule(path, read) {
   const folder = dirname(path);
-  if (path.endsWith(".md")) return parseModuleMarkdown(await read(folder, path.split("/").pop() ?? path));
-  const module = JSON.parse(await read(folder, path.split("/").pop() ?? path));
+  // Windows paths use backslashes, so splitting on "/" would return the whole path there.
+  const name = process.platform === "win32" ? basename(path) : path.split("/").pop() ?? path;
+  if (path.endsWith(".md")) return parseModuleMarkdown(await read(folder, name));
+  const module = JSON.parse(await read(folder, name));
   for (const [id, example] of Object.entries(module.examples)) {
     const { source, ...rest } = /** @type {any} */ (example);
     module.examples[id] = { ...rest, code: await read(folder, source.path) };

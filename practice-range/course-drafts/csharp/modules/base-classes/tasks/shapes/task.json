@@ -1,0 +1,74 @@
+{
+  "id": "course:cs-foundations/task/base-classes-shapes",
+  "role": "review",
+  "title": "Complete two shapes",
+  "concepts": [
+    "base-class",
+    "constructor",
+    "list"
+  ],
+  "prompt": "The abstract class `Shape` is supplied. It stores a name, declares `Area()` without a body, and has a `Describe()` that uses both. Write `public class Rectangle : Shape` with a public constructor `Rectangle(int width, int height)`. Its name is `\"rectangle\"` and its area is the width multiplied by the height. Write `public class Square` with a public constructor `Square(int side)`. It must also be a `Shape`. Its name is `\"square\"` and its area is the side multiplied by itself. Then write `public static class Shapes` with `public static int TotalArea(List<Shape> shapes)`, which returns the areas of all the shapes added together, and 0 for an empty list.",
+  "hints": [
+    "Shape has one constructor and it needs a name. Where does each derived class get the name to pass up?",
+    "Each class passes its name with : base(\"...\") and stores its own sizes. Area has no body in Shape, so each class must override it.",
+    "Rectangle uses : base(\"rectangle\") and overrides Area to return width times height. Square uses : base(\"square\") and returns side times side. TotalArea loops and adds shape.Area() to a running total."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static Shape S(object shape) => (Shape)shape;\n",
+  "checks": [
+    "S(new Rectangle(2, 5)).Area() == 10",
+    "S(new Square(3)).Area() == 9",
+    "S(new Rectangle(2, 5)).Describe() == \"rectangle with area 10\"",
+    "S(new Square(3)).Describe() == \"square with area 9\"",
+    "Shapes.TotalArea(new List<Shape> { S(new Rectangle(2, 5)), S(new Square(3)) }) == 19",
+    "Shapes.TotalArea(new List<Shape>()) == 0"
+  ],
+  "checkLabels": [
+    "A rectangle of 2 by 5 must have area 10.",
+    "A square of side 3 must have area 9.",
+    "A rectangle must describe itself as \"rectangle with area 10\".",
+    "A square must describe itself as \"square with area 9\".",
+    "A 2 by 5 rectangle and a square of side 3 must total 19.",
+    "An empty list must total 0."
+  ],
+  "fixtures": [
+    {
+      "id": "shapes",
+      "declarations": "fixture-shapes.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-side.cs",
+      "misconception": "Multiplies the side by 4 instead of by itself.",
+      "witness": {
+        "fixture": "shapes",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    },
+    {
+      "source": "wrong-name.cs",
+      "misconception": "Passes the wrong name to the base constructor.",
+      "witness": {
+        "fixture": "shapes",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    },
+    {
+      "source": "wrong-counts.cs",
+      "misconception": "Counts the shapes instead of adding their areas.",
+      "witness": {
+        "fixture": "shapes",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    }
+  ],
+  "feedback": "Check each class on its own first: the name it passes to the base constructor and the area it returns. Then check that TotalArea calls Area() on every shape without asking which class it is."
+}

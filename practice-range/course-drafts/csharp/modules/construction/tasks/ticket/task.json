@@ -1,0 +1,73 @@
+{
+  "id": "course:cs-foundations/task/construction-ticket",
+  "role": "guided",
+  "title": "Finish the ticket constructors",
+  "concepts": [
+    "constructor",
+    "constructor-chain",
+    "valid-state"
+  ],
+  "prompt": "A `Ticket` has a `Holder` and a number of `Seats`. The rule is that a ticket has at least 1 seat and at most 8. Finish the two-value constructor so it stores the holder and the seats, storing 1 for a seats value below 1 and 8 for a value above 8. The one-value constructor makes a ticket for 1 seat. It must not repeat the rule. Have it call the two-value constructor with `: this(holder, 1)`.",
+  "hints": [
+    "Which of the two constructors should know the rule about seats, and how can the other one reach it?",
+    "In the two-value constructor, store both values, then compare seats with each limit. Put : this(holder, 1) between the parameter list and the opening brace of the one-value constructor.",
+    "Assign Holder and Seats. Set Seats to 1 when seats is less than 1 and to 8 when seats is greater than 8. Write public Ticket(string holder) : this(holder, 1) and leave its body empty."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [
+    {
+      "kind": "ThisConstructorInitializer",
+      "message": "Have the one-value constructor call the other one with : this(holder, 1)."
+    }
+  ],
+  "checks": [
+    "new Ticket(\"Ana\", 3).Holder == \"Ana\"",
+    "new Ticket(\"Ana\", 3).Seats == 3",
+    "new Ticket(\"Ana\", 0).Seats == 1",
+    "new Ticket(\"Ana\", -2).Seats == 1",
+    "new Ticket(\"Ana\", 12).Seats == 8",
+    "new Ticket(\"Ana\", 8).Seats == 8",
+    "new Ticket(\"Ben\").Holder == \"Ben\"",
+    "new Ticket(\"Ben\").Seats == 1"
+  ],
+  "checkLabels": [
+    "Holder must hold the name passed to the constructor.",
+    "A ticket for 3 seats must have 3 seats.",
+    "A seats value of 0 must be stored as 1.",
+    "A seats value of -2 must be stored as 1.",
+    "A seats value of 12 must be stored as 8.",
+    "A seats value of 8 must stay 8.",
+    "The one-value constructor must store the holder.",
+    "The one-value constructor must make a ticket for 1 seat."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-no-upper.cs",
+      "misconception": "Corrects a value that is too low and forgets one that is too high.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    },
+    {
+      "source": "wrong-repeats.cs",
+      "misconception": "Assigns the properties again in the second constructor instead of calling the first.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "syntax",
+        "detail": "this(holder, 1)"
+      }
+    }
+  ],
+  "feedback": "Create a ticket with a value below 1, a value above 8 and a value in between, and read Seats each time. Then check that the one-value constructor passes its work to the other one."
+}

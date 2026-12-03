@@ -1,0 +1,66 @@
+{
+  "id": "course:cs-foundations/task/encapsulation-thermostat",
+  "role": "guided",
+  "title": "Keep the temperature in range",
+  "concepts": [
+    "encapsulation",
+    "invariant"
+  ],
+  "prompt": "A `Thermostat` keeps its target temperature in the private field `target`. The rule is that the target is never below 10 and never above 30. `Raise(int degrees)` should add degrees to the target, stopping at 30. `Lower(int degrees)` should subtract degrees, stopping at 10. Both methods are empty in the starter. Fill them in. The starting value is always between 10 and 30.",
+  "hints": [
+    "After Raise(5) on a thermostat at 28, what would the target be without any rule, and what should it be?",
+    "Change target first, then compare it with the limit. If it went past the limit, set it to the limit.",
+    "In Raise, add degrees to target, then set target to 30 when it is greater than 30. In Lower, subtract, then set target to 10 when it is less than 10."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static int After(int start, int up, int down)\n{\n    var thermostat = new Thermostat(start);\n    thermostat.Raise(up);\n    thermostat.Lower(down);\n    return thermostat.Target;\n}\n",
+  "checks": [
+    "new Thermostat(20).Target == 20",
+    "After(20, 3, 0) == 23",
+    "After(20, 0, 4) == 16",
+    "After(28, 5, 0) == 30",
+    "After(12, 0, 5) == 10",
+    "After(29, 5, 2) == 28",
+    "typeof(Thermostat).GetFields().Length == 0"
+  ],
+  "checkLabels": [
+    "A new thermostat must keep its starting value.",
+    "Raising 20 by 3 must give 23.",
+    "Lowering 20 by 4 must give 16.",
+    "Raising 28 by 5 must stop at 30.",
+    "Lowering 12 by 5 must stop at 10.",
+    "Raising 29 by 5 and then lowering by 2 must give 28.",
+    "The class must not have a public field."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-no-limit.cs",
+      "misconception": "Changes the target without keeping the rule.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    },
+    {
+      "source": "wrong-top-only.cs",
+      "misconception": "Keeps the upper limit and forgets the lower one.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    }
+  ],
+  "feedback": "Follow the failing calls on one thermostat and write down target after each line of the method. The rule must be true when the method ends."
+}

@@ -1,0 +1,64 @@
+{
+  "id": "course:cs-foundations/task/base-classes-bake-step",
+  "role": "guided",
+  "title": "Finish a baking step",
+  "concepts": [
+    "base-class",
+    "constructor"
+  ],
+  "prompt": "`Step` is supplied. Every step of a recipe takes 5 minutes of preparation, and `Summary()` reports a step's name and minutes. A `BakeStep` also needs time in the oven. Finish its constructor so it stores `ovenMinutes` in `OvenMinutes`. Then override `Minutes()` so it returns the base class's minutes plus `OvenMinutes`. Call `base.Minutes()` for the first part, so the 5 is written in one place only. The inherited `Summary()` must then show the new total, as in `\"Bread: 45 min\"`.",
+  "hints": [
+    "Summary is written in Step and calls Minutes(). What has to be true for it to reach the version in BakeStep?",
+    "Step marks Minutes as virtual. Your version needs the word override, and it can call base.Minutes() to get the 5.",
+    "Assign OvenMinutes in the constructor. Add public override int Minutes() that returns base.Minutes() + OvenMinutes."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static Step AsStep(string name, int oven) => (Step)(object)new BakeStep(name, oven);\n",
+  "checks": [
+    "new BakeStep(\"Bread\", 40).OvenMinutes == 40",
+    "new BakeStep(\"Bread\", 40).Minutes() == 45",
+    "AsStep(\"Bread\", 40).Minutes() == 45",
+    "AsStep(\"Bread\", 40).Summary() == \"Bread: 45 min\"",
+    "AsStep(\"Toast\", 0).Summary() == \"Toast: 5 min\"",
+    "new Step(\"Mix\").Summary() == \"Mix: 5 min\""
+  ],
+  "checkLabels": [
+    "OvenMinutes must hold the value passed to the constructor.",
+    "A baking step with 40 oven minutes must take 45 minutes.",
+    "Calling Minutes through a Step variable must still give 45.",
+    "The inherited Summary must read \"Bread: 45 min\".",
+    "A baking step with 0 oven minutes must read \"Toast: 5 min\".",
+    "An ordinary step must still read \"Mix: 5 min\"."
+  ],
+  "fixtures": [
+    {
+      "id": "steps",
+      "declarations": "fixture-steps.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-no-base.cs",
+      "misconception": "Replaces the base minutes instead of adding to them.",
+      "witness": {
+        "fixture": "steps",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    },
+    {
+      "source": "wrong-hides.cs",
+      "misconception": "Declares Minutes without override, so it only hides the base method.",
+      "witness": {
+        "fixture": "steps",
+        "kind": "result",
+        "detail": "Check 3 failed"
+      }
+    }
+  ],
+  "feedback": "If the minutes are right on a BakeStep variable but Summary still shows 5, check for the word override. If the total is too low, check that the base minutes are included."
+}

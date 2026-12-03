@@ -16,7 +16,9 @@ async function source(folder, path) {
   const file = resolve(folder, path);
   const rel = relative(draft, file);
   if (rel.startsWith("..") || isAbsolute(rel)) throw new Error(`Source outside course draft: ${path}`);
-  return readFile(file, "utf8");
+  const text = await readFile(file, "utf8");
+  // A Windows checkout has CRLF line endings. The pack must hold the same text on every platform.
+  return process.platform === "win32" ? text.replace(/\r\n/g, "\n") : text;
 }
 const json = async (folder, path) => JSON.parse(await source(folder, path));
 const { runtimeContentVersion, ...manifest } = await json(draft, "manifest.json");

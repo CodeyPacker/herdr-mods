@@ -6,6 +6,8 @@ Status: done on 2026-11-26. All four steps under "How to work" are complete. `co
 
 Redesigned on 2026-11-29 as version 1.0.0-preview.1, which supersedes the audience and language rules below. The course is for experienced programmers only and covers only what is specific to C#. Short contrasts with other languages are allowed where they clearly help, and are not added by default. `course-drafts/csharp/OUTLINE.md` has the current module list.
 
+Audience changed on 2026-12-02 as version 1.1.0-preview.1. The learner is an experienced programmer who is new to object-oriented programming. The 15 modules of 1.0 are unchanged. Seven modules were added to teach the object-oriented ideas those modules assume: `objects`, `encapsulation`, `construction`, `statics`, `interfaces`, `base-classes` and `design`. They explain why before how, introduce one idea per step, and are not covered by any readiness check.
+
 ## Read first
 
 1. `practice-range/LEARNING_SCOPE.md` for decisions D1–D8, the course pack contract (C1–C7) and the release checks (V1–V8). All courses live inside Practice Range. Tutor is not involved.

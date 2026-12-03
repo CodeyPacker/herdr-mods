@@ -19,7 +19,7 @@ async function folder(t) {
 }
 
 test("all course and readiness exercises retain the learner's code when adding visible setup", () => {
-  assert.equal(tasks.length, 33);
+  assert.equal(tasks.length, 52);
   for (const task of tasks) {
     assert.ok(task.starter.split("\n").some(line => line.trim() && !line.trim().startsWith("//")), `${task.id} needs a code starter`);
     for (const answer of [task.starter, task.solution, "// My unsaved approach\nint customValue = 42;\n"]) {
@@ -51,7 +51,7 @@ test("opening an existing answer adds the inputs without losing edits or leaving
   assert.equal(await readFile(file, "utf8"), first);
 });
 
-test("the complete visible files for all 33 reference answers compile together", { timeout: 120000 }, async t => {
+test("the complete visible files for all 52 reference answers compile together", { timeout: 120000 }, async t => {
   const root = await folder(t);
   const code = tasks.map((task, index) => {
     let source = courseSource(exercise(task), task.solution);

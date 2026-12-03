@@ -12,7 +12,7 @@
   },
   "title": "C#",
   "audience": [
-    "Already programs, new to C#"
+    "Already programs, new to object-oriented programming"
   ],
   "prerequisiteConcepts": [],
   "entryPaths": [
@@ -55,9 +55,29 @@
       "assessment": "course:cs-foundations/module/methods"
     },
     {
+      "id": "outcome/objects",
+      "description": "Say why data and methods are grouped in a class, tell a class from its objects, and predict what two names for one object share.",
+      "assessment": "course:cs-foundations/module/objects"
+    },
+    {
       "id": "outcome/classes",
       "description": "Write properties with get, set and init, know the order of construction, and use primary constructors.",
       "assessment": "course:cs-foundations/module/classes"
+    },
+    {
+      "id": "outcome/encapsulation",
+      "description": "Keep a rule true inside an object with private data, checked changes and computed properties.",
+      "assessment": "course:cs-foundations/module/encapsulation"
+    },
+    {
+      "id": "outcome/construction",
+      "description": "Make every object valid from its first line with required values, corrected values and chained constructors.",
+      "assessment": "course:cs-foundations/module/construction"
+    },
+    {
+      "id": "outcome/statics",
+      "description": "Choose between a member of each object and a member of the class, and explain why a static method has no current object.",
+      "assessment": "course:cs-foundations/module/statics"
     },
     {
       "id": "outcome/records",
@@ -85,9 +105,24 @@
       "assessment": "course:cs-foundations/module/linq"
     },
     {
+      "id": "outcome/interfaces",
+      "description": "Declare and implement an interface, and call different classes through one contract.",
+      "assessment": "course:cs-foundations/module/interfaces"
+    },
+    {
+      "id": "outcome/base-classes",
+      "description": "Extend a base class, construct its part, override a method, and complete an abstract class.",
+      "assessment": "course:cs-foundations/module/base-classes"
+    },
+    {
       "id": "outcome/inheritance",
       "description": "Override virtual members, tell overriding from hiding, use default interface members, and test types with is.",
       "assessment": "course:cs-foundations/module/inheritance"
+    },
+    {
+      "id": "outcome/design",
+      "description": "Choose an interface, a base class or a contained object for a requirement, and build a class from a part.",
+      "assessment": "course:cs-foundations/module/design"
     },
     {
       "id": "outcome/patterns",
@@ -183,10 +218,27 @@
       }
     },
     {
+      "id": "course:cs-foundations/module/objects",
+      "title": "Objects and classes",
+      "prerequisites": [
+        "course:cs-foundations/module/methods"
+      ],
+      "teaches": [
+        "object",
+        "instance-method",
+        "reference"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/objects/module.md"
+      }
+    },
+    {
       "id": "course:cs-foundations/module/classes",
       "title": "Classes and properties",
       "prerequisites": [
-        "course:cs-foundations/module/methods"
+        "course:cs-foundations/module/objects"
       ],
       "teaches": [
         "property",
@@ -202,10 +254,58 @@
       }
     },
     {
+      "id": "course:cs-foundations/module/encapsulation",
+      "title": "Hiding state",
+      "prerequisites": [
+        "course:cs-foundations/module/classes"
+      ],
+      "teaches": [
+        "encapsulation",
+        "invariant",
+        "backing-field"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/encapsulation/module.md"
+      }
+    },
+    {
+      "id": "course:cs-foundations/module/construction",
+      "title": "Constructors and valid objects",
+      "prerequisites": [
+        "course:cs-foundations/module/encapsulation"
+      ],
+      "teaches": [
+        "constructor-chain",
+        "valid-state"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/construction/module.md"
+      }
+    },
+    {
+      "id": "course:cs-foundations/module/statics",
+      "title": "Static and instance members",
+      "prerequisites": [
+        "course:cs-foundations/module/construction"
+      ],
+      "teaches": [
+        "static-member"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/statics/module.md"
+      }
+    },
+    {
       "id": "course:cs-foundations/module/records",
       "title": "Structs, records and copies",
       "prerequisites": [
-        "course:cs-foundations/module/classes"
+        "course:cs-foundations/module/statics"
       ],
       "teaches": [
         "struct-copy",
@@ -290,10 +390,40 @@
       }
     },
     {
+      "id": "course:cs-foundations/module/interfaces",
+      "title": "Interfaces",
+      "prerequisites": [
+        "course:cs-foundations/module/linq"
+      ],
+      "teaches": [
+        "interface-contract"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/interfaces/module.md"
+      }
+    },
+    {
+      "id": "course:cs-foundations/module/base-classes",
+      "title": "Base classes and overriding",
+      "prerequisites": [
+        "course:cs-foundations/module/interfaces"
+      ],
+      "teaches": [
+        "base-class"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/base-classes/module.md"
+      }
+    },
+    {
       "id": "course:cs-foundations/module/inheritance",
       "title": "Inheritance and interfaces",
       "prerequisites": [
-        "course:cs-foundations/module/linq"
+        "course:cs-foundations/module/base-classes"
       ],
       "teaches": [
         "virtual-override",
@@ -308,10 +438,25 @@
       }
     },
     {
+      "id": "course:cs-foundations/module/design",
+      "title": "Interface, base class or part",
+      "prerequisites": [
+        "course:cs-foundations/module/inheritance"
+      ],
+      "teaches": [
+        "composition"
+      ],
+      "status": "authored",
+      "source": {
+        "kind": "bundled",
+        "path": "modules/design/module.md"
+      }
+    },
+    {
       "id": "course:cs-foundations/module/patterns",
       "title": "Pattern matching",
       "prerequisites": [
-        "course:cs-foundations/module/inheritance"
+        "course:cs-foundations/module/design"
       ],
       "teaches": [
         "switch-expression",
@@ -379,11 +524,12 @@
   "compatibility": {
     "fromVersions": [
       "1.0.0-preview.1",
-      "1.0.1-preview.1"
+      "1.0.1-preview.1",
+      "1.0.2-preview.1"
     ],
     "replacements": []
   },
-  "runtimeContentVersion": "1.0.2-preview.1",
+  "runtimeContentVersion": "1.1.0-preview.1",
   "readiness": [
     {
       "id": "R1",

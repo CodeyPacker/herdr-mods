@@ -1,0 +1,80 @@
+{
+  "id": "course:cs-foundations/task/encapsulation-speaker",
+  "role": "review",
+  "title": "Check a volume before storing it",
+  "concepts": [
+    "encapsulation",
+    "backing-field",
+    "property"
+  ],
+  "prompt": "Write `public class Speaker`. A new speaker has volume 0. `public int Volume` can be read and assigned by any code, but the speaker keeps it between 0 and 100: assigning a higher value stores 100, and assigning a lower value stores 0. `public bool Muted` is true whenever the volume is 0. `public void Mute()` sets the volume to 0. Keep the stored volume in a private field.",
+  "hints": [
+    "An assignment like speaker.Volume = 150 runs code in the class. Which part of a property is that?",
+    "Give Volume a get that returns the field and a set that checks value before storing it.",
+    "In set, store value in the field, then set the field to 100 when it is greater than 100 and to 0 when it is less than 0. Declare Muted so it compares the field with 0 each time it is read."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static int Set(int value)\n{\n    var speaker = new Speaker();\n    speaker.Volume = value;\n    return speaker.Volume;\n}\nstatic bool MutedAfter(int value, bool mute)\n{\n    var speaker = new Speaker();\n    speaker.Volume = value;\n    if (mute) speaker.Mute();\n    return speaker.Muted;\n}\n",
+  "checks": [
+    "new Speaker().Volume == 0",
+    "Set(40) == 40",
+    "Set(150) == 100",
+    "Set(-5) == 0",
+    "Set(100) == 100",
+    "new Speaker().Muted",
+    "MutedAfter(40, false) == false",
+    "MutedAfter(40, true)",
+    "typeof(Speaker).GetFields().Length == 0"
+  ],
+  "checkLabels": [
+    "A new speaker must have volume 0.",
+    "Assigning 40 must store 40.",
+    "Assigning 150 must store 100.",
+    "Assigning -5 must store 0.",
+    "Assigning 100 must store 100.",
+    "A new speaker must be muted.",
+    "A speaker at volume 40 must not be muted.",
+    "After Mute(), the speaker must be muted.",
+    "The class must not have a public field."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-auto.cs",
+      "misconception": "Uses an auto-property, so any value is stored unchecked.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 3 failed"
+      }
+    },
+    {
+      "source": "wrong-top-only.cs",
+      "misconception": "Checks the upper limit and forgets the lower one.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 4 failed"
+      }
+    },
+    {
+      "source": "wrong-muted-stored.cs",
+      "misconception": "Stores Muted separately, so it disagrees with the volume.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 6 failed"
+      }
+    }
+  ],
+  "feedback": "Assign a value above 100, a value below 0 and a value in between, and read Volume back each time. Then check that Muted is worked out from the volume and not stored on its own."
+}

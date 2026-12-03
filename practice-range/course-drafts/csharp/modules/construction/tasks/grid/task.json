@@ -1,0 +1,85 @@
+{
+  "id": "course:cs-foundations/task/construction-grid",
+  "role": "review",
+  "title": "Start every grid valid",
+  "concepts": [
+    "constructor",
+    "constructor-chain",
+    "valid-state"
+  ],
+  "prompt": "Write `public class Grid`. Give it public get-only properties `int Rows` and `int Columns`. The public constructor `Grid(int rows, int columns)` stores both, storing 1 for any value below 1. The public constructor `Grid(int size)` makes a square grid, with `size` for both rows and columns and the same correction. `public int Cells` is the rows multiplied by the columns. `public bool Square` is true when the rows and columns are equal.",
+  "hints": [
+    "Both constructors have to keep the same rule. Where can that rule be written so it exists once?",
+    "Let the one-value constructor pass size on twice with : this(size, size). The two-value constructor then corrects both values.",
+    "In the two-value constructor, assign Rows and Columns, then set each to 1 when its value is less than 1. Declare Cells as Rows * Columns and Square as Rows == Columns."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "checks": [
+    "new Grid(2, 5).Rows == 2",
+    "new Grid(2, 5).Columns == 5",
+    "new Grid(2, 5).Cells == 10",
+    "new Grid(0, 5).Rows == 1",
+    "new Grid(4, -1).Columns == 1",
+    "new Grid(3).Rows == 3",
+    "new Grid(3).Columns == 3",
+    "new Grid(3).Cells == 9",
+    "new Grid(0).Cells == 1",
+    "new Grid(3).Square",
+    "new Grid(2, 5).Square == false",
+    "typeof(Grid).GetProperty(\"Rows\").GetSetMethod(true) == null"
+  ],
+  "checkLabels": [
+    "Rows must hold the first value passed to the constructor.",
+    "Columns must hold the second value passed to the constructor.",
+    "A grid of 2 rows and 5 columns must have 10 cells.",
+    "A rows value of 0 must be stored as 1.",
+    "A columns value of -1 must be stored as 1.",
+    "A grid of size 3 must have 3 rows.",
+    "A grid of size 3 must have 3 columns.",
+    "A grid of size 3 must have 9 cells.",
+    "A grid of size 0 must be corrected to 1 cell.",
+    "A grid of size 3 must be square.",
+    "A grid of 2 rows and 5 columns must not be square.",
+    "Rows must not have a set."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-one-side.cs",
+      "misconception": "Corrects the rows and forgets the columns.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    },
+    {
+      "source": "wrong-rows-only.cs",
+      "misconception": "Stores the size as the rows only, leaving the columns at 0.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 7 failed"
+      }
+    },
+    {
+      "source": "wrong-size-unchecked.cs",
+      "misconception": "Assigns both values in the one-value constructor without the correction.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 9 failed"
+      }
+    }
+  ],
+  "feedback": "Try each constructor with a value below 1. If only one of them corrects it, the rule is written in the wrong place or written twice."
+}

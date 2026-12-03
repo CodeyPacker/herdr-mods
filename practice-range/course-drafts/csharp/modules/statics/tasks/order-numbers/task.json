@@ -1,0 +1,64 @@
+{
+  "id": "course:cs-foundations/task/statics-order-numbers",
+  "role": "guided",
+  "title": "Number the orders",
+  "concepts": [
+    "static-member",
+    "constructor"
+  ],
+  "prompt": "Every `Order` should get the next number: the first order created is 1, the next is 2, and so on. The starter declares `Count`, a static property that any code can read and only the class can change. It is the number of orders created so far. Finish the constructor so it raises `Count` by 1 and stores the new count as this order's `Number`.",
+  "hints": [
+    "Number belongs to one order. Count belongs to the class. Which one do all the constructor calls share?",
+    "Raise Count first, so the order being created is included, then copy it into Number.",
+    "After Item = item; write Count = Count + 1; and then Number = Count;."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static int Gap()\n{\n    var first = new Order(\"Tea\");\n    var second = new Order(\"Rice\");\n    return second.Number - first.Number;\n}\nstatic bool NumberIsCount()\n{\n    var order = new Order(\"Tea\");\n    return order.Number == Order.Count;\n}\nstatic int CountAfter(int orders)\n{\n    int before = Order.Count;\n    for (int i = 0; i < orders; i++) new Order(\"Tea\");\n    return Order.Count - before;\n}\n",
+  "checks": [
+    "new Order(\"Tea\").Item == \"Tea\"",
+    "Gap() == 1",
+    "NumberIsCount()",
+    "CountAfter(3) == 3",
+    "CountAfter(0) == 0",
+    "new Order(\"Tea\").Number >= 1"
+  ],
+  "checkLabels": [
+    "Item must hold the item passed to the constructor.",
+    "An order created right after another must have a number 1 higher.",
+    "A new order's Number must equal Count just after it is created.",
+    "Creating 3 orders must raise Count by 3.",
+    "Creating no orders must leave Count unchanged.",
+    "Order numbers must start at 1 or higher."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-own-counter.cs",
+      "misconception": "Numbers each order from a counter of its own, so every order is number 1.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 2 failed"
+      }
+    },
+    {
+      "source": "wrong-number-first.cs",
+      "misconception": "Copies the count before raising it, so the number is one behind.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 3 failed"
+      }
+    }
+  ],
+  "feedback": "Create two orders one after the other and write down Count and each Number after every line of the constructor. Only a static member is still there for the second call."
+}

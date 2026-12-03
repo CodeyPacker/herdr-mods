@@ -4,18 +4,18 @@ From the repository root run `node practice-range/scripts/verify-course.mjs csha
 
 ## Full course run
 
-Recorded on 2026-11-29 for version 1.0.0-preview.1, with .NET SDK 10.0.301 and Node.js 25.2.1 on macOS. The run took about 3 minutes.
+Recorded on 2026-12-02 for version 1.1.0-preview.1, with .NET SDK 10.0.404 and Node.js 26.13.0 on Windows 11. This version has not been run on macOS. The 1.0.0-preview.1 run on 2026-11-29 was on macOS and covered 33 tasks.
 
 | What | Count |
 | --- | ---: |
-| Tasks checked | 33 (29 in lessons, 4 readiness checks) |
-| Runnable examples with matching output | 17 |
-| Examples with the expected compiler error | 10 |
-| Reference answers passing a case | 36 |
-| Alternative answers passing a case | 36 |
-| Starters run against a case | 36 |
-| Wrong answers failing for their named reason | 71 |
-| Wrong-answer runs in total | 77 |
+| Tasks checked | 52 (48 in lessons, 4 readiness checks) |
+| Runnable examples with matching output | 26 |
+| Examples with the expected compiler error | 18 |
+| Reference answers passing a case | 55 |
+| Alternative answers passing a case | 55 |
+| Starters run against a case | 55 |
+| Wrong answers failing for their named reason | 119 |
+| Wrong-answer runs in total | 125 |
 
 Case counts are higher than task counts because the two `statements` tasks run against two and three supplied cases. Every starter fails its suite. Two starters do not compile on purpose, because reading the compiler error is the task: `shape-order` and `patterns-repair-caption`.
 
@@ -25,10 +25,10 @@ Each task names at least two wrong answers, and each one is the C# mistake its m
 
 | Kind of witness | Count | Example |
 | --- | ---: | --- |
-| A named check is false | 57 | `records-increment-all`: calling `Increment()` on a `foreach` variable changes a copy, so check 1 fails. |
-| The answer throws while a check runs | 9 | `nulls-describe`: `profile?.Home.City` throws `NullReferenceException` when `Home` is null. |
+| A named check is false | 102 | `records-increment-all`: calling `Increment()` on a `foreach` variable changes a copy, so check 1 fails. |
+| The answer throws while a check runs | 11 | `nulls-describe`: `profile?.Home.City` throws `NullReferenceException` when `Home` is null. |
 | The answer does not compile | 4 | `generics-cache`: `==` on an unconstrained type parameter gives CS0019. |
-| A syntax rule is not met | 1 | `linq-minutes-by-owner`: grouping without `GroupBy`. |
+| A syntax rule is not met | 2 | `linq-minutes-by-owner`: grouping without `GroupBy`. |
 
 ## Product checks
 
@@ -36,4 +36,4 @@ Each task names at least two wrong answers, and each one is the C# mistake its m
 
 ## What this does not establish
 
-The verifier proves the code behaves as described. It cannot judge whether an explanation is clear, whether the pacing suits an experienced programmer, or whether passing a task means the skill will last. Those need a learner. The owner is the first tester, on the experienced path.
+The verifier proves the code behaves as described. It cannot judge whether an explanation is clear, whether the pacing suits an experienced programmer who is new to object-oriented programming, or whether passing a task means the skill will last. Those need a learner. The owner is the first tester, on the experienced path.

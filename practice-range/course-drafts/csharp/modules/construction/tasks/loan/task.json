@@ -1,0 +1,86 @@
+{
+  "id": "course:cs-foundations/task/construction-loan",
+  "role": "independent",
+  "title": "Write a loan class",
+  "concepts": [
+    "constructor",
+    "constructor-chain",
+    "valid-state"
+  ],
+  "prompt": "Write `public class Loan` for an item borrowed for a number of days. Give it public get-only properties `string Item` and `int Days`. The public constructor `Loan(string item, int days)` stores both, storing 1 for a days value below 1. The public constructor `Loan(string item)` makes a loan of 14 days. `public bool Long` is true when the loan is for more than 21 days. `public Loan Extended(int extra)` returns a new `Loan` for the same item with `extra` days added. The loan it is called on must not change.",
+  "hints": [
+    "A Loan never changes after it is created. So what does Extended have to create?",
+    "Give the short constructor the value 14 to pass on with : this(item, 14). In Extended, use new with this loan's Item and a new number of days.",
+    "Declare Item and Days with { get; }. In the two-value constructor, assign both, then set Days to 1 when days is less than 1. Long compares Days with 21. Extended returns new Loan(Item, Days + extra)."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static int DaysAfterExtend(int days, int extra)\n{\n    var loan = new Loan(\"Drill\", days);\n    loan.Extended(extra);\n    return loan.Days;\n}\n",
+  "checks": [
+    "new Loan(\"Drill\", 7).Item == \"Drill\"",
+    "new Loan(\"Drill\", 7).Days == 7",
+    "new Loan(\"Drill\", 0).Days == 1",
+    "new Loan(\"Drill\", -3).Days == 1",
+    "new Loan(\"Tent\").Days == 14",
+    "new Loan(\"Tent\").Item == \"Tent\"",
+    "new Loan(\"Drill\", 21).Long == false",
+    "new Loan(\"Drill\", 22).Long",
+    "new Loan(\"Drill\", 7).Extended(3).Days == 10",
+    "new Loan(\"Drill\", 7).Extended(3).Item == \"Drill\"",
+    "DaysAfterExtend(7, 3) == 7",
+    "typeof(Loan).GetProperty(\"Days\").GetSetMethod(true) == null"
+  ],
+  "checkLabels": [
+    "Item must hold the item passed to the constructor.",
+    "A loan of 7 days must have 7 days.",
+    "A days value of 0 must be stored as 1.",
+    "A days value of -3 must be stored as 1.",
+    "The one-value constructor must make a loan of 14 days.",
+    "The one-value constructor must store the item.",
+    "A loan of 21 days must not be long.",
+    "A loan of 22 days must be long.",
+    "Extending 7 days by 3 must return a loan of 10 days.",
+    "The extended loan must be for the same item.",
+    "The loan Extended is called on must keep its own days.",
+    "Days must not have a set, so a loan cannot change after it is created."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-no-correct.cs",
+      "misconception": "Stores whatever number of days it is given.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 3 failed"
+      }
+    },
+    {
+      "source": "wrong-no-default.cs",
+      "misconception": "Leaves Days at its default of 0 in the one-value constructor.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    },
+    {
+      "source": "wrong-changes-itself.cs",
+      "misconception": "Changes the loan it was called on and returns that same loan.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 11 failed"
+      }
+    }
+  ],
+  "feedback": "Check each way of creating a loan first: two values, a value below 1, and one value. Then check that Extended uses new and assigns nothing on the loan it was called on."
+}

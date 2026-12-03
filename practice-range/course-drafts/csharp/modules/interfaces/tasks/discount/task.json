@@ -1,0 +1,76 @@
+{
+  "id": "course:cs-foundations/task/interfaces-discount",
+  "role": "independent",
+  "title": "Write two discounts",
+  "concepts": [
+    "interface-contract",
+    "constructor",
+    "list"
+  ],
+  "prompt": "Prices are whole numbers of cents. Declare `public interface IDiscount` with one method, `int Apply(int price)`, which returns the price after the discount. Write `public class NoDiscount : IDiscount`, whose `Apply` returns the price unchanged. Write `public class AmountOff : IDiscount` with a public constructor `AmountOff(int amount)`. Its `Apply` returns the price lowered by the amount, but never below 0. Write `public static class Checkout` with `public static int Total(List<int> prices, IDiscount discount)`, which applies the discount to each price and returns the sum of the results. An empty list gives 0.",
+  "hints": [
+    "Total receives an IDiscount. Which member is it allowed to call, and does it need to know the class?",
+    "Each discount class names IDiscount after a colon and has a public Apply. AmountOff has to remember its amount between the constructor and Apply.",
+    "In AmountOff.Apply, return 0 when price is less than the amount, otherwise price minus the amount. In Total, loop over prices and add discount.Apply(price) to a running total."
+  ],
+  "starter": "starter.cs",
+  "solution": "solution.cs",
+  "alternative": "alternative.cs",
+  "mode": "types",
+  "rules": [],
+  "support": "static IDiscount D(object discount) => (IDiscount)discount;\n",
+  "checks": [
+    "D(new NoDiscount()).Apply(500) == 500",
+    "D(new AmountOff(120)).Apply(500) == 380",
+    "D(new AmountOff(120)).Apply(100) == 0",
+    "Checkout.Total(new List<int> { 500, 300 }, D(new NoDiscount())) == 800",
+    "Checkout.Total(new List<int> { 500, 300, 50 }, D(new AmountOff(100))) == 600",
+    "Checkout.Total(new List<int>(), D(new AmountOff(100))) == 0",
+    "typeof(IDiscount).IsInterface"
+  ],
+  "checkLabels": [
+    "NoDiscount must return the price unchanged.",
+    "120 off a price of 500 must give 380. AmountOff must also name IDiscount.",
+    "120 off a price of 100 must give 0, not a negative price.",
+    "Prices of 500 and 300 with no discount must total 800.",
+    "100 off each of 500, 300 and 50 must total 600.",
+    "An empty list must total 0.",
+    "IDiscount must be declared as an interface."
+  ],
+  "fixtures": [
+    {
+      "id": "cases",
+      "declarations": "fixture-cases.cs"
+    }
+  ],
+  "wrongAnswers": [
+    {
+      "source": "wrong-no-interface.cs",
+      "misconception": "Gives AmountOff the right method but does not name the interface.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "InvalidCastException"
+      }
+    },
+    {
+      "source": "wrong-below-zero.cs",
+      "misconception": "Lets a discount larger than the price give a negative price.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 3 failed"
+      }
+    },
+    {
+      "source": "wrong-once.cs",
+      "misconception": "Adds the prices and applies the discount once to the sum.",
+      "witness": {
+        "fixture": "cases",
+        "kind": "result",
+        "detail": "Check 5 failed"
+      }
+    }
+  ],
+  "feedback": "Check each class on its own first. A class with an Apply method is not an IDiscount until it names the interface. Then check that Total applies the discount to every price."
+}
