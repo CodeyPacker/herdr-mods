@@ -1,15 +1,37 @@
 // The messages: which rows show, keeping the newest on screen, the loading cover, and finding text.
-import { visibleMessages } from "../messages.js";
+import { visibleMessages, windowStart, WINDOW_BASE } from "../messages.js";
 import { LIST_PAD_TOP, LIST_PAD_BOTTOM } from "../keys.js";
 
 export const scroll = {
   /** The messages shown after applying the profile setting. @param {any} chat */
-  visibleThread(chat) { return visibleMessages(chat, this.condenseChat !== false); },
+  fullThread(chat) { return visibleMessages(chat, this.condenseChat !== false); },
+
+  /** How many of the chat's oldest messages are not drawn. @param {any} chat */
+  hiddenCount(chat) { return windowStart(this.fullThread(chat).length, this.earlier?.get(chat?.id) ?? 0); },
+
+  /** The messages drawn: the newest ones, plus the earlier ones asked for. @param {any} chat */
+  visibleThread(chat) {
+    const full = this.fullThread(chat);
+    const start = windowStart(full.length, this.earlier?.get(chat?.id) ?? 0);
+    return start ? full.slice(start) : full;
+  },
+
+  /** Draws more of the chat's earlier messages and keeps the message you were at in view. @param {any} chat @param {any} cx */
+  showEarlier(chat, cx) {
+    const before = this.hiddenCount(chat);
+    this.earlier.set(chat.id, (this.earlier.get(chat.id) ?? 0) + WINDOW_BASE);
+    const after = this.hiddenCount(chat);
+    this.atBottom = false;
+    // The list's children: the "show earlier" row while messages stay hidden, then the messages.
+    this.scroll.scroll_to_item(before - after + (after ? 1 : 0));
+    cx.notify();
+  },
 
   /** The open chat's message rows in order, by id, as the keys see them. */
   rowIds() {
     const chat = this.chat(this.chatId);
     const ids = this.visibleThread(chat).map((/** @type {any} */ m) => m.id);
+    if (this.hiddenCount(chat)) ids.unshift("earlier");
     if (this.thinking(chat) && !this.needsYou(chat)) ids.push("typing");
     return ids;
   },
@@ -95,7 +117,8 @@ export const scroll = {
   chatMatches() {
     const query = this.chatSearchInput.value().trim().toLowerCase();
     if (!query) return [];
-    return this.visibleThread(this.chat(this.chatId)).flatMap((/** @type {any} */ m, /** @type {number} */ index) => {
+    // Indexes are into the whole history (fullThread), so find also reaches messages not drawn.
+    return this.fullThread(this.chat(this.chatId)).flatMap((/** @type {any} */ m, /** @type {number} */ index) => {
       const text = [m.text, m.title, m.name, ...(m.lines ?? []), ...(m.questions ?? []).map((/** @type {any} */ q) => q.question)].filter(Boolean).join("\n");
       return text.toLowerCase().includes(query) ? [index] : [];
     });
@@ -107,7 +130,12 @@ export const scroll = {
     if (!matches.length) { this.chatSearchIndex = 0; return; }
     this.chatSearchIndex = ((this.chatSearchIndex + direction) % matches.length + matches.length) % matches.length;
     this.atBottom = false;
-    this.scroll.scroll_to_item(matches[this.chatSearchIndex]);
+    // The "show earlier" row is the list's first child while messages stay hidden.
+    const chat = this.chat(this.chatId), at = matches[this.chatSearchIndex];
+    // A match among the hidden messages: draw the chat from that message on.
+    if (at < this.hiddenCount(chat)) (this.earlier ??= new Map()).set(chat.id, this.fullThread(chat).length - WINDOW_BASE - at);
+    const hidden = this.hiddenCount(chat);
+    this.scroll.scroll_to_item(at - hidden + (hidden ? 1 : 0));
   },
 
   /** Opens or closes the find box, and moves the keyboard to it or back to the message box. */

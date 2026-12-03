@@ -141,6 +141,8 @@ export default class HeyChat extends View {
     // For ctrl-j and ctrl-k (keys.js scrollChat): each message row's height by its id, the
     // messages area's height, the scroll position the keys believe in, and whether it is at the end.
     this.rowHeights = new Map();
+    // A long chat draws only its newest messages (messages.js windowStart). Earlier ones asked for, by chat id.
+    this.earlier = new Map();
     this.viewH = 0; this.top = 0; this.atBottom = true;
     this.scroll = ScrollHandle.new();
     this.treeScroll = ScrollHandle.new(); // the sidebar list, scrolled to the j/k cursor
