@@ -1,0 +1,21 @@
+{
+  "place": "none",
+  "title": "Find",
+  "overlay": {
+    "kind": "dialog",
+    "width": 920,
+    "height": 0.82,
+    "frame": "none"
+  },
+  "palette": [
+    {
+      "title": "Find: Find in files",
+      "command": "mod.open",
+      "args": {
+        "name": "find"
+      },
+      "words": "search replace grep ripgrep neovim nvim",
+      "about": "Project find and replace. Opened from Neovim it knows your project and jumps to results. Opened here it shows how to connect Neovim, or searches the focused pane's folder"
+    }
+  ]
+}
