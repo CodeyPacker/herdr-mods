@@ -15,6 +15,17 @@ Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/CodeyP
 ```
 
 ---
+### [find](find/)
+
+[<img src="find/preview.png" width="720" alt="find">](find/)
+
+Find and replace across a project, opened from Neovim: the matches listed by file, each one marked, with a preview of what a replace will write.
+
+```text
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/CodeyPacker/herdr-mods/tree/main/find
+```
+
+---
 ### [Git Good](git-good/)
 
 [<img src="git-good/preview.png" width="720" alt="Git Good">](git-good/)
