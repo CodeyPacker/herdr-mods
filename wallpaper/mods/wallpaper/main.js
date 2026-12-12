@@ -188,6 +188,51 @@ function chromeDividers(node, color) {
 }
 
 /**
+ * Puts back the fills and divider colors that an earlier see-through change took out of a copy
+ * of Herdr's layout, from the layout it was copied from (matched by node id). A divider is put
+ * back only when it holds a color this window wrote (#rrggbbaa). The root is left alone: its
+ * fill is the picture now (see fillAroundPanes). @param {any} tree @param {any} shipped
+ */
+function restoreChrome(tree, shipped) {
+  /** @type {Map<string, any>} */
+  const byId = new Map();
+  const index = (/** @type {any} */ n) => { if (n && typeof n === "object") { if (typeof n.id === "string") byId.set(n.id, n); (n.children ?? []).forEach(index); } };
+  index(shipped);
+  const walk = (/** @type {any} */ n, /** @type {boolean} */ root) => {
+    if (!n || typeof n !== "object") return;
+    const from = byId.get(n.id);
+    if (from && !root) {
+      if (n.background === undefined && typeof from.background === "string") n.background = from.background;
+      const was = from.divider?.color;
+      if (n.divider && typeof was === "string" && /^#[0-9a-f]{8}$/i.test(String(n.divider.color ?? ""))) n.divider = { ...n.divider, color: was };
+    }
+    (n.children ?? []).forEach((/** @type {any} */ c) => walk(c, false));
+  };
+  walk(tree, true);
+}
+
+/**
+ * Herdr's layouts fill the whole window from the root (`"background": "chrome"`), and the
+ * sidebar and tab bar draw on it with no fill of their own. The picture takes the root's
+ * background, so that fill moves down: every node beside the path to the panes gets it, and the
+ * path stops at a node with its own fill. The panes keep their own frame. @param {any} tree @param {string} fill
+ */
+function fillAroundPanes(tree, fill) {
+  const target = tabBlock(tree);
+  /** @param {any} n @returns {boolean} */
+  const holds = (n) => n === target || (n.children ?? []).some(holds);
+  /** @param {any} n */
+  const down = (n) => {
+    for (const child of n.children ?? []) {
+      if (!child || typeof child !== "object") continue;
+      if (holds(child)) { if (child.background === undefined) down(child); }
+      else if (child.background === undefined) child.background = fill;
+    }
+  };
+  if (target) down(tree);
+}
+
+/**
  * Herdr's own bars and the mods draw their borders in the theme's `border` color, not from the
  * layout file, so Light, Dark and None also override that color on the layout (None with the
  * panes' fill, `fill`, as #rrggbb or #rrggbbaa). Theme takes the override out again, when it is
@@ -241,6 +286,11 @@ export default class Wallpaper extends View {
         this.shipped = Boolean(installed[`layout:${shared("layout")}`]);
         const from = this.original?.cloned_from?.name;
         this.copyOfShipped = !this.shipped && typeof from === "string" && Boolean(installed[`layout:${from}`]);
+        // The layout it was copied from, for the fills the picture and earlier changes replaced.
+        if (this.copyOfShipped) {
+          const source = await readTextFile(`${appHome()}/layouts/${from}.json`).catch(() => null);
+          if (source) this.shippedTree = JSON.parse(source);
+        }
       } catch { /* treat it as the person's own */ }
       cx.notify();
     });
@@ -343,6 +393,10 @@ export default class Wallpaper extends View {
     // Built from the layout as it was, so going back to 100% gives the panes their colors back.
     const tree = copy(this.original);
     const fit = tree.background && typeof tree.background === "object" && tree.background.fit ? tree.background.fit : "cover";
+    // The root's own color, which the picture replaces: the layout's now, or the one it was copied from.
+    const rootFill = typeof tree.background === "string" ? tree.background
+      : typeof this.shippedTree?.background === "string" ? this.shippedTree.background : null;
+    if (this.copyOfShipped && this.shippedTree) restoreChrome(tree, this.shippedTree);
     tree.background = { image: `backgrounds/${name}`, fit };
     const see = this.opacity < 100;
     // See-through: clear terminals over a frame of the theme's background at the opacity.
@@ -364,6 +418,8 @@ export default class Wallpaper extends View {
     if (this.copyOfShipped) {
       fadeChrome(tree, see ? this.opacity / 100 : null);
       if (see) { dropChromeFills(tree); chromeDividers(tree, fade(String(theme().chrome ?? "").slice(0, 7), this.opacity / 100)); }
+      // After dropChromeFills, which would take these out again. fadeChrome fades the color itself.
+      if (rootFill) fillAroundPanes(tree, rootFill);
       themeBorder(tree, this.border, see ? fade(base, 0) : base, wasNone);
     }
     run("layout.set", { layout: tree });
