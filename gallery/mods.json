@@ -166,5 +166,20 @@
       "macos",
       "windows"
     ]
+  },
+  {
+    "id": "find",
+    "title": "Find",
+    "description": "Find and replace across\na project, from Neovim.",
+    "previous": [],
+    "state": "A search of a small sample project, opened from Neovim",
+    "screenshotSource": {
+      "file": "gallery/sources/find.png",
+      "treatment": "Herdr capture, cropped to the Find dialog"
+    },
+    "screenshotRadius": 16,
+    "platforms": [
+      "windows"
+    ]
   }
 ]
