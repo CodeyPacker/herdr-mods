@@ -47,33 +47,36 @@ export async function newFileDiff(file, { cwd, on }) {
 /**
  * The repo around `cwd`: root, branch, last commit, base branch, merge base and the
  * files changed since the merge base (uncommitted edits included, and new files not yet added
- * to git, which are also listed alone in `untracked`). Null outside a repo.
+ * to git, which are also listed alone in `untracked`). `uncommitted` is only the files that
+ * differ from HEAD (staged or not) plus the new ones. Null outside a repo.
  */
 export async function readRepo(cwd, on) {
   const root = await git(["rev-parse", "--show-toplevel"], { cwd, on });
   if (!root) return null;
   const run = args => git(args, { cwd: root, on });
-  const repo = { root, branch: "", head: "", base: null, mergeBase: null, changed: [], untracked: [] };
+  const repo = { root, branch: "", head: "", base: null, mergeBase: null, changed: [], untracked: [], uncommitted: [] };
   // Each git call costs a few hundred ms on Windows, so the independent ones run together.
-  const [branch, head, originHead, main, master, others] = await Promise.all([
+  const [branch, head, originHead, main, master, others, edited] = await Promise.all([
     run(["branch", "--show-current"]), run(["log", "-1", "--format=%h %s"]),
     run(["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]),
     run(["rev-parse", "--verify", "--quiet", "main"]), run(["rev-parse", "--verify", "--quiet", "master"]),
     // New files git does not know yet. A diff leaves them out, so they are asked for by name.
     run(["ls-files", "--others", "--exclude-standard"]),
+    run(["diff", "--name-only", "HEAD"]),
   ]);
   repo.branch = branch || "detached HEAD";
   repo.head = head || "";
+  const lines = s => s ? s.split("\n").map(f => f.trim()).filter(Boolean) : [];
+  const changedFromHead = lines(edited);
+  repo.untracked = lines(others);
+  repo.uncommitted = [...changedFromHead, ...repo.untracked.filter(f => !changedFromHead.includes(f))];
   const base = originHead || (main ? "main" : master ? "master" : null);
   repo.base = base;
   if (base) {
     repo.mergeBase = await run(["merge-base", "HEAD", base]);
     const files = repo.mergeBase ? await run(["diff", "--name-only", repo.mergeBase]) : null;
     repo.changed = files ? files.split("\n").filter(Boolean) : [];
-    if (repo.mergeBase) {
-      repo.untracked = others ? others.split("\n").map(f => f.trim()).filter(Boolean) : [];
-      repo.changed = [...repo.changed, ...repo.untracked.filter(f => !repo.changed.includes(f))];
-    }
+    if (repo.mergeBase) repo.changed = [...repo.changed, ...repo.untracked.filter(f => !repo.changed.includes(f))];
   }
   return repo;
 }

@@ -2,6 +2,7 @@
 
 export const SCOPES = [
   { key: "b", id: "branch", label: "Branch changes", hint: "since this branch left the base, plus uncommitted edits" },
+  { key: "u", id: "uncommitted", label: "Uncommitted changes", hint: "edits not committed yet, to review before you commit" },
   { key: "c", id: "commit", label: "Last commit", hint: "HEAD only" },
   { key: "p", id: "pr", label: "Pull request", hint: "pick an open PR for a guided review" },
   { key: "r", id: "repo", label: "Whole repo", hint: "slower, the agent surveys the codebase" },

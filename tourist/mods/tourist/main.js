@@ -408,7 +408,7 @@ export default class Tourist extends View {
     // A resumed tour uses its saved plan. One that can't start any more (the branch's changes
     // are gone) is forgotten, and Tourist starts at the first step.
     const resume = this.resuming; this.resuming = null;
-    if (this.scope === "branch" && this.git.changed.length === 0) { if (resume) setResume(this.git.root, null); return; }
+    if (this.nothingIn(this.scope)) { if (resume) setResume(this.git.root, null); return; }
     if (this.scope === "feature" && !this.featureInput.value().trim()) { this.focusBox(this.featureInput, cx); return; }
     if (this.scope === "pr" && !this.prNumber) return;
     if (focus) this.leaveBox();
@@ -520,17 +520,25 @@ export default class Tourist extends View {
     });
   }
 
+  /** True when a branch or uncommitted tour has no changed files, so there is nothing to tour. */
+  nothingIn(scope) {
+    return (scope === "branch" && this.git.changed.length === 0)
+      || (scope === "uncommitted" && !this.git.uncommitted?.length);
+  }
+
   /**
    * One file's diff rows on a branch tour (merge base to the files on disk, so uncommitted edits
-   * count) or a last-commit tour (HEAD's change). Null on other tours or when git has none.
+   * count), an uncommitted tour (HEAD to the files on disk) or a last-commit tour (HEAD's change).
+   * Null on other tours or when git has none.
    */
   async localDiff(file) {
-    // A new file git does not know yet has no diff against the merge base: all of it is new.
-    if (this.scope === "branch" && this.git.untracked?.includes(file)) {
+    // A new file git does not know yet has no diff against the merge base or HEAD: all of it is new.
+    if ((this.scope === "branch" || this.scope === "uncommitted") && this.git.untracked?.includes(file)) {
       const added = await newFileDiff(file, { cwd: this.git.root, on: this.on });
       return added ? highlightRows(diffRows(added), file) : null;
     }
     const args = this.scope === "branch" && this.git.mergeBase ? ["diff", "--no-color", "--unified=3", this.git.mergeBase, "--", file]
+      : this.scope === "uncommitted" ? ["diff", "--no-color", "--unified=3", "HEAD", "--", file]
       : this.scope === "commit" ? ["show", "--no-color", "--format=", "--unified=3", "HEAD", "--", file] : null;
     const text = args ? await git(args, { cwd: this.git.root, on: this.on }) : null;
     return text ? highlightRows(diffRows(text), file) : null;
@@ -1254,7 +1262,7 @@ export default class Tourist extends View {
     if (!this.git.root) return;
     if (this.step === "scope") {
       const s = SCOPES[this.cursor];
-      if (s.id === "branch" && this.git.changed.length === 0) return;
+      if (this.nothingIn(s.id)) return;
       this.scope = s.id;
       if (s.id === "feature" && !this.featureInput.value().trim()) { this.focusBox(this.featureInput, cx); return; }
       this.leaveBox();

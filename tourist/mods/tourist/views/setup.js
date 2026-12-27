@@ -38,6 +38,7 @@ export function setupView(v, t) {
     title = stepTitle("What to tour");
     rows = SCOPES.map((s, i) => {
       const hint = s.id === "branch" ? (g.base ? (noChanges ? `no changes vs ${g.base}` : `${g.changed.length} files vs ${g.base}`) : "no base branch found")
+        : s.id === "uncommitted" ? (g.uncommitted?.length ? `${g.uncommitted.length} files changed since the last commit` : "nothing uncommitted")
         : s.id === "commit" ? (g.head || s.hint) : s.hint;
       return option(t, `scope-${s.id}`, s.key, s.label, hint, v.cursor === i, click(i));
     });
