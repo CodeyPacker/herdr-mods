@@ -195,6 +195,8 @@ and its branch are deleted, and the comments stay.
   back a step. `a` (or a
   click on the agent line) switches between Claude and Codex when both are
   installed. The choice is saved in `localStorage` under `agent`.
+  The agents found are kept there for a day under `agentsFound`, so opening
+  Tourist doesn't start a shell each time. An empty reply clears them.
 - Feature box: `tab` on the feature row types into it, `tab` or `esc` gives the
   keys back to the list. `enter` in the box goes to step 2.
 - Planning: `q` or `esc` cancels.

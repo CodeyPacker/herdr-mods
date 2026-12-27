@@ -33,8 +33,34 @@ export async function shell() {
   return { argv: [psExe, ...PS_ARGS], ps: true };
 }
 
-/** The installed agent ids, and the one to use: the last one picked, else the first found. */
-export async function findAgents(on) {
+const FOUND = "agentsFound"; // localStorage: machine -> { agents, at }
+const FOUND_MS = 24 * 60 * 60 * 1000;
+
+/** What the last lookups found, by machine ("" is this computer). */
+function foundAgents() {
+  try { return JSON.parse(localStorage.getItem(FOUND) ?? "{}"); } catch { return {}; }
+}
+
+/** Looks the agents up again the next time Tourist opens. */
+function forgetFound() { try { localStorage.removeItem(FOUND); } catch {} }
+
+/**
+ * The installed agent ids. Remembered for a day, since the lookup starts a shell, and starting a
+ * program can freeze Herdr's window for a moment. Finding none is never remembered, so installing
+ * the first agent works right away.
+ */
+async function installedAgents(on) {
+  const found = foundAgents(), machine = on ?? "";
+  const last = found[machine];
+  if (last && Date.now() - last.at < FOUND_MS) return last.agents;
+  const agents = await lookUpAgents(on);
+  if (agents.length) {
+    try { localStorage.setItem(FOUND, JSON.stringify({ ...found, [machine]: { agents, at: Date.now() } })); } catch {}
+  }
+  return agents;
+}
+
+async function lookUpAgents(on) {
   // One lookup for every agent, in the same shell the jobs run in, so PATH matches.
   const ids = AGENTS.map(a => a.id);
   const r = window()?.platform === "windows"
@@ -42,7 +68,12 @@ export async function findAgents(on) {
     : await exec("sh", ["-c", `for a in ${ids.join(" ")}; do command -v "$a" >/dev/null 2>&1 && echo "$a"; done`], { on }).catch(() => null);
   // Windows names come back with an extension (claude.exe, codex.cmd).
   const names = (r?.stdout ?? "").split(/\r?\n/).map(n => n.trim().toLowerCase().replace(/\.(exe|cmd|bat|ps1)$/, ""));
-  const agents = ids.filter(id => names.includes(id));
+  return ids.filter(id => names.includes(id));
+}
+
+/** The installed agent ids, and the one to use: the last one picked, else the first found. */
+export async function findAgents(on) {
+  const agents = await installedAgents(on);
   let saved = null;
   try { saved = localStorage.getItem("agent"); } catch {}
   return { agents, agent: agents.includes(saved) ? saved : agents[0] ?? null };
@@ -106,6 +137,7 @@ export class AgentSession {
     const err = (await readTextFile(errFile)) ?? "";
     const last = agent === "codex" ? ((await readTextFile(lastFile).catch(() => null)) ?? "").replace(/^﻿/, "") : "";
     for (const f of [inFile, outFile, errFile, lastFile]) await fs.unlink(f).catch(() => {});
+    if (!text.trim()) forgetFound(); // it may have been uninstalled since it was found
     if (agent === "codex") {
       let failure = null;
       for (const line of text.split(/\r?\n/)) {
