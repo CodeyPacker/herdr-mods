@@ -63,6 +63,8 @@ function place(s, ps) {
 }
 const rowHeight = ({ tree }) => (tree ? 34 : 36); // 6px taller than the content for padding
 const where = (s, ps) => JSON.stringify([s.machine ?? null, place(s, ps)]);
+// The branch pill under a name. The layout can turn it off: "props": { "branch_pill": false } on this mod's block.
+const showsPill = () => props()?.branch_pill !== false;
 const base = (path) => path.replace(/\/+$/, "").split("/").pop();
 // Changes made outside Herdr (an editor's save, a commit in another app): looked
 // for this often, in repos the list shows, while the window is in front.
@@ -229,41 +231,57 @@ export default class Spaces extends View {
     });
   }
 
-  // One place's git: branch, ahead/behind, its repo.
+  // One place's git. Its repo is looked up once, since a folder's repo stays the same. Its branch
+  // and ahead/behind are read every time, but only when the pill shows them: starting a program can
+  // freeze Herdr's window for a moment, so this starts as few as it can.
   async check(key, cx) {
-    const [on, cwd] = JSON.parse(key);
+    const [on] = JSON.parse(key);
     this.checked[key] = Date.now();
     this.unsure.delete(key);
     try {
-      // No optional locks: a status that touched the index would wake the watch again.
-      // Writes nothing under .git (index lock, fsmonitor cookie): watch() would wake on it.
-      const r = await exec("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", "status", "--porcelain=v2", "--branch"], { cwd, on });
-      if (r.code !== 0) {
-        // Only git's own "no" is remembered as no repo; anything else is asked again.
-        if (!/not a git repository/i.test(r.stderr)) this.unsure.add(key);
-        this.git[key] = null;
-        return;
-      }
-      // The repo's own .git folder names it; a worktree's top differs from it.
-      const top = await exec("git", ["rev-parse", "--show-toplevel"], { cwd, on });
-      const common = await exec("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd, on });
-      const repo = common.stdout.trim();
-      const name = repo.endsWith("/.git") ? base(repo.slice(0, -5)) : base(repo).replace(/\.git$/, "");
-      const info = { name, branch: null, ahead: 0, behind: 0, repo: JSON.stringify([on, repo]), linked: repo !== `${top.stdout.trim()}/.git` };
-      for (const line of r.stdout.split("\n")) {
-        if (line.startsWith("# branch.head ")) info.branch = line.slice(14);
-        else if (line.startsWith("# branch.ab ")) {
-          const [a, b] = line.slice(12).split(" ");
-          info.ahead = Math.abs(parseInt(a, 10)) || 0;
-          info.behind = Math.abs(parseInt(b, 10)) || 0;
-        }
-      }
+      const info = this.git[key] ?? await this.findRepo(key);
+      if (info && showsPill()) await this.readBranch(info, key);
       this.git[key] = info;
-      if (!on) this.watch(repo, cx);
+      if (info && !on && showsPill()) this.watch(JSON.parse(info.repo)[1], cx);
     } catch {
       // Couldn't ask (the machine is away): keep what it showed, look again later.
       this.git[key] ??= null;
       this.unsure.add(key);
+    }
+  }
+
+  // The repo a place is in, or null. The repo's own .git folder names it; a worktree's top differs from it.
+  async findRepo(key) {
+    const [on, cwd] = JSON.parse(key);
+    const r = await exec("git", ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"], { cwd, on });
+    if (r.code !== 0) {
+      // Only git's own "no" is remembered as no repo; anything else is asked again.
+      if (!/not a git repository/i.test(r.stderr)) this.unsure.add(key);
+      return null;
+    }
+    const [top, repo] = r.stdout.trim().split(/\r?\n/);
+    const name = repo.endsWith("/.git") ? base(repo.slice(0, -5)) : base(repo).replace(/\.git$/, "");
+    return { name, branch: null, ahead: 0, behind: 0, repo: JSON.stringify([on, repo]), linked: repo !== `${top}/.git` };
+  }
+
+  // Puts a place's branch and ahead/behind in `info`. Throws when git can't say.
+  async readBranch(info, key) {
+    const [on, cwd] = JSON.parse(key);
+    // Writes nothing under .git (index lock, fsmonitor cookie): watch() would wake on it.
+    // Untracked files aren't shown, so it doesn't look for them.
+    const r = await exec("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", "status", "--porcelain=v2", "--branch", "--untracked-files=no"], { cwd, on });
+    if (r.code !== 0) {
+      if (/not a git repository/i.test(r.stderr)) this.git[key] = null; // it was removed: look the repo up again
+      throw new Error(r.stderr);
+    }
+    info.ahead = info.behind = 0; // a branch without an upstream has no line for them
+    for (const line of r.stdout.split("\n")) {
+      if (line.startsWith("# branch.head ")) info.branch = line.slice(14).trim();
+      else if (line.startsWith("# branch.ab ")) {
+        const [a, b] = line.slice(12).split(" ");
+        info.ahead = Math.abs(parseInt(a, 10)) || 0;
+        info.behind = Math.abs(parseInt(b, 10)) || 0;
+      }
     }
   }
 
@@ -384,9 +402,8 @@ export default class Spaces extends View {
   // Only what's unusual, under the name: a small "spike" pill, then "\u21912 \u21931". The repo
   // is never shown. The branch goes when the name already says it (a worktree is named after
   // its branch), and master/main go: nearly every space is on one. Null: nothing to show.
-  // The layout can turn the pill off: "props": { "branch_pill": false } on this mod's block.
   gitTail(g, tree, name, t) {
-    if (props()?.branch_pill === false) return null;
+    if (!showsPill()) return null;
     const raw = g.branch ?? "detached";
     const same = (a) => a.toLowerCase() === name.toLowerCase();
     const where = same(raw) || raw === "master" || raw === "main" ? "" : raw;
