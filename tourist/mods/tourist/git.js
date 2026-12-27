@@ -1,12 +1,28 @@
 // Finding the folder to tour and reading facts about its git repo.
-import { spaces, panes, focused, exec } from "herdr";
+import { spaces, panes, focused, exec, shared } from "herdr";
 
-/** The folder of the pane the tour was opened from, else the space's folder. */
+/**
+ * The folder of the pane the tour was opened from, else a terminal's in the same tab, else the
+ * folder a Hey, chat tab is showing (a mod pane has no folder of its own), else the space's folder.
+ */
 export function startFolder() {
   const f = focused(), space = spaces().find(s => s.active), all = panes();
   const mine = f?.pane ? all.find(p => p.pane === f.pane) : null;
   const sibling = mine ? all.find(p => p.tab === mine.tab && p.cwd) : null;
-  return { cwd: mine?.cwd || sibling?.cwd || f?.cwd || space?.folder || null, on: space?.machine ?? null };
+  return { cwd: mine?.cwd || sibling?.cwd || f?.cwd || chatFolder(mine?.tab ?? f?.tab) || space?.folder || null, on: space?.machine ?? null };
+}
+
+/**
+ * The project folder of a Hey, chat tab, from the record Hey, chat shares per tab
+ * ("hey-chat.projectTabs": { [tab]: { folder, previous } }). A Hey, chat pane keeps one folder
+ * for its life, so the record stays right. Null without Hey, chat or a record.
+ * @param {string | null | undefined} tab
+ * @returns {string | null}
+ */
+function chatFolder(tab) {
+  if (!tab || !panes().some(p => p.tab === tab && p.mod === "hey-chat")) return null;
+  const folder = /** @type {any} */ (shared("hey-chat.projectTabs"))?.[tab]?.folder;
+  return typeof folder === "string" && folder ? folder : null;
 }
 
 /** Runs git and returns trimmed stdout, or null on failure. */
