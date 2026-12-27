@@ -1,4 +1,5 @@
-// A bounded replay read, independent of the UI runtime's persistent socket reader.
+// A bounded replay read, independent of the UI runtime's sockets. agent.js starts this only when
+// asking the bridge over a connection of its own didn't work.
 import { connect } from 'node:net';
 import { StringDecoder } from 'node:string_decoder';
 import { readFile } from 'node:fs/promises';

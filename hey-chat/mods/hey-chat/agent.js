@@ -22,6 +22,8 @@ const QUIET_EVERY = 10;
  * nothing has arrived for this long, and at the latest SYNC_MAX_MS after connecting.
  */
 const SYNC_QUIET_MS = 500, SYNC_MAX_MS = 5000;
+/** How long a check for missed events may take before a Node program does it instead. */
+const SNAPSHOT_MS = 3000;
 
 /** The bridges' folder. */
 function bridgeDir() {
@@ -221,6 +223,47 @@ async function reachable(port) {
   try { const s = await net.connect("127.0.0.1", port); s.close(); return true; } catch { return false; }
 }
 
+/** How many sessions one search asks for. Many more could pass Windows' limit on a command's length. */
+const SEARCH_MAX = 200;
+
+/**
+ * Finds running bridges by session (bridge.mjs find). Opening the pane looks for every chat at
+ * once, and starting a program for each made that slow. So only one search runs at a time, and
+ * the chats that ask meanwhile share the next one. Each view has its own.
+ */
+export class BridgeSearch {
+  constructor() {
+    /** @type {{ agent: string, session: string, resolve: (found: any) => void, reject: (error: unknown) => void }[]} */
+    this.waiting = [];
+    this.searching = false;
+  }
+
+  /** The session's running bridge (its file's contents and place), or null. @param {string} agent @param {string} session @returns {Promise<any>} */
+  find(agent, session) {
+    return new Promise((resolve, reject) => {
+      this.waiting.push({ agent, session, resolve, reject });
+      if (!this.searching) this.searchAll();
+    });
+  }
+
+  /** Searches until no chat is waiting. */
+  async searchAll() {
+    this.searching = true;
+    while (this.waiting.length) {
+      const asked = this.waiting.splice(0, SEARCH_MAX);
+      const sessions = asked.map(({ agent, session }) => ({ agent, session }));
+      try {
+        const r = await exec("node", [script("bridge.mjs"), "find", "--state", bridgeDir(), "--sessions", JSON.stringify(sessions)]);
+        const found = r.code === 0 ? JSON.parse(r.stdout) : [];
+        asked.forEach((a, i) => a.resolve(found[i] ?? null));
+      } catch (error) {
+        for (const a of asked) a.reject(error);
+      }
+    }
+    this.searching = false;
+  }
+}
+
 /**
  * One chat's link to its bridge.
  * `onEvent(ev, cx)` gets each bridge event, and `{ type: "synced" }` once the bridge has replayed
@@ -230,8 +273,10 @@ export class Bridge {
   /**
    * @param {{ chat: string, agent: string, cwd: string, session: string | null, model?: string | null }} o
    * @param {(ev: any, cx: any) => void} onEvent @param {(cx: any) => void} onClose
+   * @param {BridgeSearch} [search] shared by a view's chats
    */
-  constructor(o, onEvent, onClose) {
+  constructor(o, onEvent, onClose, search = new BridgeSearch()) {
+    this.search = search;
     this.chat = o.chat; this.agent = o.agent; this.cwd = o.cwd; this.session = o.session;
     this.model = o.model ?? null;
     this.permissions = o.permissions ?? null;
@@ -282,12 +327,48 @@ export class Bridge {
 
   /**
    * True when this tick should look for missed events. A bridge that had an event or a message in
-   * the last two minutes is checked on every tick. A quiet one is checked on every tenth, since
-   * each check starts a Node program.
+   * the last two minutes is checked on every tick. A quiet one is checked on every tenth.
    */
   dueForCatchUp() {
     if (Date.now() - Math.max(this.lastLiveAt, this.lastWriteAt) < ACTIVE_MS) { this.quietTicks = 0; return true; }
     return this.quietTicks++ % QUIET_EVERY === 0;
+  }
+
+  /**
+   * The bridge's events after the first `after`, over a connection of their own. Rejects when the
+   * bridge is too old to know snapshots, or when the connection stalls.
+   * @param {any} cx @param {number} after @returns {Promise<{ events: any[], startedAt?: number }>}
+   */
+  async snapshot(cx, after) {
+    /** @type {import("net").Socket | null} */
+    let sock = null;
+    const read = async () => {
+      sock = await net.connect("127.0.0.1", /** @type {number} */ (this.port));
+      await sock.write(`${JSON.stringify({ role: "pane", snapshot: true, after, ...(this.token ? { token: this.token } : {}) })}\n`);
+      const reader = new LineReader(), events = [];
+      for (;;) {
+        const bytes = await sock.read(65536);
+        if (!bytes || bytes.length === 0) throw new Error("The bridge's replay is incomplete.");
+        for (const line of reader.push(bytes)) {
+          const ev = JSON.parse(line);
+          if (ev.type === "replay_end") return { events, startedAt: ev.startedAt };
+          events.push(ev);
+        }
+      }
+    };
+    const tooLate = new Promise((_, reject) => cx.timer.after(SNAPSHOT_MS, () => reject(new Error("The bridge's replay timed out."))));
+    try { return await Promise.race([read(), tooLate]); } finally { sock?.close(); }
+  }
+
+  /**
+   * The same from a Node program (bridge-events.mjs), which works even when Herdr's own sockets
+   * stall. Only the fallback, since starting a program can freeze Herdr's window for a moment.
+   * @param {number} after @returns {Promise<{ events: any[], startedAt?: number } | null>}
+   */
+  async snapshotByProgram(after) {
+    // The bridge's file goes first when known: the helper reads the token from it.
+    const r = await exec("node", [script("bridge-events.mjs"), ...(this.file ? [this.file] : []), String(this.port), String(after)], { timeout: 5000 });
+    return r.code === 0 ? JSON.parse(r.stdout) : null;
   }
 
   /** Recover events even if the native socket's pending read never settles. */
@@ -296,10 +377,8 @@ export class Bridge {
     this.catchUpBusy = true;
     const sock = this.sock, startedAt = this.startedAt, after = this.received;
     try {
-      // The bridge's file goes first when known: the helper reads the token from it.
-      const result = await exec("node", [script("bridge-events.mjs"), ...(this.file ? [this.file] : []), String(this.port), String(after)], { timeout: 5000 });
-      if (result.code !== 0 || this.closed || this.sock !== sock || this.startedAt !== startedAt) return;
-      const replay = JSON.parse(result.stdout);
+      const replay = await this.snapshot(cx, after).catch(() => this.snapshotByProgram(after));
+      if (!replay || this.closed || this.sock !== sock || this.startedAt !== startedAt) return;
       if (replay.startedAt && replay.startedAt !== startedAt) return;
       for (let i = 0; i < replay.events.length; i++) {
         if (after + i < this.received) continue;
@@ -333,8 +412,7 @@ export class Bridge {
     try { port = this.adopt(JSON.parse(text ?? ""), file); } catch { /* none */ }
     if (port && await reachable(port)) return port;
     if (!search || !this.session) return null;
-    const r = await exec("node", [script("bridge.mjs"), "find", "--state", bridgeDir(), "--agent", this.agent, "--resume", this.session]);
-    const found = r.code === 0 ? JSON.parse(r.stdout) : null;
+    const found = await this.search.find(this.agent, this.session);
     if (!found) return null;
     return this.adopt(found, typeof found.file === "string" ? found.file.replace(/\\/g, "/") : null);
   }
