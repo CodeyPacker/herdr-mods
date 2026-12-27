@@ -29,6 +29,8 @@ const IMAGE_TYPES = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
 const COLUMNS = 4;
 /** Thumbnails are cut to this size, 16:10 like most screens. */
 const THUMB = { w: 320, h: 200 };
+/** How many pictures one Windows program shrinks. More could pass Windows' limit on a command's length. */
+const SHRINK_AT_ONCE = 40;
 /** One step of the opacity, in percent. */
 const STEP = 5;
 /** Where this mod keeps its folder choice and thumbnails, inside Herdr's folder. */
@@ -37,12 +39,18 @@ const DATA = "data/wallpaper";
 /** @param {string} name */
 const isImage = (name) => IMAGE_TYPES.some((ext) => name.toLowerCase().endsWith(ext));
 
-/** A short stable name for a file's thumbnail, from its path. @param {string} text */
+/** A short stable name for a file, from its path. @param {string} text */
 function hash(text) {
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return h.toString(36);
 }
+
+/**
+ * A picture's thumbnail file name. It has the size in it, so thumbnails from before (whole
+ * pictures, on Windows) are not used again. @param {string} picture its full path
+ */
+const thumbFile = (picture) => `${hash(picture)}-${THUMB.h}.png`;
 
 /**
  * Copies a file. Herdr's fs has no copyFile.
@@ -321,6 +329,7 @@ export default class Wallpaper extends View {
     this.loading = true;
     this.error = "";
     this.names = [];
+    this.thumbs = {}; // another folder can have pictures with the same names
     cx.notify();
     let entries = [];
     try {
@@ -339,9 +348,10 @@ export default class Wallpaper extends View {
     this.scroll.scroll_to_item(Math.floor(this.at / COLUMNS));
     cx.notify();
     await fs.mkdir(`${appHome()}/${DATA}/thumbs`, { recursive: true }).catch(() => {});
-    this.made = new Set(await fs.readdir(`${appHome()}/${DATA}/thumbs`).catch(() => []));
+    await this.showMade(cx);
+    if (window().platform === "windows") await this.shrinkOnWindows(cx);
     // A few at a time, so the first rows show soon.
-    const queue = [...this.names];
+    const queue = this.names.filter((name) => !this.thumbs[name]);
     const worker = async () => {
       for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
         const thumb = await this.thumbnail(name);
@@ -349,6 +359,31 @@ export default class Wallpaper extends View {
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
+  }
+
+  /** Shows the thumbnails that are already made. @param {any} cx */
+  async showMade(cx) {
+    const made = new Set(await fs.readdir(`${appHome()}/${DATA}/thumbs`).catch(() => []));
+    for (const name of this.names) {
+      const file = thumbFile(`${this.folder}/${name}`);
+      if (made.has(file)) this.thumbs[name] = `${DATA}/thumbs/${file}`;
+    }
+    cx.notify();
+  }
+
+  /**
+   * Makes the missing thumbnails on Windows (shrink.ps1), many with one program since each start
+   * is slow. A picture it can't read is left for thumbnail(). @param {any} cx
+   */
+  async shrinkOnWindows(cx) {
+    const folder = this.folder;
+    const missing = this.names.filter((name) => !this.thumbs[name]);
+    while (missing.length && this.folder === folder) {
+      const files = missing.splice(0, SHRINK_AT_ONCE).map((name) => `${folder}/${name}`)
+        .flatMap((picture) => [picture, `${appHome()}/${DATA}/thumbs/${thumbFile(picture)}`]);
+      await exec("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", `${appHome()}/mods/wallpaper/shrink.ps1`, String(THUMB.h), ...files], { timeout: 120000 }).catch(() => {});
+      await this.showMade(cx);
+    }
   }
 
   /**
@@ -359,15 +394,13 @@ export default class Wallpaper extends View {
   async thumbnail(name) {
     const src = `${this.folder}/${name}`;
     try {
-      const file = `${hash(src)}.png`;
-      const rel = `${DATA}/thumbs/${file}`;
+      const rel = `${DATA}/thumbs/${thumbFile(src)}`;
       const out = `${appHome()}/${rel}`;
-      if (this.made.has(file)) return rel;
       if (window().platform === "macos") {
         const r = await exec("sips", ["-s", "format", "png", "--resampleHeight", String(THUMB.h), "--cropToHeightWidth", String(THUMB.h), String(THUMB.w), src, "--out", out]);
         if (r.code === 0) return rel;
       }
-      // No sips here: the picture itself, drawn small.
+      // It could not be made smaller: the picture itself, drawn small.
       await copyFile(src, out);
       return rel;
     } catch {
