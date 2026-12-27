@@ -119,18 +119,22 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
   // Closing the pane leaves its writer alive. A reopened chat may have a different id
   // because older versions failed to save the original id after creating the store.
   pane.destroy();
-  const finder = spawn(process.execPath, [script, 'find', '--state', state, '--agent', 'codex', '--resume', 'fake-thread']);
+  const finder = spawn(process.execPath, [script, 'find', '--state', state, '--sessions', JSON.stringify([
+    { agent: 'codex', session: 'another-thread' }, { agent: 'codex', session: 'fake-thread' }, { agent: 'claude', session: 'fake-thread' }])]);
   let found = '';
   finder.stdout.on('data', d => { found += d; });
   assert.equal((await once(finder, 'exit'))[0], 0);
-  assert.equal(JSON.parse(found).port, port);
-  assert.equal(JSON.parse(found).pid, child.pid);
-  const reopened = connect(JSON.parse(found).port, '127.0.0.1');
+  const [other, saved, otherAgent] = JSON.parse(found);
+  assert.equal(other, null, 'a session no bridge runs');
+  assert.equal(otherAgent, null, 'the same session id under another agent');
+  assert.equal(saved.port, port);
+  assert.equal(saved.pid, child.pid);
+  const reopened = connect(saved.port, '127.0.0.1');
   t.after(() => reopened.destroy());
   let replay = '';
   reopened.on('data', d => { replay += d; });
   await once(reopened, 'connect');
-  reopened.write(JSON.stringify({ role: 'pane', token: JSON.parse(found).token }) + '\n');
+  reopened.write(JSON.stringify({ role: 'pane', token: saved.token }) + '\n');
   for (let i = 0; i < 100 && !replay.includes('fake-thread'); i++) await new Promise(resolve => setTimeout(resolve, 20));
   assert.ok(replay.includes('fake-thread'), replay);
   const quitter = spawn(process.execPath, [script, 'quit', '--chat', 'reopened-chat', '--state', state, '--agent', 'codex', '--resume', 'fake-thread']);

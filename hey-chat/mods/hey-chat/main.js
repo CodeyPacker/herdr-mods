@@ -17,7 +17,7 @@ import { View } from "gpui-kit";
 import { h_flex, InputState, TextareaState, ScrollHandle } from "gpui-base";
 import { nextCommand, props, focused, closeOverlay, theme, checking, shared, home, panes, run } from "herdr";
 import { mkdir } from "fs/promises";
-import { forgetQuick } from "./agent.js";
+import { BridgeSearch, forgetQuick } from "./agent.js";
 import { loadMe } from "./me.js";
 import { colors, paneBackground } from "./kit/theme.js";
 import { AGENTS } from "./pictures.js";
@@ -96,6 +96,8 @@ export default class HeyChat extends View {
     this.bridges = new Map();
     /** @type {Map<string, Promise<import("./agent.js").Bridge | null>>} Connections still opening. */
     this.links = new Map();
+    /** Finds the chats' running bridges, many at a time. */
+    this.bridgeSearch = new BridgeSearch();
     this.outputsOpen = false;
     this.chatSearchOpen = false;
     this.chatSearchIndex = 0;

@@ -21,7 +21,8 @@ export const talk = {
     const connecting = new Promise((resolve) => {
       const bridge = new Bridge({ chat: chat.linkId ?? chat.id, agent: chat.agent, cwd: chat.cwd, session: chat.session ?? null, title: chat.title, model: chat.selectedModel ?? null, permissions: this.permissionLevel() },
         (ev, cx) => this.onEvent(chat, ev, cx),
-        (cx) => { if (this.bridges.get(chat.id) === bridge) this.bridges.delete(chat.id); chat.working = false; this.syncing?.delete(chat.id); cx.notify(); });
+        (cx) => { if (this.bridges.get(chat.id) === bridge) this.bridges.delete(chat.id); chat.working = false; this.syncing?.delete(chat.id); cx.notify(); },
+        this.bridgeSearch);
       this.bridges.set(chat.id, bridge);
       cx.spawn(async (/** @type {any} */ cx) => {
         try {

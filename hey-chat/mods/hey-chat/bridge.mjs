@@ -9,6 +9,8 @@
 //       Listens on 127.0.0.1, writes { port, pid, token } to <state>/<chat>.json, and runs the chat's agent:
 //       Claude Code (`claude -p`, the default) or Codex (`codex app-server`). Ends on "quit", or after
 //       30 minutes with no pane connected and no turn running.
+//   node bridge.mjs find --state <dir> --sessions '[{ "agent", "session" }, …]'
+//       Prints the running bridge of each session, or null, in the same order.
 //   node bridge.mjs mcp --port <port> --state <dir> --chat <id>
 //       Claude starts this itself as a stdio MCP server with two tools. `approve`, which Claude asks
 //       (--permission-prompt-tool) whenever your settings don't already allow a tool, passes the
@@ -74,35 +76,52 @@ function terminate(child) {
   });
 }
 
-/** The first line a client sends: who it is, and the bridge's token. @param {string} role @param {any} saved a bridge's file */
-function hello(role, saved) {
-  return `${JSON.stringify({ role, ...(saved?.token ? { token: saved.token } : {}) })}\n`;
+/**
+ * The first line a client sends: who it is, and the bridge's token.
+ * @param {string} role @param {any} saved a bridge's file @param {object} [more] other fields to send
+ */
+function hello(role, saved, more = {}) {
+  return `${JSON.stringify({ role, ...(saved?.token ? { token: saved.token } : {}), ...more })}\n`;
 }
 
 /** Finds a session's bridge when the pane lost its original chat id. */
 async function findBridge(opts) {
   if (!opts.resume) return null;
+  return (await findBridges(opts.state, [{ agent: opts.agent, session: opts.resume }]))[0];
+}
+
+/**
+ * Finds the bridges that run these sessions, asking each running bridge once. Resolves with one
+ * entry per session, in the same order: the bridge's file contents and place, or null.
+ * @param {string} state the bridges' folder @param {{ agent: string, session: string }[]} wanted
+ */
+async function findBridges(state, wanted) {
   let files;
-  try { files = readdirSync(opts.state); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
+  try { files = readdirSync(state); } catch (e) { if (e.code === "ENOENT") return wanted.map(() => null); throw e; }
   const found = await Promise.all(files.filter(file => file.endsWith(".json")).map(async file => {
     let saved;
-    try { saved = JSON.parse(readFileSync(join(opts.state, file), "utf8")); } catch { return null; }
-    if (saved.agent !== opts.agent) return null;
+    try { saved = JSON.parse(readFileSync(join(state, file), "utf8")); } catch { return null; }
+    if (!wanted.some(w => w.agent === saved.agent)) return null;
+    /** Every session this bridge has run. @type {Set<string>} */
+    const sessions = new Set();
     // Read the replay as well: older bridges did not save their session in the registry.
     return new Promise(resolve => {
       const sock = connect(saved.port, "127.0.0.1");
-      const finish = value => { clearTimeout(timer); sock.destroy(); resolve(value); };
-      const timer = setTimeout(() => finish(null), 500);
-      sock.on("connect", () => sock.write(hello("pane", saved)));
+      const finish = () => { clearTimeout(timer); sock.destroy(); resolve({ saved: { ...saved, file: join(state, file) }, sessions }); };
+      // An older bridge doesn't mark the end of its replay, so it gets this long to send it.
+      const timer = setTimeout(finish, 500);
+      sock.on("connect", () => sock.write(hello("pane", saved, { replayEnd: true })));
       sock.on("data", lines(line => {
         const ev = parse(line);
-        if ((ev?.type === "ready" && ev.session === opts.resume) || (ev?.type === "session" && ev.id === opts.resume)) finish({ ...saved, file: join(opts.state, file) });
+        if (ev?.type === "ready") sessions.add(ev.session);
+        else if (ev?.type === "session") sessions.add(ev.id);
+        else if (ev?.type === "replay_end") finish();
       }));
-      sock.on("error", () => finish(null));
-      sock.on("end", () => finish(null));
+      sock.on("error", finish);
+      sock.on("end", finish);
     });
   }));
-  return found.find(Boolean) ?? null;
+  return wanted.map(w => found.find(f => f?.saved.agent === w.agent && f.sessions.has(w.session))?.saved ?? null);
 }
 
 /** Ends an existing bridge without starting a new one or requiring a pane connection. */
@@ -1039,6 +1058,9 @@ if (isMain(import.meta.url)) {
   if (mode === "mcp") mcp(flags(rest));
   else if (mode === "serve") serve(flags(rest));
   else if (mode === "quit") quitBridge(flags(rest)).catch(failed);
-  else if (mode === "find") findBridge(flags(rest)).then(found => process.stdout.write(`${JSON.stringify(found)}\n`)).catch(failed);
+  else if (mode === "find") {
+    const { state, sessions } = flags(rest);
+    findBridges(state, JSON.parse(sessions)).then(found => process.stdout.write(`${JSON.stringify(found)}\n`)).catch(failed);
+  }
   else { process.stderr.write("usage: bridge.mjs serve --chat <id> --cwd <folder> --state <dir> [--agent claude|codex] [--resume <session>] | mcp --port <port> --state <dir> --chat <id>\n"); process.exit(2); }
 }

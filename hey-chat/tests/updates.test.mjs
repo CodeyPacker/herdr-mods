@@ -122,17 +122,28 @@ test('the last message and typing indicator stay anchored after layout catches u
   assert.equal(v.atBottom, false, 'scrolling up pauses following');
 });
 
-test('an open socket with a stuck read recovers a missing approval without sending a message', async () => {
+for (const stalled of [false, true]) test(`an open socket with a stuck read recovers a missing approval ${stalled ? 'from a program when a new connection stalls too' : 'over a new connection, starting no program'}`, async () => {
   const permission = { type: 'permission', id: 'ask1', tool: 'Bash', input: { command: 'npm test' } };
   const missing = [{ type: 'working' }, permission];
-  let reads = 0, writes = 0, probe;
+  let reads = 0, probe, programs = 0, connects = 0, snapshotClosed = false;
   const nativeRead = new Promise(() => {});
-  const net = { connect: async () => ({
-    write: async () => { writes++; },
+  const sent = [];
+  const live = {
+    write: async text => { sent.push(JSON.parse(text)); },
     read: async () => ++reads === 1 ? line({ type: 'ready', session: 'session' }) : nativeRead,
     close() {},
-  }) };
+  };
+  // The approval arrives split in two, as a socket may deliver it.
+  const answer = Buffer.concat([...missing, { type: 'replay_end', total: 3, startedAt: 1 }].map(line));
+  const chunks = [answer.subarray(0, 30), answer.subarray(30)];
+  const snapshot = {
+    write: async text => { sent.push(JSON.parse(text)); },
+    read: async () => stalled ? nativeRead : chunks.shift() ?? null,
+    close() { snapshotClosed = true; },
+  };
+  const net = { connect: async () => connects++ === 0 ? live : snapshot };
   const exec = async (_command, args) => {
+    programs++;
     assert.deepEqual(args.slice(-2), ['1234', '1']);
     return { code: 0, stdout: JSON.stringify({ after: 1, events: missing, total: 3, startedAt: 1 }) };
   };
@@ -143,7 +154,7 @@ test('an open socket with a stuck read recovers a missing approval without sendi
   const bridge = new Bridge({ chat: 'chat', agent: 'codex', session: 'session' }, ev => applyEvent(chat, ev), () => {});
   bridge.running = async () => { bridge.startedAt = 1; return 1234; };
   const jobs = [];
-  const cx = { notify() {}, spawn(fn) { jobs.push(fn(cx)); }, timer: { every(_ms, fn) { probe = fn; return { cancel() {} }; }, after() {} } };
+  const cx = { notify() {}, spawn(fn) { jobs.push(fn(cx)); }, timer: { every(_ms, fn) { probe = fn; return { cancel() {} }; }, after(ms, fn) { if (ms === 3000 && stalled) setImmediate(fn); } } };
   void bridge.open(cx);
   for (let i = 0; i < 10; i++) await Promise.resolve();
   assert.equal(reads, 2, 'native read stays pending with the socket open');
@@ -152,7 +163,9 @@ test('an open socket with a stuck read recovers a missing approval without sendi
   await Promise.all(jobs);
   assert.equal(chat.asks.get('ask1').state, 'pending');
   assert.equal(chat.working, true);
-  assert.equal(writes, 1, 'only the initial subscription was sent');
+  assert.deepEqual(sent.map(m => m.snapshot ? `snapshot after ${m.after}` : m.type ?? m.role), ['pane', 'snapshot after 1'], 'only subscriptions were sent, no message');
+  assert.equal(programs, stalled ? 1 : 0);
+  assert.equal(snapshotClosed, true);
   assert.equal(bridge.received, 3);
   bridge.close();
 });
@@ -195,24 +208,23 @@ test('resumed activity scrolls after layout even when cached row heights are unc
 
 test('catch-up skips live events received while the snapshot was in flight and ignores a closed chat', async () => {
   let finish;
-  const exec = () => new Promise(resolve => { finish = resolve; });
-  fake('herdr', { exec, appHome: () => '/tmp' });
   const events = [];
   const bridge = new Bridge({ chat: 'chat' }, ev => events.push(ev), () => {});
   bridge.sock = { close() {} };
   bridge.received = 1;
   bridge.port = 1234;
   bridge.startedAt = 1;
+  bridge.snapshot = () => new Promise(resolve => { finish = resolve; });
   const cx = { notify() {} };
   const pending = bridge.catchUp(cx);
   bridge.received = 2;
-  finish({ code: 0, stdout: JSON.stringify({ events: [{ type: 'working' }, { type: 'permission', id: 'ask1' }], startedAt: 1 }) });
+  finish({ events: [{ type: 'working' }, { type: 'permission', id: 'ask1' }], startedAt: 1 });
   await pending;
   assert.deepEqual(events, [{ type: 'permission', id: 'ask1' }]);
   bridge.lastEventAt = 0;
   const closing = bridge.catchUp(cx);
   bridge.close();
-  finish({ code: 0, stdout: JSON.stringify({ events: [{ type: 'permission', id: 'stale' }], startedAt: 1 }) });
+  finish({ events: [{ type: 'permission', id: 'stale' }], startedAt: 1 });
   await closing;
   assert.equal(events.length, 1);
 });
