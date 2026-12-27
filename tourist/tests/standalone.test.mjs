@@ -72,7 +72,7 @@ async function standalone(scope, linked = false) {
   const cx = { notify() {}, spawn(fn) { jobs.push(fn(cx)); } };
   Object.assign(view, {
     phase: "setup", scope, idx: 0, agent: "codex", depth: "normal", pass: "whole", comments: [], pr: null,
-    git: { root: "/repo", branch: "retry", base: "main", mergeBase: pr.mergeBase, head: pr.headOid, changed: pr.files },
+    git: { root: "/repo", branch: "retry", base: "main", mergeBase: pr.mergeBase, head: pr.headOid, changed: pr.files, uncommitted: pr.files, untracked: [] },
     prNumber: pr.number, ticketPR: pr.number, ticket: null, reviewTicket: null,
     ticketReviewActive: linked, ticketSubmission: "first", ticketPreviousFeedback: "",
     ticketRequestSeen: "first", ticketPendingSubmission: null,
@@ -144,7 +144,7 @@ test("a stale opener request cannot undo a submission already detected by the ti
   assert.equal(h.view.ticketSubmission, "second");
 });
 
-for (const scope of ["pr", "branch", "commit", "repo", "feature"]) {
+for (const scope of ["pr", "branch", "uncommitted", "commit", "repo", "feature"]) {
   test(`standalone ${scope} tour and fresh-session follow-up need no Tickets mod`, async () => {
     const h = await standalone(scope);
     h.view.start(h.cx);

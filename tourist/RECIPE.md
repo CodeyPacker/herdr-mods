@@ -11,10 +11,12 @@ any stop.
 
 Setup, in two steps (three or four for a pull request):
 
-1. What to tour: Branch changes (`b`), Last commit (`c`), Pull request (`p`),
-   Whole repo (`r`), A feature (`f`). Each row has a letter badge, a title and
-   a hint (changed file count, the commit subject). Picking A feature shows a
-   text box under the row for the description.
+1. What to tour: Branch changes (`b`), Uncommitted changes (`u`), Last commit
+   (`c`), Pull request (`p`), Whole repo (`r`), A feature (`f`). Each row has a
+   letter badge, a title and a hint (changed file count, the commit subject).
+   Uncommitted changes covers only edits since HEAD (staged, unstaged and new
+   files), for a review before you commit. Picking A feature shows a text box
+   under the row for the description.
 2. Which pull request (PR tours only): the repo's open PRs, "#n title" with
    author, head → base, file count, +/− lines and "draft". The first nine have
    number badges. While loading, or when `gh` fails, the step says so.
@@ -93,8 +95,8 @@ request, HEAD for the last commit and the whole repo, and HEAD plus the feature'
 text (ignoring case and spaces at the ends) for a feature. Opening the same tour
 again skips planning and shows "saved review · r plans again" in the header; `r`
 throws the saved plan away and plans again. A new commit or push changes the
-key, so it plans again on its own. Branch changes tours aren't saved, because
-their uncommitted edits change all the time. If the saved session was made by the
+key, so it plans again on its own. Branch changes and Uncommitted changes tours
+aren't saved, because uncommitted edits change all the time. If the saved session was made by the
 other agent, follow-ups start a fresh session that is told what the tour is about.
 
 Re-review: a PR head counts as reviewed when you posted a review on it (from
@@ -218,7 +220,8 @@ and its branch are deleted, and the comments stay.
   the same as `ctrl-shift-z`), except while typing in a box.
 - Error: `enter`, `q` or `esc` starts over.
 - Branch changes is skipped (enter does nothing) when the branch has no
-  changes. The default scope is commit or repo in that case.
+  changes. The default scope is commit or repo in that case. Uncommitted
+  changes is skipped the same way when nothing differs from HEAD.
 
 ## Built from
 

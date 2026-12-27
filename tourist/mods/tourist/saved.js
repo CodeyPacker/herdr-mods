@@ -1,7 +1,7 @@
 // A tour's plan, saved so reopening the same tour skips the agent's planning. The key
 // names what the plan was made from: a PR's head commit, or HEAD for the last commit, the
 // whole repo or a feature. When that moves, the key changes and the tour plans again.
-// Branch tours aren't saved: they include uncommitted edits, which change all the time.
+// Branch and uncommitted tours aren't saved: uncommitted edits change all the time.
 import { appHome, readTextFile, writeTextFile } from "herdr";
 import * as fs from "fs/promises";
 
