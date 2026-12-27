@@ -139,10 +139,13 @@ or a copy that failed.
   - `backgrounds/<name>`: the chosen picture is copied here, because Herdr
     only reads pictures from its own folder.
   - `data/wallpaper/settings.json`: `{ "folder": "..." }`.
-  - `data/wallpaper/thumbs/<hash>.png`: one per picture, named by a
-    djb2-style hash of its path in base 36. On macOS `sips` scales it to
-    200 px tall and crops it to 320 by 200. Elsewhere the picture itself is copied and drawn small.
-- Thumbnails are made by four workers at a time, so the first rows show soon.
+  - `data/wallpaper/thumbs/<hash>-200.png`: one per picture, named by a
+    djb2-style hash of its path in base 36 and its height. On macOS `sips`
+    scales it to 200 px tall and crops it to 320 by 200. On Windows
+    `shrink.ps1` (Windows PowerShell) scales it to 200 px tall. Elsewhere, or
+    when that fails, the picture itself is copied and drawn small.
+- On Windows one program shrinks up to 40 pictures, since each start is slow.
+  Elsewhere four workers make them, so the first rows show soon.
 - Commands: `layout.set {layout}`, and on Herdr's own layouts
   `layout.clone {name, as}` then `mod.open {name: "wallpaper"}`.
 - APIs: `layout`, `layouts`, `run`, `shared`, `setShared`, `theme`, `appHome`, `home`,
